@@ -549,6 +549,34 @@
             padding: 8px 12px;
             font-size: 0.9rem;
         }
+        
+        /* 选中日期样式 */
+        .calendar-day.selected-date {
+            background: #e3f2fd;
+            border: 2px solid #1e88e5;
+            box-shadow: 0 2px 8px rgba(30, 136, 229, 0.3);
+        }
+        
+        .calendar-day.selected-date:hover {
+            background: #bbdefb;
+        }
+        
+        /* 打卡日志样式优化 */
+        .checkin-log-habit {
+            font-weight: 600;
+            color: #1e88e5;
+        }
+        
+        .checkin-log-time {
+            color: #666;
+            font-size: 0.9rem;
+        }
+        
+        .checkin-log-info {
+            display: flex;
+            justify-content: space-between;
+            margin-top: 5px;
+        }
     </style>
 
     <script src="https://cdnjs.cloudflare.com/ajax/libs/jquery/3.7.0/jquery.min.js"></script>
@@ -564,6 +592,7 @@
             selectedColor: '#1e88e5',
             currentCheckinHabitId: null,
             selectedHabitId: null,
+            selectedDate: null,
             
             // 获取中国节假日数据（从后端API获取，失败时使用本地数据）
             async getChineseHolidays(year) {
@@ -743,6 +772,11 @@
                 
                 $('#calendar-grid').html(html);
                 
+                // 如果有选中的日期，重新添加高亮
+                if (this.selectedDate) {
+                    $(`[data-date="${this.selectedDate}"]`).addClass('selected-date');
+                }
+                
                 // 加载打卡数据
                 this.loadCalendarData();
             },
@@ -835,69 +869,124 @@
             
             async loadCheckinLog() {
                 try {
-                    if (!this.selectedHabitId) {
-                        $('#checkin-log-content').html('<p class="empty-log">请选择一个习惯查看打卡日志</p>');
-                        return;
-                    }
-                    
-                    // 获取习惯信息
-                    const habit = this.habits.find(h => h.id === this.selectedHabitId);
-                    if (!habit) {
-                        $('#checkin-log-content').html('<p class="empty-log">习惯信息不存在</p>');
-                        return;
-                    }
-                    
-                    // 获取当前月份的打卡记录
-                    const start = `${this.currentYear}-${String(this.currentMonth).padStart(2, '0')}-01`;
-                    const end = `${this.currentYear}-${String(this.currentMonth).padStart(2, '0')}-${new Date(this.currentYear, this.currentMonth, 0).getDate()}`;
-                    
-                    const checkins = await API.habits.getHistory(this.selectedHabitId, start, end);
-                    console.log('获取习惯打卡日志:', this.selectedHabitId, checkins);
-                    
-                    if (checkins.length === 0) {
-                        $('#checkin-log-content').html('<p class="empty-log">本月暂无打卡记录</p>');
-                        return;
-                    }
-                    
-                    // 按日期排序，最新的在前面
-                    checkins.sort((a, b) => new Date(b.checkinDate) - new Date(a.checkinDate));
-                    
-                    // 渲染打卡日志
-                    const html = checkins.map(c => {
-                        // 格式化时间
-                        const checkinTime = c.checkinTime || '';
-                        
-                        // 心情图标
-                        let moodIcon = '';
-                        switch (c.mood) {
-                            case 'great':
-                                moodIcon = '😊 很棒';
-                                break;
-                            case 'good':
-                                moodIcon = '🙂 还行';
-                                break;
-                            case 'normal':
-                                moodIcon = '😐 一般';
-                                break;
-                            case 'tired':
-                                moodIcon = '😫 累了';
-                                break;
-                            default:
-                                moodIcon = '😐 一般';
+                    // 如果选中了习惯，显示该习惯的打卡日志
+                    if (this.selectedHabitId) {
+                        // 获取习惯信息
+                        const habit = this.habits.find(h => h.id === this.selectedHabitId);
+                        if (!habit) {
+                            $('#checkin-log-content').html('<p class="empty-log">习惯信息不存在</p>');
+                            return;
                         }
                         
-                        return `
-                            <div class="checkin-log-item">
-                                <div class="checkin-log-header">
-                                    <div class="checkin-log-date">${c.checkinDate} ${checkinTime}</div>
-                                    <div class="checkin-log-mood">${moodIcon}</div>
+                        // 获取当前月份的打卡记录
+                        const start = `${this.currentYear}-${String(this.currentMonth).padStart(2, '0')}-01`;
+                        const end = `${this.currentYear}-${String(this.currentMonth).padStart(2, '0')}-${new Date(this.currentYear, this.currentMonth, 0).getDate()}`;
+                        
+                        const checkins = await API.habits.getHistory(this.selectedHabitId, start, end);
+                        console.log('获取习惯打卡日志:', this.selectedHabitId, checkins);
+                        
+                        if (checkins.length === 0) {
+                            $('#checkin-log-content').html('<p class="empty-log">本月暂无打卡记录</p>');
+                            return;
+                        }
+                        
+                        // 按日期排序，最新的在前面
+                        checkins.sort((a, b) => new Date(b.checkinDate) - new Date(a.checkinDate));
+                        
+                        // 渲染打卡日志
+                        const html = checkins.map(c => {
+                            // 格式化时间
+                            const checkinTime = c.checkinTime || '';
+                            
+                            // 心情图标
+                            let moodIcon = '';
+                            switch (c.mood) {
+                                case 'great':
+                                    moodIcon = '😊 很棒';
+                                    break;
+                                case 'good':
+                                    moodIcon = '🙂 还行';
+                                    break;
+                                case 'normal':
+                                    moodIcon = '😐 一般';
+                                    break;
+                                case 'tired':
+                                    moodIcon = '😫 累了';
+                                    break;
+                                default:
+                                    moodIcon = '😐 一般';
+                            }
+                            
+                            return `
+                                <div class="checkin-log-item">
+                                    <div class="checkin-log-header">
+                                        <div class="checkin-log-date">${c.checkinDate} ${checkinTime}</div>
+                                        <div class="checkin-log-mood">${moodIcon}</div>
+                                    </div>
+                                    ${c.note ? `<div class="checkin-log-note">${this.escapeHtml(c.note)}</div>` : ''}
                                 </div>
-                                ${c.note ? `<div class="checkin-log-note">${this.escapeHtml(c.note)}</div>` : ''}
-                            </div>
-                        `;
-                    }).join('');
-                    
-                    $('#checkin-log-content').html(html);
+                            `;
+                        }).join('');
+                        
+                        $('#checkin-log-content').html(html);
+                    } else if (this.selectedDate) {
+                        // 如果选中了日期，显示该日期的所有打卡记录
+                        try {
+                            const checkins = await API.habits.getCheckinsByRange(UserState.getUserId(), this.selectedDate, this.selectedDate);
+                            console.log('获取日期打卡记录:', this.selectedDate, checkins);
+                            
+                            if (checkins.length === 0) {
+                                $('#checkin-log-content').html(`<p class="empty-log">${this.selectedDate} 暂无打卡记录</p>`);
+                                return;
+                            }
+                            
+                            // 渲染打卡日志
+                            const html = checkins.map(c => {
+                                const habit = this.habits.find(h => h.id === c.habitId);
+                                const habitName = habit ? habit.name : '未知习惯';
+                                const checkinTime = c.checkinTime || '';
+                                
+                                // 心情图标
+                                let moodIcon = '';
+                                switch (c.mood) {
+                                    case 'great':
+                                        moodIcon = '😊 很棒';
+                                        break;
+                                    case 'good':
+                                        moodIcon = '🙂 还行';
+                                        break;
+                                    case 'normal':
+                                        moodIcon = '😐 一般';
+                                        break;
+                                    case 'tired':
+                                        moodIcon = '😫 累了';
+                                        break;
+                                    default:
+                                        moodIcon = '😐 一般';
+                                }
+                                
+                                return `
+                                    <div class="checkin-log-item">
+                                        <div class="checkin-log-header">
+                                            <div class="checkin-log-habit">${habitName}</div>
+                                            <div class="checkin-log-time">${checkinTime}</div>
+                                        </div>
+                                        <div class="checkin-log-info">
+                                            <div class="checkin-log-mood">${moodIcon}</div>
+                                        </div>
+                                        ${c.note ? `<div class="checkin-log-note">${this.escapeHtml(c.note)}</div>` : ''}
+                                    </div>
+                                `;
+                            }).join('');
+                            
+                            $('#checkin-log-content').html(`<h4 style="margin-bottom: 15px; color: #1e88e5;">${this.selectedDate} 的打卡记录</h4>` + html);
+                        } catch (error) {
+                            console.error('获取日期打卡记录失败:', error);
+                            $('#checkin-log-content').html('<p class="empty-log">加载打卡记录失败</p>');
+                        }
+                    } else {
+                        $('#checkin-log-content').html('<p class="empty-log">请选择一个习惯或点击日历中的日期查看打卡日志</p>');
+                    }
                 } catch (e) {
                     console.error('加载打卡日志失败:', e);
                     $('#checkin-log-content').html('<p class="empty-log">加载打卡日志失败</p>');
@@ -950,9 +1039,26 @@
                     
                     // 切换选中状态
                     this.selectedHabitId = this.selectedHabitId === id ? null : id;
+                    // 清除日期选择
+                    this.selectedDate = null;
                     this.renderHabits();
                     this.renderCalendar();
                     this.loadCheckinLog();
+                });
+                
+                // 日历日期点击
+                $(document).on('click', '.calendar-day:not(.other-month)', (e) => {
+                    const date = $(e.currentTarget).data('date');
+                    if (date) {
+                        // 清除习惯选择
+                        this.selectedHabitId = null;
+                        this.selectedDate = date;
+                        this.renderHabits();
+                        // 高亮选中的日期
+                        $('.calendar-day').removeClass('selected-date');
+                        $(e.currentTarget).addClass('selected-date');
+                        this.loadCheckinLog();
+                    }
                 });
                 
                 // 刷新打卡日志
