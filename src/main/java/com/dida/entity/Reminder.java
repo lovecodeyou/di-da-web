@@ -3,8 +3,6 @@ package com.dida.entity;
 import com.baomidou.mybatisplus.annotation.*;
 import lombok.Data;
 import java.math.BigDecimal;
-import java.time.LocalDate;
-import java.time.LocalDateTime;
 
 /**
  * 提醒实体
@@ -90,7 +88,7 @@ public class Reminder {
      * <p>提醒触发的具体时间</p>
      */
     @TableField("reminder_time")
-    private LocalDateTime reminderTime;
+    private String reminderTime;
     
     /**
      * 提前提醒分钟数
@@ -182,7 +180,7 @@ public class Reminder {
      * <p>艾宾浩斯记忆曲线计算的基准日期</p>
      */
     @TableField("ebbinghaus_base_date")
-    private LocalDate ebbinghausBaseDate;
+    private String ebbinghausBaseDate;
     
     /**
      * 是否持续提醒
@@ -203,21 +201,21 @@ public class Reminder {
      * <p>用于防止重复触发和统计</p>
      */
     @TableField("last_triggered_at")
-    private LocalDateTime lastTriggeredAt;
+    private String lastTriggeredAt;
     
     /**
      * 创建时间
      * <p>提醒创建时间，自动填充</p>
      */
     @TableField(fill = FieldFill.INSERT)
-    private LocalDateTime createdAt;
+    private String createdAt;
     
     /**
      * 更新时间
      * <p>提醒信息最后修改时间，自动填充</p>
      */
     @TableField(fill = FieldFill.INSERT_UPDATE)
-    private LocalDateTime updatedAt;
+    private String updatedAt;
     
     // ==================== 关联类型常量 ====================
     

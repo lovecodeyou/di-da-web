@@ -1,0 +1,63 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<databaseChangeLog
+    xmlns="http://www.liquibase.org/xml/ns/dbchangelog"
+    xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+    xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog
+    http://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-4.24.xsd">
+    
+    <!-- 将日期字段改为字符串类型 -->
+    
+    <!-- 用户表 -->
+    <changeSet id="007-1" author="dida">
+        <modifyDataType tableName="user" columnName="created_at" newDataType="varchar(19)"/>
+        <modifyDataType tableName="user" columnName="updated_at" newDataType="varchar(19)"/>
+    </changeSet>
+    
+    <!-- 任务表 -->
+    <changeSet id="007-2" author="dida">
+        <modifyDataType tableName="task" columnName="due_date" newDataType="varchar(19)"/>
+        <modifyDataType tableName="task" columnName="completed_at" newDataType="varchar(19)"/>
+        <modifyDataType tableName="task" columnName="created_at" newDataType="varchar(19)"/>
+        <modifyDataType tableName="task" columnName="updated_at" newDataType="varchar(19)"/>
+    </changeSet>
+    
+    <!-- 习惯表 -->
+    <changeSet id="007-3" author="dida">
+        <modifyDataType tableName="habit" columnName="created_at" newDataType="varchar(19)"/>
+        <modifyDataType tableName="habit" columnName="updated_at" newDataType="varchar(19)"/>
+    </changeSet>
+    
+    <!-- 习惯打卡记录表 -->
+    <changeSet id="007-4" author="dida">
+        <modifyDataType tableName="habit_checkin" columnName="checkin_date" newDataType="varchar(10)"/>
+        <modifyDataType tableName="habit_checkin" columnName="checkin_time" newDataType="varchar(19)"/>
+        <modifyDataType tableName="habit_checkin" columnName="created_at" newDataType="varchar(19)"/>
+    </changeSet>
+    
+    <!-- 番茄专注记录表 -->
+    <changeSet id="007-5" author="dida">
+        <modifyDataType tableName="pomodoro_session" columnName="start_time" newDataType="varchar(19)"/>
+        <modifyDataType tableName="pomodoro_session" columnName="end_time" newDataType="varchar(19)"/>
+        <modifyDataType tableName="pomodoro_session" columnName="created_at" newDataType="varchar(19)"/>
+    </changeSet>
+    
+    <!-- 提醒表 -->
+    <changeSet id="007-6" author="dida">
+        <modifyDataType tableName="reminder" columnName="reminder_time" newDataType="varchar(19)"/>
+        <modifyDataType tableName="reminder" columnName="ebbinghaus_base_date" newDataType="varchar(10)"/>
+        <modifyDataType tableName="reminder" columnName="created_at" newDataType="varchar(19)"/>
+        <modifyDataType tableName="reminder" columnName="updated_at" newDataType="varchar(19)"/>
+    </changeSet>
+    
+    <!-- 用户统计表 -->
+    <changeSet id="007-7" author="dida">
+        <modifyDataType tableName="user_statistics" columnName="stat_date" newDataType="varchar(10)"/>
+        <modifyDataType tableName="user_statistics" columnName="created_at" newDataType="varchar(19)"/>
+        <modifyDataType tableName="user_statistics" columnName="updated_at" newDataType="varchar(19)"/>
+    </changeSet>
+    
+    <!-- 习惯模板表 -->
+    <!--<changeSet id="007-8" author="dida">-->
+    <!--    <modifyDataType tableName="habit_template" columnName="updated_at" newDataType="varchar(19)"/>-->
+    <!--</changeSet>-->
+</databaseChangeLog>

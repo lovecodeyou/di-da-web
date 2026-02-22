@@ -8,7 +8,8 @@ import lombok.RequiredArgsConstructor;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
-import java.time.LocalDate;
+import java.text.SimpleDateFormat;
+import java.util.Date;
 import java.util.List;
 import java.util.Map;
 
@@ -32,7 +33,7 @@ public class PomodoroController {
     @Operation(summary = "获取今日专注记录")
     @GetMapping("/today")
     public ResponseEntity<List<PomodoroSession>> getTodaySessions(@RequestParam Long userId) {
-        return ResponseEntity.ok(pomodoroService.findByDate(userId, LocalDate.now()));
+        return ResponseEntity.ok(pomodoroService.findByDate(userId, new SimpleDateFormat("yyyy-MM-dd").format(new Date())));
     }
     
     @Operation(summary = "获取单个专注记录")

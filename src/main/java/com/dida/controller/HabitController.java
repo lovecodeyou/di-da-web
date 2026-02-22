@@ -10,7 +10,8 @@ import lombok.RequiredArgsConstructor;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
-import java.time.LocalDate;
+import java.text.SimpleDateFormat;
+import java.util.Date;
 import java.util.List;
 import java.util.Map;
 
@@ -88,13 +89,14 @@ public class HabitController {
             @PathVariable Long id,
             @RequestParam String start,
             @RequestParam String end) {
-        return ResponseEntity.ok(habitService.getCheckinHistory(id, LocalDate.parse(start), LocalDate.parse(end)));
+        return ResponseEntity.ok(habitService.getCheckinHistory(id, start, end));
     }
     
     @Operation(summary = "获取今日打卡")
     @GetMapping("/checkins/today")
     public ResponseEntity<List<HabitCheckin>> getTodayCheckins(@RequestParam Long userId) {
-        return ResponseEntity.ok(habitService.getUserCheckins(userId, LocalDate.now()));
+        String today = new SimpleDateFormat("yyyy-MM-dd").format(new Date());
+        return ResponseEntity.ok(habitService.getUserCheckins(userId, today));
     }
     
     @Operation(summary = "获取日期范围打卡")
@@ -103,7 +105,7 @@ public class HabitController {
             @RequestParam Long userId,
             @RequestParam String start,
             @RequestParam String end) {
-        return ResponseEntity.ok(habitService.getUserCheckins(userId, LocalDate.parse(start), LocalDate.parse(end)));
+        return ResponseEntity.ok(habitService.getUserCheckins(userId, start, end));
     }
     
     @Operation(summary = "获取所有习惯模板")

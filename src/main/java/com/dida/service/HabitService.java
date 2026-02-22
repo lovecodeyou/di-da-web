@@ -13,8 +13,8 @@ import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
-import java.time.LocalDate;
-import java.time.LocalDateTime;
+import java.text.SimpleDateFormat;
+import java.util.Date;
 import java.util.List;
 import java.util.Optional;
 
@@ -44,7 +44,7 @@ public class HabitService {
     @Transactional
     public Habit create(Habit habit) {
         if (habit.getStartDate() == null) {
-            habit.setStartDate(LocalDate.now());
+            habit.setStartDate(new SimpleDateFormat("yyyy-MM-dd").format(new Date()));
         }
         if (StrUtil.isBlank(habit.getFrequencyType())) {
             habit.setFrequencyType(Habit.FREQUENCY_DAILY);
@@ -82,7 +82,7 @@ public class HabitService {
         habit.setColor(template.getColor());
         habit.setDescription(template.getDescription());
         habit.setFrequencyType(template.getFrequencyType());
-        habit.setStartDate(LocalDate.now());
+        habit.setStartDate(new SimpleDateFormat("yyyy-MM-dd").format(new Date()));
         habit.setTargetDays(21);
         habit.setCurrentStreak(0);
         habit.setLongestStreak(0);
@@ -111,7 +111,7 @@ public class HabitService {
             throw new RuntimeException("习惯不存在");
         }
         
-        LocalDate today = LocalDate.now();
+        String today = new SimpleDateFormat("yyyy-MM-dd").format(new Date());
         if (checkinMapper.existsByHabitIdAndCheckinDate(habitId, today)) {
             throw new RuntimeException("今日已打卡");
         }
@@ -120,14 +120,16 @@ public class HabitService {
         checkin.setHabitId(habitId);
         checkin.setUserId(userId);
         checkin.setCheckinDate(today);
-        checkin.setCheckinTime(LocalDateTime.now());
+        checkin.setCheckinTime(new SimpleDateFormat("yyyy-MM-dd HH:mm:ss").format(new Date()));
         checkin.setNote(note);
         checkin.setMood(mood);
         
         checkinMapper.insert(checkin);
         
         // 更新连续打卡天数
-        LocalDate yesterday = today.minusDays(1);
+        // 计算昨天的日期
+        Date yesterdayDate = new Date(System.currentTimeMillis() - 24 * 60 * 60 * 1000);
+        String yesterday = new SimpleDateFormat("yyyy-MM-dd").format(yesterdayDate);
         if (checkinMapper.existsByHabitIdAndCheckinDate(habitId, yesterday)) {
             habit.setCurrentStreak(habit.getCurrentStreak() + 1);
         } else {
@@ -142,15 +144,15 @@ public class HabitService {
         return checkin;
     }
     
-    public List<HabitCheckin> getCheckinHistory(Long habitId, LocalDate start, LocalDate end) {
+    public List<HabitCheckin> getCheckinHistory(Long habitId, String start, String end) {
         return checkinMapper.findByHabitIdAndDateRange(habitId, start, end);
     }
     
-    public List<HabitCheckin> getUserCheckins(Long userId, LocalDate date) {
+    public List<HabitCheckin> getUserCheckins(Long userId, String date) {
         return checkinMapper.findByUserIdAndCheckinDate(userId, date);
     }
     
-    public List<HabitCheckin> getUserCheckins(Long userId, LocalDate start, LocalDate end) {
+    public List<HabitCheckin> getUserCheckins(Long userId, String start, String end) {
         return checkinMapper.findByUserIdAndDateRange(userId, start, end);
     }
     

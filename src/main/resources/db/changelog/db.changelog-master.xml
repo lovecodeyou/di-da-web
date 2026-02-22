@@ -10,5 +10,6 @@
     <include file="db/changelog/changes/003-fix-user-statistics-unique.xml"/>
     <include file="db/changelog/changes/004-remove-fk-and-add-decimal.xml"/>
     <include file="db/changelog/changes/005-add-table-comments.xml"/>
+    <include file="db/changelog/changes/006-change-date-to-string.xml"/>
     
 </databaseChangeLog>

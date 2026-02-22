@@ -8,7 +8,6 @@ import lombok.RequiredArgsConstructor;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
-import java.time.LocalDate;
 import java.util.List;
 import java.util.Map;
 
@@ -35,7 +34,7 @@ public class StatisticsController {
             @RequestParam Long userId,
             @RequestParam String start,
             @RequestParam String end) {
-        return ResponseEntity.ok(statisticsService.getStatsInRange(userId, LocalDate.parse(start), LocalDate.parse(end)));
+        return ResponseEntity.ok(statisticsService.getStatsInRange(userId, start, end));
     }
     
     @Operation(summary = "获取统计概览")

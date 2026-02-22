@@ -3,7 +3,6 @@ package com.dida.entity;
 import com.baomidou.mybatisplus.annotation.*;
 import com.baomidou.mybatisplus.extension.handlers.JacksonTypeHandler;
 import lombok.Data;
-import java.time.LocalDateTime;
 
 /**
  * 任务实体
@@ -96,28 +95,28 @@ public class Task {
      * <p>任务需要完成的最后期限</p>
      */
     @TableField("due_date")
-    private LocalDateTime dueDate;
+    private String dueDate;
     
     /**
      * 完成时间
      * <p>任务标记为完成的时间</p>
      */
     @TableField("completed_at")
-    private LocalDateTime completedAt;
+    private String completedAt;
     
     /**
      * 创建时间
      * <p>任务创建时间，自动填充</p>
      */
     @TableField(fill = FieldFill.INSERT)
-    private LocalDateTime createdAt;
+    private String createdAt;
     
     /**
      * 更新时间
      * <p>任务信息最后修改时间，自动填充</p>
      */
     @TableField(fill = FieldFill.INSERT_UPDATE)
-    private LocalDateTime updatedAt;
+    private String updatedAt;
     
     /**
      * 逻辑删除标识

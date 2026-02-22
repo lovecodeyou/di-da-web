@@ -8,8 +8,8 @@ import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
-import java.time.LocalDate;
-import java.time.LocalDateTime;
+import java.text.SimpleDateFormat;
+import java.util.Date;
 import java.util.List;
 import java.util.Optional;
 
@@ -63,7 +63,7 @@ public class ReminderService {
     }
     
     @Transactional
-    public Reminder createTaskReminder(Long userId, Long taskId, LocalDateTime reminderTime, Integer advanceMinutes, boolean persistent) {
+    public Reminder createTaskReminder(Long userId, Long taskId, String reminderTime, Integer advanceMinutes, boolean persistent) {
         Reminder reminder = new Reminder();
         reminder.setUserId(userId);
         reminder.setRelatedType(Reminder.RELATED_TASK);
@@ -79,7 +79,7 @@ public class ReminderService {
     }
     
     @Transactional
-    public Reminder createEbbinghausReminder(Long userId, String relatedType, Long relatedId, LocalDate baseDate) {
+    public Reminder createEbbinghausReminder(Long userId, String relatedType, Long relatedId, String baseDate) {
         Reminder reminder = new Reminder();
         reminder.setUserId(userId);
         reminder.setRelatedType(relatedType);
@@ -89,7 +89,15 @@ public class ReminderService {
         reminder.setEbbinghausStage(0);
         reminder.setActive(1);
         // 第一次提醒：1天后
-        reminder.setReminderTime(baseDate.plusDays(EBBINGHAUS_INTERVALS[0]).atTime(9, 0));
+        try {
+            Date base = new SimpleDateFormat("yyyy-MM-dd").parse(baseDate);
+            Date nextDate = new Date(base.getTime() + EBBINGHAUS_INTERVALS[0] * 24 * 60 * 60 * 1000);
+            String reminderTime = new SimpleDateFormat("yyyy-MM-dd").format(nextDate) + " 09:00:00";
+            reminder.setReminderTime(reminderTime);
+        } catch (Exception e) {
+            // 处理日期解析异常
+            reminder.setReminderTime(new SimpleDateFormat("yyyy-MM-dd HH:mm:ss").format(new Date()));
+        }
         reminderMapper.insert(reminder);
         return reminder;
     }
@@ -99,9 +107,17 @@ public class ReminderService {
         int nextStage = reminder.getEbbinghausStage() + 1;
         if (nextStage < EBBINGHAUS_INTERVALS.length) {
             reminder.setEbbinghausStage(nextStage);
-            LocalDate nextDate = reminder.getEbbinghausBaseDate().plusDays(EBBINGHAUS_INTERVALS[nextStage]);
-            reminder.setReminderTime(nextDate.atTime(9, 0));
-            reminder.setLastTriggeredAt(LocalDateTime.now());
+            // 计算下一次提醒时间
+            try {
+                Date base = new SimpleDateFormat("yyyy-MM-dd").parse(reminder.getEbbinghausBaseDate());
+                Date nextDate = new Date(base.getTime() + EBBINGHAUS_INTERVALS[nextStage] * 24 * 60 * 60 * 1000);
+                String reminderTime = new SimpleDateFormat("yyyy-MM-dd").format(nextDate) + " 09:00:00";
+                reminder.setReminderTime(reminderTime);
+            } catch (Exception e) {
+                // 处理日期解析异常
+                reminder.setReminderTime(new SimpleDateFormat("yyyy-MM-dd HH:mm:ss").format(new Date()));
+            }
+            reminder.setLastTriggeredAt(new SimpleDateFormat("yyyy-MM-dd HH:mm:ss").format(new Date()));
             reminderMapper.updateById(reminder);
         } else {
             // 所有阶段完成，停用提醒
@@ -111,7 +127,7 @@ public class ReminderService {
         return reminder;
     }
     
-    public List<Reminder> getPendingReminders(LocalDateTime start, LocalDateTime end) {
+    public List<Reminder> getPendingReminders(String start, String end) {
         return reminderMapper.findActiveRemindersBetween(start, end);
     }
     
@@ -119,7 +135,7 @@ public class ReminderService {
     public void markTriggered(Long id) {
         Reminder reminder = reminderMapper.selectById(id);
         if (reminder != null) {
-            reminder.setLastTriggeredAt(LocalDateTime.now());
+            reminder.setLastTriggeredAt(new SimpleDateFormat("yyyy-MM-dd HH:mm:ss").format(new Date()));
             reminderMapper.updateById(reminder);
         }
     }

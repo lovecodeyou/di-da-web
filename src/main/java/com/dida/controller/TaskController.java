@@ -8,7 +8,6 @@ import lombok.RequiredArgsConstructor;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
-import java.time.LocalDateTime;
 import java.util.List;
 import java.util.Map;
 
@@ -49,9 +48,7 @@ public class TaskController {
             @RequestParam Long userId,
             @RequestParam String start,
             @RequestParam String end) {
-        LocalDateTime startTime = LocalDateTime.parse(start);
-        LocalDateTime endTime = LocalDateTime.parse(end);
-        return ResponseEntity.ok(taskService.findByDueDateRange(userId, startTime, endTime));
+        return ResponseEntity.ok(taskService.findByDueDateRange(userId, start, end));
     }
     
     @Operation(summary = "创建任务")

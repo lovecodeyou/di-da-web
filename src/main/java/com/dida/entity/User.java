@@ -2,7 +2,6 @@ package com.dida.entity;
 
 import com.baomidou.mybatisplus.annotation.*;
 import lombok.Data;
-import java.time.LocalDateTime;
 
 /**
  * 用户实体
@@ -88,14 +87,14 @@ public class User {
      * <p>用户注册时间，自动填充</p>
      */
     @TableField(fill = FieldFill.INSERT)
-    private LocalDateTime createdAt;
+    private String createdAt;
     
     /**
      * 更新时间
      * <p>用户信息最后修改时间，自动填充</p>
      */
     @TableField(fill = FieldFill.INSERT_UPDATE)
-    private LocalDateTime updatedAt;
+    private String updatedAt;
     
     /**
      * 逻辑删除标识

@@ -2,7 +2,6 @@ package com.dida.entity;
 
 import com.baomidou.mybatisplus.annotation.*;
 import lombok.Data;
-import java.time.LocalDateTime;
 
 /**
  * 番茄专注记录实体
@@ -101,7 +100,7 @@ public class PomodoroSession {
      * <p>本次会话开始的时间，必填</p>
      */
     @TableField("start_time")
-    private LocalDateTime startTime;
+    private String startTime;
     
     /**
      * 结束时间
@@ -109,7 +108,7 @@ public class PomodoroSession {
      * <p>进行中的会话此字段为空</p>
      */
     @TableField("end_time")
-    private LocalDateTime endTime;
+    private String endTime;
     
     /**
      * 状态
@@ -155,7 +154,7 @@ public class PomodoroSession {
      * <p>记录创建时间，自动填充</p>
      */
     @TableField(fill = FieldFill.INSERT)
-    private LocalDateTime createdAt;
+    private String createdAt;
     
     // ==================== 会话类型常量 ====================
     

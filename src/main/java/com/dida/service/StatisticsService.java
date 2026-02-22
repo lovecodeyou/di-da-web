@@ -11,8 +11,7 @@ import org.springframework.transaction.annotation.Transactional;
 
 import java.math.BigDecimal;
 import java.math.RoundingMode;
-import java.time.LocalDate;
-import java.time.LocalDateTime;
+import java.text.SimpleDateFormat;
 import java.util.*;
 
 /**
@@ -29,17 +28,17 @@ public class StatisticsService {
     private final PomodoroSessionMapper pomodoroMapper;
     
     public UserStatistics getTodayStats(Long userId) {
-        Optional<UserStatistics> stats = statisticsMapper.findByUserIdAndStatDate(userId, LocalDate.now());
+        Optional<UserStatistics> stats = statisticsMapper.findByUserIdAndStatDate(userId, new SimpleDateFormat("yyyy-MM-dd").format(new Date()));
         return stats.orElseGet(() -> calculateTodayStats(userId));
     }
     
-    public List<UserStatistics> getStatsInRange(Long userId, LocalDate start, LocalDate end) {
+    public List<UserStatistics> getStatsInRange(Long userId, String start, String end) {
         return statisticsMapper.findByUserIdAndDateRange(userId, start, end);
     }
     
     @Transactional
     public UserStatistics calculateTodayStats(Long userId) {
-        LocalDate today = LocalDate.now();
+        String today = new SimpleDateFormat("yyyy-MM-dd").format(new Date());
         Optional<UserStatistics> existing = statisticsMapper.findByUserIdAndStatDate(userId, today);
         
         UserStatistics stats = existing.orElseGet(() -> {
@@ -50,8 +49,8 @@ public class StatisticsService {
         });
         
         // 任务统计
-        LocalDateTime dayStart = today.atStartOfDay();
-        LocalDateTime dayEnd = today.plusDays(1).atStartOfDay();
+        String dayStart = today + " 00:00:00";
+        String dayEnd = new SimpleDateFormat("yyyy-MM-dd").format(new Date(System.currentTimeMillis() + 24 * 60 * 60 * 1000)) + " 00:00:00";
         List<Task> tasks = taskMapper.findByUserIdAndDueDateBetween(userId, dayStart, dayEnd);
         stats.setTasksTotal(tasks.size());
         stats.setTasksCompleted((int) tasks.stream().filter(t -> Task.STATUS_COMPLETED.equals(t.getStatus())).count());
@@ -111,8 +110,16 @@ public class StatisticsService {
         overview.put("todayTasksCompleted", todayStats.getTasksCompleted() != null ? todayStats.getTasksCompleted() : 0);
         
         // 本周统计
-        LocalDate weekStart = LocalDate.now().minusDays(LocalDate.now().getDayOfWeek().getValue() - 1);
-        LocalDate weekEnd = weekStart.plusDays(6);
+        Date now = new Date();
+        Calendar calendar = Calendar.getInstance();
+        calendar.setTime(now);
+        int dayOfWeek = calendar.get(Calendar.DAY_OF_WEEK);
+        // 调整为周一为一周的第一天
+        dayOfWeek = dayOfWeek == 1 ? 7 : dayOfWeek - 1;
+        calendar.add(Calendar.DAY_OF_MONTH, -(dayOfWeek - 1));
+        String weekStart = new SimpleDateFormat("yyyy-MM-dd").format(calendar.getTime());
+        calendar.add(Calendar.DAY_OF_MONTH, 6);
+        String weekEnd = new SimpleDateFormat("yyyy-MM-dd").format(calendar.getTime());
         List<UserStatistics> weekStats = statisticsMapper.findByUserIdAndDateRange(userId, weekStart, weekEnd);
         BigDecimal weekFocusMinutes = weekStats.stream()
             .map(s -> s.getFocusMinutes() != null ? s.getFocusMinutes() : BigDecimal.ZERO)
@@ -126,14 +133,15 @@ public class StatisticsService {
     
     public List<Map<String, Object>> getWeeklyTrend(Long userId) {
         List<Map<String, Object>> trend = new ArrayList<>();
-        LocalDate today = LocalDate.now();
+        Date today = new Date();
         
         for (int i = 6; i >= 0; i--) {
-            LocalDate date = today.minusDays(i);
+            Date date = new Date(today.getTime() - i * 24 * 60 * 60 * 1000);
+            String dateStr = new SimpleDateFormat("yyyy-MM-dd").format(date);
             Map<String, Object> dayData = new HashMap<>();
-            dayData.put("date", date.toString());
+            dayData.put("date", dateStr);
             
-            Optional<UserStatistics> stats = statisticsMapper.findByUserIdAndStatDate(userId, date);
+            Optional<UserStatistics> stats = statisticsMapper.findByUserIdAndStatDate(userId, dateStr);
             if (stats.isPresent()) {
                 UserStatistics s = stats.get();
                 dayData.put("focusMinutes", s.getFocusMinutes() != null ? s.getFocusMinutes() : 0);
@@ -146,6 +154,7 @@ public class StatisticsService {
                 dayData.put("tasksCompleted", 0);
                 dayData.put("habitsChecked", 0);
             }
+            
             trend.add(dayData);
         }
         
@@ -154,14 +163,21 @@ public class StatisticsService {
     
     public Map<String, Object> getHabitCalendar(Long userId, int year, int month) {
         Map<String, Object> calendar = new HashMap<>();
-        LocalDate start = LocalDate.of(year, month, 1);
-        LocalDate end = start.plusMonths(1).minusDays(1);
+        
+        // 计算月份的开始和结束日期
+        Calendar startCal = Calendar.getInstance();
+        startCal.set(year, month - 1, 1);
+        String start = new SimpleDateFormat("yyyy-MM-dd").format(startCal.getTime());
+        
+        Calendar endCal = Calendar.getInstance();
+        endCal.set(year, month, 0);
+        String end = new SimpleDateFormat("yyyy-MM-dd").format(endCal.getTime());
         
         List<HabitCheckin> checkins = checkinMapper.findByUserIdAndDateRange(userId, start, end);
         
         Map<String, Integer> checkinCount = new HashMap<>();
         for (HabitCheckin checkin : checkins) {
-            String dateStr = checkin.getCheckinDate().toString();
+            String dateStr = checkin.getCheckinDate();
             checkinCount.merge(dateStr, 1, Integer::sum);
         }
         

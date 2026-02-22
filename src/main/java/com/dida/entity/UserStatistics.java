@@ -3,8 +3,6 @@ package com.dida.entity;
 import com.baomidou.mybatisplus.annotation.*;
 import lombok.Data;
 import java.math.BigDecimal;
-import java.time.LocalDate;
-import java.time.LocalDateTime;
 
 /**
  * 用户统计实体
@@ -53,7 +51,7 @@ public class UserStatistics {
      * <p>与user_id组成唯一约束</p>
      */
     @TableField("stat_date")
-    private LocalDate statDate;
+    private String statDate;
     
     /**
      * 当日任务总数
@@ -101,15 +99,15 @@ public class UserStatistics {
     
     /**
      * 创建时间
-     * <p>统计记录创建时间，自动填充</p>
+     * <p>记录创建时间，自动填充</p>
      */
     @TableField(fill = FieldFill.INSERT)
-    private LocalDateTime createdAt;
+    private String createdAt;
     
     /**
      * 更新时间
-     * <p>统计记录最后更新时间，自动填充</p>
+     * <p>记录最后修改时间，自动填充</p>
      */
     @TableField(fill = FieldFill.INSERT_UPDATE)
-    private LocalDateTime updatedAt;
+    private String updatedAt;
 }

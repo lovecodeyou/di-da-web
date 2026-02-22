@@ -9,7 +9,8 @@ import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
-import java.time.LocalDateTime;
+import java.text.SimpleDateFormat;
+import java.util.Date;
 import java.util.List;
 import java.util.Optional;
 
@@ -64,12 +65,12 @@ public class TaskService {
             throw new RuntimeException("任务不存在");
         }
         task.setStatus(Task.STATUS_COMPLETED);
-        task.setCompletedAt(LocalDateTime.now());
+        task.setCompletedAt(new SimpleDateFormat("yyyy-MM-dd HH:mm:ss").format(new Date()));
         taskMapper.updateById(task);
         return task;
     }
     
-    public List<Task> findByDueDateRange(Long userId, LocalDateTime start, LocalDateTime end) {
+    public List<Task> findByDueDateRange(Long userId, String start, String end) {
         return taskMapper.findByUserIdAndDueDateBetween(userId, start, end);
     }
     
@@ -78,6 +79,6 @@ public class TaskService {
     }
     
     public long countOverdue(Long userId) {
-        return taskMapper.countOverdueTasks(userId, LocalDateTime.now());
+        return taskMapper.countOverdueTasks(userId, new SimpleDateFormat("yyyy-MM-dd HH:mm:ss").format(new Date()));
     }
 }

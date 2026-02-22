@@ -2,9 +2,6 @@ package com.dida.entity;
 
 import com.baomidou.mybatisplus.annotation.*;
 import lombok.Data;
-import java.time.LocalDate;
-import java.time.LocalDateTime;
-import java.time.LocalTime;
 
 /**
  * 习惯实体
@@ -105,7 +102,7 @@ public class Habit {
      * <p>类型：TIME</p>
      */
     @TableField("reminder_time")
-    private LocalTime reminderTime;
+    private String reminderTime;
     
     /**
      * 目标天数
@@ -141,14 +138,14 @@ public class Habit {
      * <p>习惯开始执行的日期，必填</p>
      */
     @TableField("start_date")
-    private LocalDate startDate;
+    private String startDate;
     
     /**
      * 结束日期
      * <p>习惯计划结束的日期，可选</p>
      */
     @TableField("end_date")
-    private LocalDate endDate;
+    private String endDate;
     
     /**
      * 是否激活
@@ -169,14 +166,14 @@ public class Habit {
      * <p>习惯创建时间，自动填充</p>
      */
     @TableField(fill = FieldFill.INSERT)
-    private LocalDateTime createdAt;
+    private String createdAt;
     
     /**
      * 更新时间
      * <p>习惯信息最后修改时间，自动填充</p>
      */
     @TableField(fill = FieldFill.INSERT_UPDATE)
-    private LocalDateTime updatedAt;
+    private String updatedAt;
     
     /**
      * 逻辑删除标识

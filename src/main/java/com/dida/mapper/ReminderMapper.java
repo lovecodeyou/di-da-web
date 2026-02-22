@@ -6,7 +6,6 @@ import org.apache.ibatis.annotations.Mapper;
 import org.apache.ibatis.annotations.Param;
 import org.apache.ibatis.annotations.Select;
 
-import java.time.LocalDateTime;
 import java.util.List;
 
 /**
@@ -31,11 +30,11 @@ public interface ReminderMapper extends BaseMapper<Reminder> {
      * 查询时间段内的活跃提醒
      */
     @Select("SELECT * FROM reminder WHERE active = 1 AND reminder_time BETWEEN #{start} AND #{end} ORDER BY reminder_time ASC")
-    List<Reminder> findActiveRemindersBetween(@Param("start") LocalDateTime start, @Param("end") LocalDateTime end);
+    List<Reminder> findActiveRemindersBetween(@Param("start") String start, @Param("end") String end);
     
     /**
      * 查询需要触发的持续提醒
      */
     @Select("SELECT * FROM reminder WHERE active = 1 AND persistent = 1 AND reminder_time <= #{now} AND (last_triggered_at IS NULL OR last_triggered_at < #{threshold})")
-    List<Reminder> findPersistentRemindersToTrigger(@Param("now") LocalDateTime now, @Param("threshold") LocalDateTime threshold);
+    List<Reminder> findPersistentRemindersToTrigger(@Param("now") String now, @Param("threshold") String threshold);
 }

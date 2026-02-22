@@ -8,7 +8,8 @@ import org.apache.ibatis.reflection.MetaObject;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 
-import java.time.LocalDateTime;
+import java.text.SimpleDateFormat;
+import java.util.Date;
 
 /**
  * MyBatis-Plus配置
@@ -27,12 +28,18 @@ public class MybatisPlusConfig implements MetaObjectHandler {
     }
     
     /**
+     * 日期时间格式化器
+     */
+    private static final SimpleDateFormat DATE_TIME_FORMATTER = new SimpleDateFormat("yyyy-MM-dd HH:mm:ss");
+    
+    /**
      * 自动填充创建时间
      */
     @Override
     public void insertFill(MetaObject metaObject) {
-        this.strictInsertFill(metaObject, "createdAt", LocalDateTime.class, LocalDateTime.now());
-        this.strictInsertFill(metaObject, "updatedAt", LocalDateTime.class, LocalDateTime.now());
+        String now = DATE_TIME_FORMATTER.format(new Date());
+        this.strictInsertFill(metaObject, "createdAt", String.class, now);
+        this.strictInsertFill(metaObject, "updatedAt", String.class, now);
     }
     
     /**
@@ -40,6 +47,7 @@ public class MybatisPlusConfig implements MetaObjectHandler {
      */
     @Override
     public void updateFill(MetaObject metaObject) {
-        this.strictUpdateFill(metaObject, "updatedAt", LocalDateTime.class, LocalDateTime.now());
+        String now = DATE_TIME_FORMATTER.format(new Date());
+        this.strictUpdateFill(metaObject, "updatedAt", String.class, now);
     }
 }

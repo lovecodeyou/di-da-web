@@ -6,7 +6,6 @@ import org.apache.ibatis.annotations.Mapper;
 import org.apache.ibatis.annotations.Param;
 import org.apache.ibatis.annotations.Select;
 
-import java.time.LocalDateTime;
 import java.util.List;
 
 /**
@@ -31,7 +30,7 @@ public interface TaskMapper extends BaseMapper<Task> {
      * 根据用户ID和日期范围查询任务
      */
     @Select("SELECT * FROM task WHERE user_id = #{userId} AND due_date BETWEEN #{start} AND #{end} AND deleted = 0 ORDER BY due_date ASC")
-    List<Task> findByUserIdAndDueDateBetween(@Param("userId") Long userId, @Param("start") LocalDateTime start, @Param("end") LocalDateTime end);
+    List<Task> findByUserIdAndDueDateBetween(@Param("userId") Long userId, @Param("start") String start, @Param("end") String end);
     
     /**
      * 统计用户某状态的任务数量
@@ -43,5 +42,5 @@ public interface TaskMapper extends BaseMapper<Task> {
      * 统计用户逾期任务数量
      */
     @Select("SELECT COUNT(*) FROM task WHERE user_id = #{userId} AND due_date < #{now} AND status = 'PENDING' AND deleted = 0")
-    long countOverdueTasks(@Param("userId") Long userId, @Param("now") LocalDateTime now);
+    long countOverdueTasks(@Param("userId") Long userId, @Param("now") String now);
 }

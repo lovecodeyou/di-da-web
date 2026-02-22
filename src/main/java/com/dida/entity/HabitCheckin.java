@@ -2,8 +2,6 @@ package com.dida.entity;
 
 import com.baomidou.mybatisplus.annotation.*;
 import lombok.Data;
-import java.time.LocalDate;
-import java.time.LocalDateTime;
 
 /**
  * 习惯打卡记录实体
@@ -58,14 +56,14 @@ public class HabitCheckin {
      * <p>与habit_id组成唯一约束，同一习惯每天只能打卡一次</p>
      */
     @TableField("checkin_date")
-    private LocalDate checkinDate;
+    private String checkinDate;
     
     /**
      * 打卡时间
      * <p>打卡的具体时间，如 2024-01-15 08:30:00</p>
      */
     @TableField("checkin_time")
-    private LocalDateTime checkinTime;
+    private String checkinTime;
     
     /**
      * 打卡备注
@@ -90,8 +88,8 @@ public class HabitCheckin {
     
     /**
      * 创建时间
-     * <p>打卡记录创建时间，自动填充</p>
+     * <p>记录创建时间，自动填充</p>
      */
     @TableField(fill = FieldFill.INSERT)
-    private LocalDateTime createdAt;
+    private String createdAt;
 }

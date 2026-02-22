@@ -9,8 +9,8 @@ import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
-import java.time.LocalDate;
-import java.time.format.DateTimeFormatter;
+import java.text.SimpleDateFormat;
+import java.util.Date;
 
 /**
  * 数据导出控制器
@@ -28,7 +28,7 @@ public class ExportController {
     public ResponseEntity<byte[]> exportHabits(@RequestParam Long userId) {
         try {
             byte[] data = exportService.exportHabits(userId);
-            String filename = "habits_" + LocalDate.now().format(DateTimeFormatter.ofPattern("yyyyMMdd")) + ".xlsx";
+            String filename = "habits_" + new SimpleDateFormat("yyyyMMdd").format(new Date()) + ".xlsx";
             return ResponseEntity.ok()
                 .header(HttpHeaders.CONTENT_DISPOSITION, "attachment; filename=\"" + filename + "\"")
                 .contentType(MediaType.parseMediaType("application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"))
@@ -45,7 +45,7 @@ public class ExportController {
             @RequestParam String start,
             @RequestParam String end) {
         try {
-            byte[] data = exportService.exportHabitCheckins(userId, LocalDate.parse(start), LocalDate.parse(end));
+            byte[] data = exportService.exportHabitCheckins(userId, start, end);
             String filename = "checkins_" + start + "_" + end + ".xlsx";
             return ResponseEntity.ok()
                 .header(HttpHeaders.CONTENT_DISPOSITION, "attachment; filename=\"" + filename + "\"")
@@ -63,7 +63,7 @@ public class ExportController {
             @RequestParam String start,
             @RequestParam String end) {
         try {
-            byte[] data = exportService.exportPomodoroSessions(userId, LocalDate.parse(start), LocalDate.parse(end));
+            byte[] data = exportService.exportPomodoroSessions(userId, start, end);
             String filename = "pomodoro_" + start + "_" + end + ".xlsx";
             return ResponseEntity.ok()
                 .header(HttpHeaders.CONTENT_DISPOSITION, "attachment; filename=\"" + filename + "\"")
@@ -81,7 +81,7 @@ public class ExportController {
             @RequestParam String start,
             @RequestParam String end) {
         try {
-            byte[] data = exportService.exportTasks(userId, LocalDate.parse(start), LocalDate.parse(end));
+            byte[] data = exportService.exportTasks(userId, start, end);
             String filename = "tasks_" + start + "_" + end + ".xlsx";
             return ResponseEntity.ok()
                 .header(HttpHeaders.CONTENT_DISPOSITION, "attachment; filename=\"" + filename + "\"")

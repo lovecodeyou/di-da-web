@@ -8,8 +8,6 @@ import lombok.RequiredArgsConstructor;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
-import java.time.LocalDate;
-import java.time.LocalDateTime;
 import java.util.List;
 
 /**
@@ -51,8 +49,7 @@ public class ReminderController {
             @RequestParam String reminderTime,
             @RequestParam(required = false) Integer advanceMinutes,
             @RequestParam(defaultValue = "false") boolean persistent) {
-        LocalDateTime time = LocalDateTime.parse(reminderTime);
-        return ResponseEntity.ok(reminderService.createTaskReminder(userId, taskId, time, advanceMinutes, persistent));
+        return ResponseEntity.ok(reminderService.createTaskReminder(userId, taskId, reminderTime, advanceMinutes, persistent));
     }
     
     @Operation(summary = "创建艾宾浩斯提醒")
@@ -62,8 +59,7 @@ public class ReminderController {
             @RequestParam String relatedType,
             @RequestParam Long relatedId,
             @RequestParam String baseDate) {
-        LocalDate date = LocalDate.parse(baseDate);
-        return ResponseEntity.ok(reminderService.createEbbinghausReminder(userId, relatedType, relatedId, date));
+        return ResponseEntity.ok(reminderService.createEbbinghausReminder(userId, relatedType, relatedId, baseDate));
     }
     
     @Operation(summary = "更新提醒")

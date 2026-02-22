@@ -10,8 +10,8 @@ import org.springframework.transaction.annotation.Transactional;
 
 import java.math.BigDecimal;
 import java.math.RoundingMode;
-import java.time.LocalDate;
-import java.time.LocalDateTime;
+import java.text.SimpleDateFormat;
+import java.util.Date;
 import java.util.List;
 import java.util.Optional;
 
@@ -37,7 +37,7 @@ public class PomodoroService {
         return sessionMapper.findByUserId(userId);
     }
     
-    public List<PomodoroSession> findByDate(Long userId, LocalDate date) {
+    public List<PomodoroSession> findByDate(Long userId, String date) {
         return sessionMapper.findByUserIdAndDate(userId, date);
     }
     
@@ -53,7 +53,7 @@ public class PomodoroService {
         session.setTaskId(taskId);
         session.setSessionType(PomodoroSession.TYPE_FOCUS);
         session.setDurationMinutes(durationMinutes != null ? durationMinutes : defaultFocusDuration);
-        session.setStartTime(LocalDateTime.now());
+        session.setStartTime(new SimpleDateFormat("yyyy-MM-dd HH:mm:ss").format(new Date()));
         session.setStatus(PomodoroSession.STATUS_IN_PROGRESS);
         session.setWhiteNoise(whiteNoise);
         sessionMapper.insert(session);
@@ -66,7 +66,7 @@ public class PomodoroService {
         session.setUserId(userId);
         session.setSessionType(isLongBreak ? PomodoroSession.TYPE_LONG_BREAK : PomodoroSession.TYPE_SHORT_BREAK);
         session.setDurationMinutes(isLongBreak ? defaultLongBreakDuration : defaultBreakDuration);
-        session.setStartTime(LocalDateTime.now());
+        session.setStartTime(new SimpleDateFormat("yyyy-MM-dd HH:mm:ss").format(new Date()));
         session.setStatus(PomodoroSession.STATUS_IN_PROGRESS);
         sessionMapper.insert(session);
         return session;
@@ -79,7 +79,7 @@ public class PomodoroService {
             throw new RuntimeException("会话不存在");
         }
         session.setStatus(PomodoroSession.STATUS_COMPLETED);
-        session.setEndTime(LocalDateTime.now());
+        session.setEndTime(new SimpleDateFormat("yyyy-MM-dd HH:mm:ss").format(new Date()));
         session.setActualDurationSeconds(actualSeconds);
         sessionMapper.updateById(session);
         return session;
@@ -92,21 +92,21 @@ public class PomodoroService {
             throw new RuntimeException("会话不存在");
         }
         session.setStatus(PomodoroSession.STATUS_CANCELLED);
-        session.setEndTime(LocalDateTime.now());
+        session.setEndTime(new SimpleDateFormat("yyyy-MM-dd HH:mm:ss").format(new Date()));
         sessionMapper.updateById(session);
         return session;
     }
     
     public BigDecimal getTodayFocusMinutes(Long userId) {
-        int seconds = sessionMapper.sumFocusSecondsByUserIdAndDate(userId, LocalDate.now());
+        int seconds = sessionMapper.sumFocusSecondsByUserIdAndDate(userId, new SimpleDateFormat("yyyy-MM-dd").format(new Date()));
         return BigDecimal.valueOf(seconds).divide(BigDecimal.valueOf(60), 2, RoundingMode.HALF_UP);
     }
     
     public int getTodayCompletedSessions(Long userId) {
-        return sessionMapper.countCompletedSessionsByUserIdAndDate(userId, LocalDate.now());
+        return sessionMapper.countCompletedSessionsByUserIdAndDate(userId, new SimpleDateFormat("yyyy-MM-dd").format(new Date()));
     }
     
-    public int getFocusMinutesInRange(Long userId, LocalDateTime start, LocalDateTime end) {
+    public int getFocusMinutesInRange(Long userId, String start, String end) {
         List<PomodoroSession> sessions = sessionMapper.findByUserIdAndDateRange(userId, start, end);
         return sessions.stream()
             .filter(s -> PomodoroSession.TYPE_FOCUS.equals(s.getSessionType()) && PomodoroSession.STATUS_COMPLETED.equals(s.getStatus()))
