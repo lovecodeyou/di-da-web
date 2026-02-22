@@ -1,0 +1,54 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<databaseChangeLog
+    xmlns="http://www.liquibase.org/xml/ns/dbchangelog"
+    xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+    xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog
+    http://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-4.24.xsd">
+    
+    <!-- 删除所有外键约束 -->
+    <changeSet id="004-1" author="dida">
+        <dropForeignKeyConstraint baseTableName="task" constraintName="fk_task_user"/>
+    </changeSet>
+    
+    <changeSet id="004-2" author="dida">
+        <dropForeignKeyConstraint baseTableName="habit" constraintName="fk_habit_user"/>
+    </changeSet>
+    
+    <changeSet id="004-3" author="dida">
+        <dropForeignKeyConstraint baseTableName="habit_checkin" constraintName="fk_checkin_habit"/>
+    </changeSet>
+    
+    <changeSet id="004-4" author="dida">
+        <dropForeignKeyConstraint baseTableName="habit_checkin" constraintName="fk_checkin_user"/>
+    </changeSet>
+    
+    <changeSet id="004-5" author="dida">
+        <dropForeignKeyConstraint baseTableName="pomodoro_session" constraintName="fk_pomodoro_user"/>
+    </changeSet>
+    
+    <changeSet id="004-6" author="dida">
+        <dropForeignKeyConstraint baseTableName="pomodoro_session" constraintName="fk_pomodoro_task"/>
+    </changeSet>
+    
+    <changeSet id="004-7" author="dida">
+        <dropForeignKeyConstraint baseTableName="reminder" constraintName="fk_reminder_user"/>
+    </changeSet>
+    
+    <changeSet id="004-8" author="dida">
+        <dropForeignKeyConstraint baseTableName="reminder_history" constraintName="fk_history_reminder"/>
+    </changeSet>
+    
+    <changeSet id="004-9" author="dida">
+        <dropForeignKeyConstraint baseTableName="reminder_history" constraintName="fk_history_user"/>
+    </changeSet>
+    
+    <changeSet id="004-10" author="dida">
+        <dropForeignKeyConstraint baseTableName="user_statistics" constraintName="fk_stats_user"/>
+    </changeSet>
+    
+    <!-- 修改focus_minutes字段为decimal支持小数 -->
+    <changeSet id="004-11" author="dida">
+        <modifyDataType tableName="user_statistics" columnName="focus_minutes" newDataType="decimal(10,2)"/>
+    </changeSet>
+    
+</databaseChangeLog>

@@ -1,0 +1,295 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<databaseChangeLog
+    xmlns="http://www.liquibase.org/xml/ns/dbchangelog"
+    xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+    xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog
+    http://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-4.24.xsd">
+    
+    <!-- 用户表 -->
+    <changeSet id="001-1" author="dida">
+        <createTable tableName="user">
+            <column name="id" type="bigint" autoIncrement="true">
+                <constraints primaryKey="true" nullable="false"/>
+            </column>
+            <column name="username" type="varchar(50)">
+                <constraints unique="true" nullable="false"/>
+            </column>
+            <column name="password" type="varchar(255)">
+                <constraints nullable="false"/>
+            </column>
+            <column name="nickname" type="varchar(100)"/>
+            <column name="avatar" type="varchar(500)"/>
+            <column name="email" type="varchar(100)"/>
+            <column name="phone" type="varchar(20)"/>
+            <column name="wechat_openid" type="varchar(100)"/>
+            <column name="created_at" type="datetime" defaultValueComputed="CURRENT_TIMESTAMP"/>
+            <column name="updated_at" type="datetime" defaultValueComputed="CURRENT_TIMESTAMP"/>
+            <column name="deleted" type="boolean" defaultValueBoolean="false"/>
+        </createTable>
+    </changeSet>
+    
+    <!-- 任务表 -->
+    <changeSet id="001-2" author="dida">
+        <createTable tableName="task">
+            <column name="id" type="bigint" autoIncrement="true">
+                <constraints primaryKey="true" nullable="false"/>
+            </column>
+            <column name="user_id" type="bigint">
+                <constraints nullable="false"/>
+            </column>
+            <column name="title" type="varchar(255)">
+                <constraints nullable="false"/>
+            </column>
+            <column name="description" type="text"/>
+            <column name="priority" type="varchar(20)" defaultValue="NORMAL">
+                <constraints nullable="false"/>
+            </column>
+            <column name="status" type="varchar(20)" defaultValue="PENDING">
+                <constraints nullable="false"/>
+            </column>
+            <column name="due_date" type="datetime"/>
+            <column name="completed_at" type="datetime"/>
+            <column name="created_at" type="datetime" defaultValueComputed="CURRENT_TIMESTAMP"/>
+            <column name="updated_at" type="datetime" defaultValueComputed="CURRENT_TIMESTAMP"/>
+            <column name="deleted" type="boolean" defaultValueBoolean="false"/>
+        </createTable>
+        <addForeignKeyConstraint baseTableName="task" baseColumnNames="user_id" 
+            constraintName="fk_task_user" referencedTableName="user" referencedColumnNames="id"/>
+    </changeSet>
+    
+    <!-- 习惯表 -->
+    <changeSet id="001-3" author="dida">
+        <createTable tableName="habit">
+            <column name="id" type="bigint" autoIncrement="true">
+                <constraints primaryKey="true" nullable="false"/>
+            </column>
+            <column name="user_id" type="bigint">
+                <constraints nullable="false"/>
+            </column>
+            <column name="name" type="varchar(100)">
+                <constraints nullable="false"/>
+            </column>
+            <column name="icon" type="varchar(50)"/>
+            <column name="color" type="varchar(20)"/>
+            <column name="description" type="text"/>
+            <column name="frequency_type" type="varchar(20)" defaultValue="DAILY">
+                <constraints nullable="false"/>
+            </column>
+            <column name="frequency_config" type="json"/>
+            <column name="reminder_time" type="time"/>
+            <column name="target_days" type="int" defaultValue="21"/>
+            <column name="current_streak" type="int" defaultValue="0"/>
+            <column name="longest_streak" type="int" defaultValue="0"/>
+            <column name="total_checkins" type="int" defaultValue="0"/>
+            <column name="start_date" type="date">
+                <constraints nullable="false"/>
+            </column>
+            <column name="end_date" type="date"/>
+            <column name="active" type="boolean" defaultValueBoolean="true"/>
+            <column name="sort_order" type="int" defaultValue="0"/>
+            <column name="created_at" type="datetime" defaultValueComputed="CURRENT_TIMESTAMP"/>
+            <column name="updated_at" type="datetime" defaultValueComputed="CURRENT_TIMESTAMP"/>
+            <column name="deleted" type="boolean" defaultValueBoolean="false"/>
+        </createTable>
+        <addForeignKeyConstraint baseTableName="habit" baseColumnNames="user_id" 
+            constraintName="fk_habit_user" referencedTableName="user" referencedColumnNames="id"/>
+    </changeSet>
+    
+    <!-- 习惯打卡记录表 -->
+    <changeSet id="001-4" author="dida">
+        <createTable tableName="habit_checkin">
+            <column name="id" type="bigint" autoIncrement="true">
+                <constraints primaryKey="true" nullable="false"/>
+            </column>
+            <column name="habit_id" type="bigint">
+                <constraints nullable="false"/>
+            </column>
+            <column name="user_id" type="bigint">
+                <constraints nullable="false"/>
+            </column>
+            <column name="checkin_date" type="date">
+                <constraints nullable="false"/>
+            </column>
+            <column name="checkin_time" type="datetime">
+                <constraints nullable="false"/>
+            </column>
+            <column name="note" type="text"/>
+            <column name="mood" type="varchar(20)"/>
+            <column name="created_at" type="datetime" defaultValueComputed="CURRENT_TIMESTAMP"/>
+        </createTable>
+        <addForeignKeyConstraint baseTableName="habit_checkin" baseColumnNames="habit_id" 
+            constraintName="fk_checkin_habit" referencedTableName="habit" referencedColumnNames="id"/>
+        <addForeignKeyConstraint baseTableName="habit_checkin" baseColumnNames="user_id" 
+            constraintName="fk_checkin_user" referencedTableName="user" referencedColumnNames="id"/>
+        <addUniqueConstraint tableName="habit_checkin" columnNames="habit_id,checkin_date"/>
+    </changeSet>
+    
+    <!-- 习惯模板表 -->
+    <changeSet id="001-5" author="dida">
+        <createTable tableName="habit_template">
+            <column name="id" type="bigint" autoIncrement="true">
+                <constraints primaryKey="true" nullable="false"/>
+            </column>
+            <column name="name" type="varchar(100)">
+                <constraints nullable="false"/>
+            </column>
+            <column name="icon" type="varchar(50)"/>
+            <column name="color" type="varchar(20)"/>
+            <column name="description" type="text"/>
+            <column name="category" type="varchar(50)"/>
+            <column name="frequency_type" type="varchar(20)" defaultValue="DAILY"/>
+            <column name="suggestion" type="text"/>
+            <column name="sort_order" type="int" defaultValue="0"/>
+        </createTable>
+    </changeSet>
+    
+    <!-- 番茄专注记录表 -->
+    <changeSet id="001-6" author="dida">
+        <createTable tableName="pomodoro_session">
+            <column name="id" type="bigint" autoIncrement="true">
+                <constraints primaryKey="true" nullable="false"/>
+            </column>
+            <column name="user_id" type="bigint">
+                <constraints nullable="false"/>
+            </column>
+            <column name="task_id" type="bigint"/>
+            <column name="task_name" type="varchar(255)"/>
+            <column name="session_type" type="varchar(20)" defaultValue="FOCUS">
+                <constraints nullable="false"/>
+            </column>
+            <column name="duration_minutes" type="int">
+                <constraints nullable="false"/>
+            </column>
+            <column name="actual_duration_seconds" type="int"/>
+            <column name="start_time" type="datetime">
+                <constraints nullable="false"/>
+            </column>
+            <column name="end_time" type="datetime"/>
+            <column name="status" type="varchar(20)" defaultValue="IN_PROGRESS">
+                <constraints nullable="false"/>
+            </column>
+            <column name="white_noise" type="varchar(50)"/>
+            <column name="note" type="text"/>
+            <column name="created_at" type="datetime" defaultValueComputed="CURRENT_TIMESTAMP"/>
+        </createTable>
+        <addForeignKeyConstraint baseTableName="pomodoro_session" baseColumnNames="user_id" 
+            constraintName="fk_pomodoro_user" referencedTableName="user" referencedColumnNames="id"/>
+        <addForeignKeyConstraint baseTableName="pomodoro_session" baseColumnNames="task_id" 
+            constraintName="fk_pomodoro_task" referencedTableName="task" referencedColumnNames="id"/>
+    </changeSet>
+    
+    <!-- 提醒表 -->
+    <changeSet id="001-7" author="dida">
+        <createTable tableName="reminder">
+            <column name="id" type="bigint" autoIncrement="true">
+                <constraints primaryKey="true" nullable="false"/>
+            </column>
+            <column name="user_id" type="bigint">
+                <constraints nullable="false"/>
+            </column>
+            <column name="related_type" type="varchar(20)">
+                <constraints nullable="false"/>
+            </column>
+            <column name="related_id" type="bigint">
+                <constraints nullable="false"/>
+            </column>
+            <column name="reminder_type" type="varchar(20)" defaultValue="ONCE">
+                <constraints nullable="false"/>
+            </column>
+            <column name="reminder_time" type="datetime"/>
+            <column name="advance_minutes" type="int"/>
+            <column name="repeat_config" type="json"/>
+            <column name="reminder_method" type="varchar(20)" defaultValue="NOTIFICATION">
+                <constraints nullable="false"/>
+            </column>
+            <column name="location_name" type="varchar(255)"/>
+            <column name="location_lat" type="decimal(10,7)"/>
+            <column name="location_lng" type="decimal(10,7)"/>
+            <column name="location_radius" type="int" defaultValue="500"/>
+            <column name="ebbinghaus_stage" type="int"/>
+            <column name="ebbinghaus_base_date" type="date"/>
+            <column name="persistent" type="boolean" defaultValueBoolean="false"/>
+            <column name="active" type="boolean" defaultValueBoolean="true"/>
+            <column name="last_triggered_at" type="datetime"/>
+            <column name="created_at" type="datetime" defaultValueComputed="CURRENT_TIMESTAMP"/>
+            <column name="updated_at" type="datetime" defaultValueComputed="CURRENT_TIMESTAMP"/>
+        </createTable>
+        <addForeignKeyConstraint baseTableName="reminder" baseColumnNames="user_id" 
+            constraintName="fk_reminder_user" referencedTableName="user" referencedColumnNames="id"/>
+    </changeSet>
+    
+    <!-- 提醒历史记录表 -->
+    <changeSet id="001-8" author="dida">
+        <createTable tableName="reminder_history">
+            <column name="id" type="bigint" autoIncrement="true">
+                <constraints primaryKey="true" nullable="false"/>
+            </column>
+            <column name="reminder_id" type="bigint">
+                <constraints nullable="false"/>
+            </column>
+            <column name="user_id" type="bigint">
+                <constraints nullable="false"/>
+            </column>
+            <column name="triggered_at" type="datetime">
+                <constraints nullable="false"/>
+            </column>
+            <column name="status" type="varchar(20)" defaultValue="TRIGGERED">
+                <constraints nullable="false"/>
+            </column>
+            <column name="handled_at" type="datetime"/>
+            <column name="note" type="text"/>
+        </createTable>
+        <addForeignKeyConstraint baseTableName="reminder_history" baseColumnNames="reminder_id" 
+            constraintName="fk_history_reminder" referencedTableName="reminder" referencedColumnNames="id"/>
+        <addForeignKeyConstraint baseTableName="reminder_history" baseColumnNames="user_id" 
+            constraintName="fk_history_user" referencedTableName="user" referencedColumnNames="id"/>
+    </changeSet>
+    
+    <!-- 用户统计表 -->
+    <changeSet id="001-9" author="dida">
+        <createTable tableName="user_statistics">
+            <column name="id" type="bigint" autoIncrement="true">
+                <constraints primaryKey="true" nullable="false"/>
+            </column>
+            <column name="user_id" type="bigint">
+                <constraints unique="true" nullable="false"/>
+            </column>
+            <column name="stat_date" type="date">
+                <constraints nullable="false"/>
+            </column>
+            <column name="tasks_total" type="int" defaultValue="0"/>
+            <column name="tasks_completed" type="int" defaultValue="0"/>
+            <column name="habits_total" type="int" defaultValue="0"/>
+            <column name="habits_checked" type="int" defaultValue="0"/>
+            <column name="focus_minutes" type="int" defaultValue="0"/>
+            <column name="focus_sessions" type="int" defaultValue="0"/>
+            <column name="created_at" type="datetime" defaultValueComputed="CURRENT_TIMESTAMP"/>
+            <column name="updated_at" type="datetime" defaultValueComputed="CURRENT_TIMESTAMP"/>
+        </createTable>
+        <addForeignKeyConstraint baseTableName="user_statistics" baseColumnNames="user_id" 
+            constraintName="fk_stats_user" referencedTableName="user" referencedColumnNames="id"/>
+        <addUniqueConstraint tableName="user_statistics" columnNames="user_id,stat_date"/>
+    </changeSet>
+    
+    <!-- 添加索引 -->
+    <changeSet id="001-10" author="dida">
+        <createIndex tableName="task" indexName="idx_task_user_status">
+            <column name="user_id"/>
+            <column name="status"/>
+        </createIndex>
+        <createIndex tableName="task" indexName="idx_task_due_date">
+            <column name="due_date"/>
+        </createIndex>
+        <createIndex tableName="habit_checkin" indexName="idx_checkin_date">
+            <column name="checkin_date"/>
+        </createIndex>
+        <createIndex tableName="pomodoro_session" indexName="idx_pomodoro_user_date">
+            <column name="user_id"/>
+            <column name="start_time"/>
+        </createIndex>
+        <createIndex tableName="reminder" indexName="idx_reminder_time">
+            <column name="reminder_time"/>
+        </createIndex>
+    </changeSet>
+    
+</databaseChangeLog>

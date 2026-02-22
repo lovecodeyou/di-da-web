@@ -1,0 +1,422 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>提醒管理 - 滴答清单</title>
+    <link rel="stylesheet" href="/css/style.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+</head>
+<body>
+    <!-- 导航栏 -->
+    <nav class="navbar">
+        <div class="container">
+            <a href="/" class="navbar-brand">
+                <i class="fas fa-check-circle"></i>
+                <span>滴答清单</span>
+            </a>
+            <ul class="nav-menu">
+                <li><a href="index.html"><i class="fas fa-tasks"></i><span>任务</span></a></li>
+                <li><a href="pomodoro.html"><i class="fas fa-clock"></i><span>专注</span></a></li>
+                <li><a href="habits.html"><i class="fas fa-calendar-check"></i><span>习惯</span></a></li>
+                <li><a href="statistics.html"><i class="fas fa-chart-bar"></i><span>统计</span></a></li>
+                <li><a href="reminders.html" class="active"><i class="fas fa-bell"></i><span>提醒</span></a></li>
+            </ul>
+        </div>
+    </nav>
+
+    <div class="container">
+        <!-- 艾宾浩斯记忆曲线说明 -->
+        <div class="ebbinghaus-info">
+            <h3 style="margin-bottom: 10px;"><i class="fas fa-brain"></i> 艾宾浩斯记忆曲线</h3>
+            <p style="color: var(--text-secondary); margin-bottom: 15px;">
+                基于艾宾浩斯遗忘曲线，在最佳时间点提醒复习，帮助长期记忆。
+            </p>
+            <div class="ebbinghaus-intervals">
+                <div class="ebbinghaus-interval">
+                    <div class="ebbinghaus-day">1天</div>
+                    <div class="ebbinghaus-label">第一次复习</div>
+                </div>
+                <div class="ebbinghaus-interval">
+                    <div class="ebbinghaus-day">2天</div>
+                    <div class="ebbinghaus-label">第二次复习</div>
+                </div>
+                <div class="ebbinghaus-interval">
+                    <div class="ebbinghaus-day">4天</div>
+                    <div class="ebbinghaus-label">第三次复习</div>
+                </div>
+                <div class="ebbinghaus-interval">
+                    <div class="ebbinghaus-day">7天</div>
+                    <div class="ebbinghaus-label">第四次复习</div>
+                </div>
+                <div class="ebbinghaus-interval">
+                    <div class="ebbinghaus-day">15天</div>
+                    <div class="ebbinghaus-label">第五次复习</div>
+                </div>
+                <div class="ebbinghaus-interval">
+                    <div class="ebbinghaus-day">30天</div>
+                    <div class="ebbinghaus-label">第六次复习</div>
+                </div>
+            </div>
+        </div>
+
+        <!-- 提醒列表 -->
+        <div class="card">
+            <div class="card-header">
+                <h2 class="card-title"><i class="fas fa-bell"></i> 我的提醒</h2>
+                <button class="btn btn-primary" id="btn-add-reminder">
+                    <i class="fas fa-plus"></i> 添加提醒
+                </button>
+            </div>
+            
+            <div class="tabs">
+                <button class="tab active" data-type="all">全部</button>
+                <button class="tab" data-type="ONCE">普通提醒</button>
+                <button class="tab" data-type="REPEAT">重复提醒</button>
+                <button class="tab" data-type="EBBINGHAUS">艾宾浩斯</button>
+                <button class="tab" data-type="LOCATION">位置提醒</button>
+            </div>
+            
+            <div id="reminder-list">
+                <!-- 提醒项将动态插入 -->
+            </div>
+            
+            <div class="empty-state" id="empty-state" style="display: none;">
+                <i class="fas fa-bell-slash"></i>
+                <h3>暂无提醒</h3>
+                <p>创建提醒，不错过重要事项</p>
+            </div>
+        </div>
+    </div>
+
+    <!-- 添加提醒模态框 -->
+    <div class="modal" id="reminder-modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3 class="modal-title">添加提醒</h3>
+                <button class="modal-close">&times;</button>
+            </div>
+            <div class="modal-body">
+                <form id="reminder-form">
+                    <input type="hidden" id="reminder-id">
+                    
+                    <div class="form-group">
+                        <label class="form-label">提醒类型</label>
+                        <select class="form-control form-select" id="reminder-type">
+                            <option value="ONCE">单次提醒</option>
+                            <option value="REPEAT">重复提醒</option>
+                            <option value="EBBINGHAUS">艾宾浩斯提醒</option>
+                            <option value="LOCATION">位置提醒</option>
+                        </select>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label class="form-label">关联类型</label>
+                        <select class="form-control form-select" id="related-type">
+                            <option value="TASK">任务</option>
+                            <option value="HABIT">习惯</option>
+                            <option value="POMODORO">专注</option>
+                        </select>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label class="form-label">提醒时间</label>
+                        <input type="datetime-local" class="form-control" id="reminder-time">
+                    </div>
+                    
+                    <div class="form-group" id="advance-group">
+                        <label class="form-label">提前提醒</label>
+                        <select class="form-control form-select" id="advance-minutes">
+                            <option value="">不提前</option>
+                            <option value="5">提前5分钟</option>
+                            <option value="15">提前15分钟</option>
+                            <option value="30">提前30分钟</option>
+                            <option value="60">提前1小时</option>
+                            <option value="1440">提前1天</option>
+                        </select>
+                    </div>
+                    
+                    <div class="form-group" id="ebbinghaus-group" style="display: none;">
+                        <label class="form-label">基准日期</label>
+                        <input type="date" class="form-control" id="ebbinghaus-base-date">
+                        <p style="font-size: 0.85rem; color: var(--text-muted); margin-top: 5px;">
+                            系统将根据艾宾浩斯曲线自动设置复习提醒
+                        </p>
+                    </div>
+                    
+                    <div class="form-group" id="location-group" style="display: none;">
+                        <label class="form-label">位置名称</label>
+                        <input type="text" class="form-control" id="location-name" placeholder="例如：公司、家">
+                        <p style="font-size: 0.85rem; color: var(--text-muted); margin-top: 5px;">
+                            到达该位置时触发提醒（需要移动端支持）
+                        </p>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label class="form-label">提醒方式</label>
+                        <select class="form-control form-select" id="reminder-method">
+                            <option value="NOTIFICATION">应用通知</option>
+                            <option value="PERSISTENT">持续提醒</option>
+                            <option value="EMAIL">邮件提醒</option>
+                        </select>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label style="display: flex; align-items: center; gap: 10px; cursor: pointer;">
+                            <input type="checkbox" id="persistent-reminder">
+                            <span>持续提醒（响铃直到处理）</span>
+                        </label>
+                    </div>
+                </form>
+            </div>
+            <div class="modal-footer">
+                <button class="btn btn-outline" id="btn-cancel">取消</button>
+                <button class="btn btn-primary" id="btn-save">保存</button>
+            </div>
+        </div>
+    </div>
+
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jquery/3.7.0/jquery.min.js"></script>
+    <script src="/js/app.js"></script>
+    <script>
+        const RemindersPage = {
+            reminders: [],
+            currentFilter: 'all',
+            
+            init() {
+                this.loadReminders();
+                this.bindEvents();
+                this.setDefaultDate();
+                this.requestNotificationPermission();
+            },
+            
+            async loadReminders() {
+                try {
+                    this.reminders = await API.reminders.getAll(UserState.getUserId());
+                    this.renderReminders();
+                } catch (e) {
+                    Utils.showToast('加载提醒失败', 'error');
+                }
+            },
+            
+            renderReminders() {
+                let filtered = this.reminders;
+                
+                if (this.currentFilter !== 'all') {
+                    filtered = this.reminders.filter(r => r.reminderType === this.currentFilter);
+                }
+                
+                if (filtered.length === 0) {
+                    $('#reminder-list').empty();
+                    $('#empty-state').show();
+                    return;
+                }
+                
+                $('#empty-state').hide();
+                
+                const html = filtered.map(reminder => {
+                    const iconClass = this.getTypeIcon(reminder.reminderType);
+                    const typeName = this.getTypeName(reminder.reminderType);
+                    const timeStr = reminder.reminderTime ? Utils.formatDate(reminder.reminderTime, 'MM-DD HH:mm') : '未设置';
+                    
+                    return `
+                        <div class="reminder-item" data-id="${reminder.id}">
+                            <div class="reminder-icon" style="background: ${this.getTypeColor(reminder.reminderType)}">
+                                <i class="fas fa-${iconClass}"></i>
+                            </div>
+                            <div class="reminder-content">
+                                <div class="reminder-title">${typeName}</div>
+                                <div class="reminder-time">
+                                    <i class="fas fa-clock"></i> ${timeStr}
+                                    ${reminder.persistent ? '<span style="color: var(--danger-color);"><i class="fas fa-volume-up"></i> 持续</span>' : ''}
+                                    ${reminder.reminderType === 'EBBINGHAUS' ? `<span>第${reminder.ebbinghausStage + 1}次复习</span>` : ''}
+                                    ${reminder.reminderType === 'LOCATION' ? `<span><i class="fas fa-map-marker-alt"></i> ${reminder.locationName}</span>` : ''}
+                                </div>
+                            </div>
+                            <div class="flex gap-10">
+                                <button class="btn btn-sm btn-outline" data-action="edit" data-id="${reminder.id}">
+                                    <i class="fas fa-edit"></i>
+                                </button>
+                                <button class="btn btn-sm btn-danger" data-action="delete" data-id="${reminder.id}">
+                                    <i class="fas fa-trash"></i>
+                                </button>
+                            </div>
+                        </div>
+                    `;
+                }).join('');
+                
+                $('#reminder-list').html(html);
+            },
+            
+            getTypeIcon(type) {
+                const icons = {
+                    ONCE: 'bell',
+                    REPEAT: 'redo',
+                    EBBINGHAUS: 'brain',
+                    LOCATION: 'map-marker-alt'
+                };
+                return icons[type] || 'bell';
+            },
+            
+            getTypeName(type) {
+                const names = {
+                    ONCE: '单次提醒',
+                    REPEAT: '重复提醒',
+                    EBBINGHAUS: '艾宾浩斯提醒',
+                    LOCATION: '位置提醒'
+                };
+                return names[type] || '提醒';
+            },
+            
+            getTypeColor(type) {
+                const colors = {
+                    ONCE: 'var(--primary-color)',
+                    REPEAT: 'var(--warning-color)',
+                    EBBINGHAUS: 'var(--success-color)',
+                    LOCATION: '#9c27b0'
+                };
+                return colors[type] || 'var(--primary-color)';
+            },
+            
+            setDefaultDate() {
+                const now = new Date();
+                now.setHours(now.getHours() + 1, 0, 0, 0);
+                const dateStr = now.toISOString().slice(0, 16);
+                $('#reminder-time').val(dateStr);
+                $('#ebbinghaus-base-date').val(Utils.today());
+            },
+            
+            requestNotificationPermission() {
+                if ('Notification' in window && Notification.permission === 'default') {
+                    Notification.requestPermission();
+                }
+            },
+            
+            bindEvents() {
+                // 添加提醒
+                $('#btn-add-reminder').on('click', () => this.openModal());
+                
+                // 关闭模态框
+                $('.modal-close, #btn-cancel').on('click', () => {
+                    $('#reminder-modal').removeClass('active');
+                });
+                
+                // 保存提醒
+                $('#btn-save').on('click', () => this.saveReminder());
+                
+                // 筛选标签
+                $('.tab').on('click', (e) => {
+                    $('.tab').removeClass('active');
+                    $(e.currentTarget).addClass('active');
+                    this.currentFilter = $(e.currentTarget).data('type');
+                    this.renderReminders();
+                });
+                
+                // 提醒类型切换
+                $('#reminder-type').on('change', (e) => {
+                    const type = $(e.currentTarget).val();
+                    this.toggleFormFields(type);
+                });
+                
+                // 编辑/删除
+                $(document).on('click', '.reminder-item button', async (e) => {
+                    const action = $(e.currentTarget).data('action');
+                    const id = $(e.currentTarget).data('id');
+                    
+                    if (action === 'edit') {
+                        this.openModal(id);
+                    } else if (action === 'delete') {
+                        if (await Utils.confirm('确定删除此提醒？')) {
+                            try {
+                                await API.reminders.delete(id);
+                                Utils.showToast('提醒已删除', 'success');
+                                this.loadReminders();
+                            } catch (err) {
+                                Utils.showToast('删除失败', 'error');
+                            }
+                        }
+                    }
+                });
+                
+                // 点击模态框外部关闭
+                $('#reminder-modal').on('click', (e) => {
+                    if (e.target.id === 'reminder-modal') {
+                        $('#reminder-modal').removeClass('active');
+                    }
+                });
+            },
+            
+            toggleFormFields(type) {
+                $('#advance-group').toggle(type === 'ONCE' || type === 'REPEAT');
+                $('#ebbinghaus-group').toggle(type === 'EBBINGHAUS');
+                $('#location-group').toggle(type === 'LOCATION');
+                
+                if (type === 'EBBINGHAUS') {
+                    $('#reminder-time').closest('.form-group').hide();
+                } else {
+                    $('#reminder-time').closest('.form-group').show();
+                }
+            },
+            
+            openModal(id = null) {
+                $('#reminder-form')[0].reset();
+                $('#reminder-id').val('');
+                this.setDefaultDate();
+                this.toggleFormFields('ONCE');
+                
+                if (id) {
+                    const reminder = this.reminders.find(r => r.id === id);
+                    if (reminder) {
+                        $('#reminder-id').val(reminder.id);
+                        $('#reminder-type').val(reminder.reminderType);
+                        $('#related-type').val(reminder.relatedType);
+                        if (reminder.reminderTime) {
+                            $('#reminder-time').val(reminder.reminderTime.replace('T', ' ').substring(0, 16));
+                        }
+                        $('#advance-minutes').val(reminder.advanceMinutes || '');
+                        $('#reminder-method').val(reminder.reminderMethod);
+                        $('#persistent-reminder').prop('checked', reminder.persistent);
+                        this.toggleFormFields(reminder.reminderType);
+                    }
+                }
+                
+                $('#reminder-modal').addClass('active');
+            },
+            
+            async saveReminder() {
+                const id = $('#reminder-id').val();
+                const type = $('#reminder-type').val();
+                
+                const reminder = {
+                    userId: UserState.getUserId(),
+                    reminderType: type,
+                    relatedType: $('#related-type').val(),
+                    relatedId: 0, // 实际使用时需要关联具体任务/习惯
+                    reminderTime: $('#reminder-time').val() ? $('#reminder-time').val().replace('T', ' ') + ':00' : null,
+                    advanceMinutes: $('#advance-minutes').val() ? parseInt($('#advance-minutes').val()) : null,
+                    reminderMethod: $('#reminder-method').val(),
+                    persistent: $('#persistent-reminder').is(':checked'),
+                    ebbinghausBaseDate: type === 'EBBINGHAUS' ? $('#ebbinghaus-base-date').val() : null,
+                    locationName: type === 'LOCATION' ? $('#location-name').val() : null
+                };
+                
+                try {
+                    if (id) {
+                        await API.reminders.update(id, reminder);
+                        Utils.showToast('提醒已更新', 'success');
+                    } else {
+                        await API.reminders.create(reminder);
+                        Utils.showToast('提醒已创建', 'success');
+                    }
+                    $('#reminder-modal').removeClass('active');
+                    this.loadReminders();
+                } catch (e) {
+                    Utils.showToast('保存失败', 'error');
+                }
+            }
+        };
+        
+        $(document).ready(() => RemindersPage.init());
+    </script>
+</body>
+</html>

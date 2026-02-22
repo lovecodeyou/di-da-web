@@ -1,0 +1,594 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>习惯打卡 - 滴答清单</title>
+    <link rel="stylesheet" href="/css/style.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+</head>
+<body>
+    <!-- 导航栏 -->
+    <nav class="navbar">
+        <div class="container">
+            <a href="/" class="navbar-brand">
+                <i class="fas fa-check-circle"></i>
+                <span>滴答清单</span>
+            </a>
+            <ul class="nav-menu">
+                <li><a href="index.html"><i class="fas fa-tasks"></i><span>任务</span></a></li>
+                <li><a href="pomodoro.html"><i class="fas fa-clock"></i><span>专注</span></a></li>
+                <li><a href="habits.html" class="active"><i class="fas fa-calendar-check"></i><span>习惯</span></a></li>
+                <li><a href="statistics.html"><i class="fas fa-chart-bar"></i><span>统计</span></a></li>
+                <li><a href="reminders.html"><i class="fas fa-bell"></i><span>提醒</span></a></li>
+            </ul>
+        </div>
+    </nav>
+
+    <div class="container">
+        <!-- 今日打卡统计 -->
+        <div class="stats-grid">
+            <div class="stat-card">
+                <div class="stat-value" id="stat-total">0</div>
+                <div class="stat-label">习惯总数</div>
+            </div>
+            <div class="stat-card" style="background: linear-gradient(135deg, #4caf50, #81c784);">
+                <div class="stat-value" id="stat-checked">0</div>
+                <div class="stat-label">今日打卡</div>
+            </div>
+            <div class="stat-card" style="background: linear-gradient(135deg, #ff9800, #ffb74d);">
+                <div class="stat-value" id="stat-streak">0</div>
+                <div class="stat-label">最长连续</div>
+            </div>
+            <div class="stat-card" style="background: linear-gradient(135deg, #9c27b0, #ba68c8);">
+                <div class="stat-value" id="stat-rate">0%</div>
+                <div class="stat-label">完成率</div>
+            </div>
+        </div>
+
+        <!-- 习惯列表 -->
+        <div class="card">
+            <div class="card-header">
+                <h2 class="card-title"><i class="fas fa-calendar-check"></i> 我的习惯</h2>
+                <div class="flex gap-10">
+                    <button class="btn btn-outline" id="btn-templates">
+                        <i class="fas fa-th-large"></i> 习惯模板
+                    </button>
+                    <button class="btn btn-primary" id="btn-add-habit">
+                        <i class="fas fa-plus"></i> 添加习惯
+                    </button>
+                </div>
+            </div>
+            
+            <div class="habit-grid" id="habit-list">
+                <!-- 习惯卡片将动态插入 -->
+            </div>
+            
+            <div class="empty-state" id="empty-state" style="display: none;">
+                <i class="fas fa-seedling"></i>
+                <h3>还没有习惯</h3>
+                <p>从模板选择或创建自定义习惯开始你的成长之旅</p>
+            </div>
+        </div>
+        
+        <!-- 打卡日历 -->
+        <div class="card">
+            <div class="card-header">
+                <h2 class="card-title"><i class="fas fa-calendar-alt"></i> 打卡日历</h2>
+                <div class="flex gap-10">
+                    <button class="btn btn-sm btn-outline" id="btn-export">
+                        <i class="fas fa-download"></i> 导出数据
+                    </button>
+                </div>
+            </div>
+            <div class="calendar" id="habit-calendar">
+                <div class="calendar-header">
+                    <button class="btn btn-sm" id="btn-prev-month"><i class="fas fa-chevron-left"></i></button>
+                    <h3 id="calendar-title">2024年1月</h3>
+                    <button class="btn btn-sm" id="btn-next-month"><i class="fas fa-chevron-right"></i></button>
+                </div>
+                <div class="calendar-grid" id="calendar-grid">
+                    <!-- 日历将动态生成 -->
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- 添加习惯模态框 -->
+    <div class="modal" id="habit-modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3 class="modal-title" id="modal-title">添加习惯</h3>
+                <button class="modal-close">&times;</button>
+            </div>
+            <div class="modal-body">
+                <form id="habit-form">
+                    <input type="hidden" id="habit-id">
+                    <div class="form-group">
+                        <label class="form-label">习惯名称</label>
+                        <input type="text" class="form-control" id="habit-name" required placeholder="输入习惯名称...">
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">图标</label>
+                        <div class="icon-selector" id="icon-selector">
+                            <span class="icon-option active" data-icon="fas fa-star"><i class="fas fa-star"></i></span>
+                            <span class="icon-option" data-icon="fas fa-heart"><i class="fas fa-heart"></i></span>
+                            <span class="icon-option" data-icon="fas fa-book"><i class="fas fa-book"></i></span>
+                            <span class="icon-option" data-icon="fas fa-running"><i class="fas fa-running"></i></span>
+                            <span class="icon-option" data-icon="fas fa-dumbbell"><i class="fas fa-dumbbell"></i></span>
+                            <span class="icon-option" data-icon="fas fa-bed"><i class="fas fa-bed"></i></span>
+                            <span class="icon-option" data-icon="fas fa-apple-alt"><i class="fas fa-apple-alt"></i></span>
+                            <span class="icon-option" data-icon="fas fa-tint"><i class="fas fa-tint"></i></span>
+                            <span class="icon-option" data-icon="fas fa-brain"><i class="fas fa-brain"></i></span>
+                            <span class="icon-option" data-icon="fas fa-music"><i class="fas fa-music"></i></span>
+                            <span class="icon-option" data-icon="fas fa-code"><i class="fas fa-code"></i></span>
+                            <span class="icon-option" data-icon="fas fa-language"><i class="fas fa-language"></i></span>
+                        </div>
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">颜色</label>
+                        <div class="color-selector" id="color-selector">
+                            <span class="color-option active" data-color="#1e88e5" style="background: #1e88e5;"></span>
+                            <span class="color-option" data-color="#4caf50" style="background: #4caf50;"></span>
+                            <span class="color-option" data-color="#ff9800" style="background: #ff9800;"></span>
+                            <span class="color-option" data-color="#f44336" style="background: #f44336;"></span>
+                            <span class="color-option" data-color="#9c27b0" style="background: #9c27b0;"></span>
+                            <span class="color-option" data-color="#00bcd4" style="background: #00bcd4;"></span>
+                            <span class="color-option" data-color="#795548" style="background: #795548;"></span>
+                            <span class="color-option" data-color="#607d8b" style="background: #607d8b;"></span>
+                        </div>
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">描述</label>
+                        <textarea class="form-control" id="habit-description" rows="2" placeholder="习惯描述..."></textarea>
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">频率</label>
+                        <select class="form-control form-select" id="habit-frequency">
+                            <option value="DAILY">每天</option>
+                            <option value="WEEKLY">每周</option>
+                            <option value="MONTHLY">每月</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">目标天数</label>
+                        <input type="number" class="form-control" id="habit-target" value="21" min="1">
+                    </div>
+                </form>
+            </div>
+            <div class="modal-footer">
+                <button class="btn btn-outline" id="btn-cancel">取消</button>
+                <button class="btn btn-primary" id="btn-save">保存</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- 习惯模板模态框 -->
+    <div class="modal" id="template-modal">
+        <div class="modal-content" style="max-width: 700px;">
+            <div class="modal-header">
+                <h3 class="modal-title">选择习惯模板</h3>
+                <button class="modal-close">&times;</button>
+            </div>
+            <div class="modal-body">
+                <div class="habit-grid" id="template-list">
+                    <!-- 模板将动态插入 -->
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- 打卡备注模态框 -->
+    <div class="modal" id="checkin-modal">
+        <div class="modal-content" style="max-width: 400px;">
+            <div class="modal-header">
+                <h3 class="modal-title">打卡成功！</h3>
+                <button class="modal-close">&times;</button>
+            </div>
+            <div class="modal-body">
+                <div class="form-group">
+                    <label class="form-label">今天的心情</label>
+                    <div class="mood-selector">
+                        <span class="mood-option" data-mood="great">😊 很棒</span>
+                        <span class="mood-option" data-mood="good">🙂 还行</span>
+                        <span class="mood-option" data-mood="normal">😐 一般</span>
+                        <span class="mood-option" data-mood="tired">😫 累了</span>
+                    </div>
+                </div>
+                <div class="form-group">
+                    <label class="form-label">备注（可选）</label>
+                    <textarea class="form-control" id="checkin-note" rows="2" placeholder="记录一下..."></textarea>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button class="btn btn-primary btn-block" id="btn-checkin-done">完成</button>
+            </div>
+        </div>
+    </div>
+
+    <style>
+        .icon-selector, .color-selector {
+            display: flex;
+            gap: 10px;
+            flex-wrap: wrap;
+        }
+        .icon-option {
+            width: 40px;
+            height: 40px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border: 2px solid var(--border-color);
+            border-radius: var(--radius-sm);
+            cursor: pointer;
+            font-size: 1.2rem;
+            transition: all 0.3s;
+        }
+        .icon-option:hover, .icon-option.active {
+            border-color: var(--primary-color);
+            background: rgba(30, 136, 229, 0.1);
+        }
+        .color-option {
+            width: 32px;
+            height: 32px;
+            border-radius: 50%;
+            cursor: pointer;
+            transition: transform 0.3s;
+            border: 3px solid transparent;
+        }
+        .color-option:hover, .color-option.active {
+            transform: scale(1.2);
+            border-color: white;
+            box-shadow: 0 0 0 2px currentColor;
+        }
+        .mood-selector {
+            display: flex;
+            gap: 10px;
+            flex-wrap: wrap;
+        }
+        .mood-option {
+            padding: 8px 16px;
+            background: var(--bg-primary);
+            border-radius: var(--radius-sm);
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+        .mood-option:hover {
+            background: var(--primary-color);
+            color: white;
+        }
+    </style>
+
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jquery/3.7.0/jquery.min.js"></script>
+    <script src="/js/app.js"></script>
+    <script>
+        const HabitsPage = {
+            habits: [],
+            templates: [],
+            todayCheckins: [],
+            currentMonth: new Date().getMonth() + 1,
+            currentYear: new Date().getFullYear(),
+            selectedIcon: 'fas fa-star',
+            selectedColor: '#1e88e5',
+            currentCheckinHabitId: null,
+            
+            init() {
+                this.loadHabits();
+                this.loadTemplates();
+                this.loadTodayCheckins();
+                this.renderCalendar();
+                this.bindEvents();
+            },
+            
+            async loadHabits() {
+                try {
+                    this.habits = await API.habits.getActive(UserState.getUserId());
+                    this.renderHabits();
+                    this.updateStats();
+                } catch (e) {
+                    Utils.showToast('加载习惯失败', 'error');
+                }
+            },
+            
+            async loadTemplates() {
+                try {
+                    this.templates = await API.habits.getTemplates();
+                } catch (e) {
+                    console.error('加载模板失败', e);
+                }
+            },
+            
+            async loadTodayCheckins() {
+                try {
+                    this.todayCheckins = await API.habits.getTodayCheckins(UserState.getUserId());
+                    this.renderHabits();
+                } catch (e) {
+                    console.error('加载打卡记录失败', e);
+                }
+            },
+            
+            updateStats() {
+                const total = this.habits.length;
+                const checked = this.todayCheckins.length;
+                const maxStreak = Math.max(...this.habits.map(h => h.longestStreak || 0), 0);
+                const rate = total > 0 ? Math.round((checked / total) * 100) : 0;
+                
+                $('#stat-total').text(total);
+                $('#stat-checked').text(checked);
+                $('#stat-streak').text(maxStreak);
+                $('#stat-rate').text(rate + '%');
+            },
+            
+            renderHabits() {
+                if (this.habits.length === 0) {
+                    $('#habit-list').empty();
+                    $('#empty-state').show();
+                    return;
+                }
+                
+                $('#empty-state').hide();
+                
+                const checkedIds = this.todayCheckins.map(c => c.habitId);
+                
+                const html = this.habits.map(habit => {
+                    const isChecked = checkedIds.includes(habit.id);
+                    return `
+                        <div class="habit-card ${isChecked ? 'checked' : ''}" data-id="${habit.id}" style="border-color: ${habit.color || '#1e88e5'};">
+                            <div class="habit-icon">
+                                <i class="${habit.icon || 'fas fa-star'}"></i>
+                            </div>
+                            <div class="habit-name">${this.escapeHtml(habit.name)}</div>
+                            <div class="habit-streak">
+                                ${isChecked ? '已打卡' : `连续 ${habit.currentStreak || 0} 天`}
+                            </div>
+                        </div>
+                    `;
+                }).join('');
+                
+                $('#habit-list').html(html);
+            },
+            
+            renderCalendar() {
+                const year = this.currentYear;
+                const month = this.currentMonth;
+                
+                $('#calendar-title').text(`${year}年${month}月`);
+                
+                const firstDay = new Date(year, month - 1, 1);
+                const lastDay = new Date(year, month, 0);
+                const startPadding = (firstDay.getDay() + 6) % 7; // 周一为第一天
+                
+                let html = '';
+                
+                // 星期标题
+                const weekDays = ['一', '二', '三', '四', '五', '六', '日'];
+                weekDays.forEach(day => {
+                    html += `<div class="calendar-day-header">${day}</div>`;
+                });
+                
+                // 上月填充
+                const prevMonthLastDay = new Date(year, month - 1, 0).getDate();
+                for (let i = startPadding - 1; i >= 0; i--) {
+                    html += `<div class="calendar-day other-month"><div class="calendar-date">${prevMonthLastDay - i}</div></div>`;
+                }
+                
+                // 本月日期
+                const today = new Date();
+                for (let day = 1; day <= lastDay.getDate(); day++) {
+                    const isToday = today.getFullYear() === year && today.getMonth() + 1 === month && today.getDate() === day;
+                    html += `
+                        <div class="calendar-day ${isToday ? 'today' : ''}" data-date="${year}-${String(month).padStart(2, '0')}-${String(day).padStart(2, '0')}">
+                            <div class="calendar-date">${day}</div>
+                            <div class="calendar-checkins" id="checkins-${year}-${month}-${day}"></div>
+                        </div>
+                    `;
+                }
+                
+                // 下月填充
+                const remaining = 42 - (startPadding + lastDay.getDate());
+                for (let i = 1; i <= remaining; i++) {
+                    html += `<div class="calendar-day other-month"><div class="calendar-date">${i}</div></div>`;
+                }
+                
+                $('#calendar-grid').html(html);
+                
+                // 加载打卡数据
+                this.loadCalendarData();
+            },
+            
+            async loadCalendarData() {
+                try {
+                    const start = `${this.currentYear}-${String(this.currentMonth).padStart(2, '0')}-01`;
+                    const end = `${this.currentYear}-${String(this.currentMonth).padStart(2, '0')}-${new Date(this.currentYear, this.currentMonth, 0).getDate()}`;
+                    
+                    const checkins = await API.habits.getCheckinsByRange(UserState.getUserId(), start, end);
+                    
+                    // 按日期分组
+                    const byDate = {};
+                    checkins.forEach(c => {
+                        const date = c.checkinDate;
+                        if (!byDate[date]) byDate[date] = [];
+                        byDate[date].push(c);
+                    });
+                    
+                    // 渲染打卡点
+                    Object.entries(byDate).forEach(([date, list]) => {
+                        const dots = list.map(() => '<span class="checkin-dot"></span>').join('');
+                        $(`#checkins-${date.replace(/-/g, '-')}`).html(dots);
+                    });
+                } catch (e) {
+                    console.error('加载日历数据失败', e);
+                }
+            },
+            
+            bindEvents() {
+                // 添加习惯
+                $('#btn-add-habit').on('click', () => this.openModal());
+                
+                // 模板按钮
+                $('#btn-templates').on('click', () => this.openTemplateModal());
+                
+                // 关闭模态框
+                $('.modal-close, #btn-cancel').on('click', () => {
+                    $('.modal').removeClass('active');
+                });
+                
+                // 保存习惯
+                $('#btn-save').on('click', () => this.saveHabit());
+                
+                // 图标选择
+                $(document).on('click', '.icon-option', (e) => {
+                    $('.icon-option').removeClass('active');
+                    $(e.currentTarget).addClass('active');
+                    this.selectedIcon = $(e.currentTarget).data('icon');
+                });
+                
+                // 颜色选择
+                $(document).on('click', '.color-option', (e) => {
+                    $('.color-option').removeClass('active');
+                    $(e.currentTarget).addClass('active');
+                    this.selectedColor = $(e.currentTarget).data('color');
+                });
+                
+                // 打卡
+                $(document).on('click', '.habit-card:not(.checked)', async (e) => {
+                    const id = $(e.currentTarget).data('id');
+                    this.currentCheckinHabitId = id;
+                    $('#checkin-note').val('');
+                    $('.mood-option').removeClass('active');
+                    $('#checkin-modal').addClass('active');
+                });
+                
+                // 心情选择
+                $(document).on('click', '.mood-option', (e) => {
+                    $('.mood-option').removeClass('active');
+                    $(e.currentTarget).addClass('active');
+                });
+                
+                // 完成打卡
+                $('#btn-checkin-done').on('click', async () => {
+                    const mood = $('.mood-option.active').data('mood') || 'good';
+                    const note = $('#checkin-note').val().trim();
+                    
+                    try {
+                        await API.habits.checkin(this.currentCheckinHabitId, UserState.getUserId(), note, mood);
+                        Utils.showToast('打卡成功！', 'success');
+                        $('#checkin-modal').removeClass('active');
+                        this.loadHabits();
+                        this.loadTodayCheckins();
+                        this.loadCalendarData();
+                    } catch (e) {
+                        Utils.showToast('打卡失败', 'error');
+                    }
+                });
+                
+                // 模板选择
+                $(document).on('click', '#template-list .habit-card', async (e) => {
+                    const id = $(e.currentTarget).data('id');
+                    try {
+                        await API.habits.createFromTemplate(id, UserState.getUserId());
+                        Utils.showToast('习惯已添加', 'success');
+                        $('#template-modal').removeClass('active');
+                        this.loadHabits();
+                    } catch (err) {
+                        Utils.showToast('添加失败', 'error');
+                    }
+                });
+                
+                // 月份切换
+                $('#btn-prev-month').on('click', () => {
+                    this.currentMonth--;
+                    if (this.currentMonth < 1) {
+                        this.currentMonth = 12;
+                        this.currentYear--;
+                    }
+                    this.renderCalendar();
+                });
+                
+                $('#btn-next-month').on('click', () => {
+                    this.currentMonth++;
+                    if (this.currentMonth > 12) {
+                        this.currentMonth = 1;
+                        this.currentYear++;
+                    }
+                    this.renderCalendar();
+                });
+                
+                // 导出
+                $('#btn-export').on('click', () => {
+                    const start = `${this.currentYear}-${String(this.currentMonth).padStart(2, '0')}-01`;
+                    const end = `${this.currentYear}-${String(this.currentMonth).padStart(2, '0')}-${new Date(this.currentYear, this.currentMonth, 0).getDate()}`;
+                    API.export.checkins(UserState.getUserId(), start, end);
+                });
+            },
+            
+            openModal() {
+                $('#modal-title').text('添加习惯');
+                $('#habit-form')[0].reset();
+                $('#habit-id').val('');
+                this.selectedIcon = 'fas fa-star';
+                this.selectedColor = '#1e88e5';
+                $('.icon-option, .color-option').removeClass('active');
+                $('.icon-option:first, .color-option:first').addClass('active');
+                $('#habit-modal').addClass('active');
+            },
+            
+            openTemplateModal() {
+                const html = this.templates.map(t => `
+                    <div class="habit-card" data-id="${t.id}" style="border-color: ${t.color || '#1e88e5'};">
+                        <div class="habit-icon">
+                            <i class="${t.icon || 'fas fa-star'}"></i>
+                        </div>
+                        <div class="habit-name">${this.escapeHtml(t.name)}</div>
+                        <div class="habit-streak">${t.category || ''}</div>
+                    </div>
+                `).join('');
+                
+                $('#template-list').html(html);
+                $('#template-modal').addClass('active');
+            },
+            
+            async saveHabit() {
+                const id = $('#habit-id').val();
+                const habit = {
+                    userId: UserState.getUserId(),
+                    name: $('#habit-name').val().trim(),
+                    icon: this.selectedIcon,
+                    color: this.selectedColor,
+                    description: $('#habit-description').val().trim(),
+                    frequencyType: $('#habit-frequency').val(),
+                    targetDays: parseInt($('#habit-target').val()) || 21,
+                    startDate: Utils.today()
+                };
+                
+                if (!habit.name) {
+                    Utils.showToast('请输入习惯名称', 'error');
+                    return;
+                }
+                
+                try {
+                    if (id) {
+                        await API.habits.update(id, habit);
+                        Utils.showToast('习惯已更新', 'success');
+                    } else {
+                        await API.habits.create(habit);
+                        Utils.showToast('习惯已创建', 'success');
+                    }
+                    $('#habit-modal').removeClass('active');
+                    this.loadHabits();
+                } catch (e) {
+                    Utils.showToast('保存失败', 'error');
+                }
+            },
+            
+            escapeHtml(text) {
+                const div = document.createElement('div');
+                div.textContent = text;
+                return div.innerHTML;
+            }
+        };
+        
+        $(document).ready(() => HabitsPage.init());
+    </script>
+</body>
+</html>

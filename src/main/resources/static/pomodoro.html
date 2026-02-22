@@ -1,0 +1,1168 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>番茄专注 - 滴答清单</title>
+    <link rel="stylesheet" href="/css/style.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+</head>
+<body>
+    <!-- 导航栏 -->
+    <nav class="navbar">
+        <div class="container">
+            <a href="/" class="navbar-brand">
+                <i class="fas fa-check-circle"></i>
+                <span>滴答清单</span>
+            </a>
+            <ul class="nav-menu">
+                <li><a href="index.html"><i class="fas fa-tasks"></i><span>任务</span></a></li>
+                <li><a href="pomodoro.html" class="active"><i class="fas fa-clock"></i><span>专注</span></a></li>
+                <li><a href="habits.html"><i class="fas fa-calendar-check"></i><span>习惯</span></a></li>
+                <li><a href="statistics.html"><i class="fas fa-chart-bar"></i><span>统计</span></a></li>
+                <li><a href="reminders.html"><i class="fas fa-bell"></i><span>提醒</span></a></li>
+            </ul>
+        </div>
+    </nav>
+
+    <div class="container">
+        <div class="pomodoro-container">
+            <!-- 番茄钟 -->
+            <div class="pomodoro-timer">
+                <div class="pomodoro-progress"></div>
+                <div class="pomodoro-time" id="timer-display">25:00</div>
+                <div class="pomodoro-status" id="timer-status">准备专注</div>
+            </div>
+            
+            <!-- 控制按钮 -->
+            <div class="pomodoro-controls">
+                <button class="btn btn-primary btn-lg" id="btn-start">
+                    <i class="fas fa-play"></i> 开始专注
+                </button>
+                <button class="btn btn-danger btn-lg" id="btn-stop" style="display: none;">
+                    <i class="fas fa-stop"></i> 结束
+                </button>
+            </div>
+            
+            <!-- 白噪音选择 -->
+            <div class="card" style="width: 100%; max-width: 500px; margin-bottom: 30px;">
+                <div class="card-header">
+                    <h3 class="card-title"><i class="fas fa-music"></i> 白噪音</h3>
+                    <button class="btn btn-sm btn-outline" id="btn-preview-noise">
+                        <i class="fas fa-play"></i> <span>试听</span>
+                    </button>
+                </div>
+                <div class="white-noise-options" id="noise-options">
+                    <div class="noise-option" data-noise="none">
+                        <i class="fas fa-ban"></i> 无
+                    </div>
+                    <div class="noise-option active" data-noise="rain">
+                        <i class="fas fa-cloud-rain"></i> 雨声
+                    </div>
+                    <div class="noise-option" data-noise="forest">
+                        <i class="fas fa-tree"></i> 森林
+                    </div>
+                    <div class="noise-option" data-noise="ocean">
+                        <i class="fas fa-water"></i> 海浪
+                    </div>
+                    <div class="noise-option" data-noise="fire">
+                        <i class="fas fa-fire"></i> 壁炉
+                    </div>
+                    <div class="noise-option" data-noise="cafe">
+                        <i class="fas fa-coffee"></i> 咖啡馆
+                    </div>
+                </div>
+            </div>
+            
+            <!-- 今日统计 -->
+            <div class="pomodoro-stats">
+                <div class="pomodoro-stat">
+                    <div class="pomodoro-stat-value" id="stat-focus">0</div>
+                    <div class="pomodoro-stat-label">专注分钟</div>
+                </div>
+                <div class="pomodoro-stat">
+                    <div class="pomodoro-stat-value" id="stat-sessions">0</div>
+                    <div class="pomodoro-stat-label">完成番茄</div>
+                </div>
+            </div>
+        </div>
+        
+        <!-- 今日记录 -->
+        <div class="card">
+            <div class="card-header">
+                <h3 class="card-title"><i class="fas fa-history"></i> 今日记录</h3>
+            </div>
+            <div id="session-list">
+                <!-- 将动态插入 -->
+            </div>
+        </div>
+    </div>
+
+    <!-- 任务选择模态框 -->
+    <div class="modal" id="task-select-modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3 class="modal-title">选择专注任务（可选）</h3>
+                <button class="modal-close">&times;</button>
+            </div>
+            <div class="modal-body">
+                <div class="form-group">
+                    <input type="text" class="form-control" id="focus-task-name" placeholder="输入任务名称...">
+                </div>
+                <div class="form-group">
+                    <label class="form-label">专注时长</label>
+                    <select class="form-control form-select" id="focus-duration">
+                        <option value="15">15 分钟</option>
+                        <option value="25" selected>25 分钟（标准）</option>
+                        <option value="30">30 分钟</option>
+                        <option value="45">45 分钟</option>
+                        <option value="60">60 分钟</option>
+                        <option value="90">90 分钟</option>
+                        <option value="custom">自定义...</option>
+                    </select>
+                </div>
+                <div class="form-group" id="custom-duration-group" style="display: none;">
+                    <label class="form-label">自定义时长（分钟，支持小数如0.1=6秒）</label>
+                    <input type="number" class="form-control" id="custom-duration" min="0.01" step="0.01" placeholder="输入分钟数">
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button class="btn btn-outline" id="btn-skip">跳过</button>
+                <button class="btn btn-primary" id="btn-confirm-start">开始专注</button>
+            </div>
+        </div>
+    </div>
+
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jquery/3.7.0/jquery.min.js"></script>
+    <script src="/js/app.js"></script>
+    <script>
+        const PomodoroPage = {
+            timer: null,
+            totalSeconds: 25 * 60,
+            remainingSeconds: 25 * 60,
+            isRunning: false,
+            isFocus: true,
+            currentSessionId: null,
+            settings: { focusDuration: 25, breakDuration: 5, longBreakDuration: 15 },
+            completedSessions: 0,
+            selectedNoise: 'none',
+            audioContext: null,
+            oscillator: null,
+            alarmInterval: null,
+            alarmAudioContext: null,
+            isPreviewing: false,  // 是否正在试听
+            previewContext: null, // 试听用的音频上下文
+            previewNodes: null,   // 试听用的音频节点
+            
+            init() {
+                this.loadSettings();
+                this.loadTodayStats();
+                this.loadTodaySessions();
+                this.bindEvents();
+            },
+            
+            async loadSettings() {
+                try {
+                    this.settings = await API.pomodoro.getSettings();
+                    this.totalSeconds = this.settings.focusDuration * 60;
+                    this.remainingSeconds = this.totalSeconds;
+                    this.updateDisplay();
+                } catch (e) {
+                    console.error('加载设置失败', e);
+                }
+            },
+            
+            async loadTodayStats() {
+                try {
+                    const stats = await API.pomodoro.getTodayStats(UserState.getUserId());
+                    // 支持小数显示
+                    const focusMins = parseFloat(stats.focusMinutes) || 0;
+                    $('#stat-focus').text(focusMins.toFixed(2));
+                    $('#stat-sessions').text(stats.sessions);
+                    this.completedSessions = stats.sessions;
+                } catch (e) {
+                    console.error('加载统计失败', e);
+                }
+            },
+            
+            async loadTodaySessions() {
+                try {
+                    const sessions = await API.pomodoro.getToday(UserState.getUserId());
+                    if (sessions.length === 0) {
+                        $('#session-list').html('<div class="empty-state"><p>暂无专注记录</p></div>');
+                        return;
+                    }
+                    
+                    const html = sessions.map(s => `
+                        <div class="reminder-item">
+                            <div class="reminder-icon" style="background: ${s.sessionType === 'FOCUS' ? 'var(--primary-color)' : 'var(--success-color)'}">
+                                <i class="fas fa-${s.sessionType === 'FOCUS' ? 'brain' : 'coffee'}"></i>
+                            </div>
+                            <div class="reminder-content">
+                                <div class="reminder-title">${s.taskName || (s.sessionType === 'FOCUS' ? '专注' : '休息')}</div>
+                                <div class="reminder-time">
+                                    ${Utils.formatDate(s.startTime, 'HH:mm')} - ${s.endTime ? Utils.formatDate(s.endTime, 'HH:mm') : '进行中'}
+                                    ${s.sessionType === 'FOCUS' && s.actualDurationSeconds ? ` · ${Math.round(s.actualDurationSeconds / 60)}分钟` : ''}
+                                </div>
+                            </div>
+                        </div>
+                    `).join('');
+                    
+                    $('#session-list').html(html);
+                } catch (e) {
+                    console.error('加载记录失败', e);
+                }
+            },
+            
+            bindEvents() {
+                // 开始按钮
+                $('#btn-start').on('click', () => this.openTaskSelectModal());
+                
+                // 停止按钮
+                $('#btn-stop').on('click', () => this.stopTimer());
+                
+                // 任务选择模态框
+                $('.modal-close, #btn-skip').on('click', () => {
+                    $('#task-select-modal').removeClass('active');
+                });
+                
+                $('#btn-confirm-start').on('click', () => {
+                    $('#task-select-modal').removeClass('active');
+                    this.startFocus();
+                });
+                
+                // 时长选择变化
+                $('#focus-duration').on('change', (e) => {
+                    if (e.target.value === 'custom') {
+                        $('#custom-duration-group').show();
+                        $('#custom-duration').focus();
+                    } else {
+                        $('#custom-duration-group').hide();
+                    }
+                });
+                
+                // 白噪音选择
+                $('.noise-option').on('click', (e) => {
+                    $('.noise-option').removeClass('active');
+                    $(e.currentTarget).addClass('active');
+                    this.selectedNoise = $(e.currentTarget).data('noise');
+                    
+                    // 如果正在试听，切换到新选择的音效
+                    if (this.isPreviewing) {
+                        this.stopPreview();
+                        this.startPreview();
+                    }
+                    
+                    if (this.isRunning && this.selectedNoise !== 'none') {
+                        this.playWhiteNoise();
+                    } else {
+                        this.stopWhiteNoise();
+                    }
+                });
+                
+                // 试听按钮
+                $('#btn-preview-noise').on('click', () => {
+                    if (this.isPreviewing) {
+                        this.stopPreview();
+                    } else {
+                        this.startPreview();
+                    }
+                });
+                
+                // 点击模态框外部关闭
+                $('#task-select-modal').on('click', (e) => {
+                    if (e.target.id === 'task-select-modal') {
+                        $('#task-select-modal').removeClass('active');
+                    }
+                });
+            },
+            
+            openTaskSelectModal() {
+                $('#focus-task-name').val('');
+                $('#focus-duration').val(this.settings.focusDuration);
+                $('#custom-duration-group').hide();
+                $('#task-select-modal').addClass('active');
+            },
+            
+            async startFocus() {
+                // 停止试听
+                if (this.isPreviewing) {
+                    this.stopPreview();
+                }
+                
+                const taskName = $('#focus-task-name').val().trim();
+                let duration;
+                
+                const selectedDuration = $('#focus-duration').val();
+                if (selectedDuration === 'custom') {
+                    duration = parseFloat($('#custom-duration').val());
+                    if (!duration || duration <= 0) {
+                        Utils.showToast('请输入有效的时长', 'error');
+                        return;
+                    }
+                } else {
+                    duration = parseInt(selectedDuration);
+                }
+                
+                this.totalSeconds = duration * 60;
+                this.remainingSeconds = this.totalSeconds;
+                this.isFocus = true;
+                
+                try {
+                    const session = await API.pomodoro.startFocus({
+                        taskName: taskName || null,
+                        duration: duration,
+                        whiteNoise: this.selectedNoise
+                    });
+                    this.currentSessionId = session.id;
+                    
+                    this.isRunning = true;
+                    this.startTicking();
+                    
+                    $('#btn-start').hide();
+                    $('#btn-stop').show();
+                    $('#timer-status').text('专注中...');
+                    
+                    if (this.selectedNoise !== 'none') {
+                        this.playWhiteNoise();
+                    }
+                    
+                    // 请求浏览器通知权限
+                    if ('Notification' in window && Notification.permission === 'default') {
+                        Notification.requestPermission();
+                    }
+                } catch (e) {
+                    Utils.showToast('启动失败', 'error');
+                }
+            },
+            
+            startTicking() {
+                this.timer = setInterval(() => {
+                    this.remainingSeconds--;
+                    this.updateDisplay();
+                    
+                    if (this.remainingSeconds <= 0) {
+                        this.complete();
+                    }
+                }, 1000);
+            },
+            
+            updateDisplay() {
+                $('#timer-display').text(Utils.formatCountdown(this.remainingSeconds));
+                
+                // 更新进度环
+                const progress = (1 - this.remainingSeconds / this.totalSeconds) * 360;
+                $('.pomodoro-progress').css('transform', `rotate(${progress}deg)`);
+            },
+            
+            async complete() {
+                clearInterval(this.timer);
+                this.isRunning = false;
+                this.stopWhiteNoise();
+                
+                const actualSeconds = this.totalSeconds - this.remainingSeconds;
+                
+                try {
+                    await API.pomodoro.complete(this.currentSessionId, actualSeconds);
+                    this.completedSessions++;
+                    
+                    // 发送通知
+                    if ('Notification' in window && Notification.permission === 'granted') {
+                        new Notification('专注完成！', {
+                            body: `太棒了！你完成了 ${Math.round(actualSeconds / 60)} 分钟的专注`,
+                            icon: '/favicon.ico'
+                        });
+                    }
+                    
+                    // 持续播放提示音直到用户确认
+                    this.startAlarmLoop();
+                    this.showCompleteDialog(actualSeconds);
+                    
+                } catch (e) {
+                    Utils.showToast('保存失败', 'error');
+                    this.reset();
+                }
+                
+                this.loadTodayStats();
+                this.loadTodaySessions();
+            },
+            
+            // 持续播放提示音
+            startAlarmLoop() {
+                this.stopAlarmLoop();
+                this.alarmAudioContext = new (window.AudioContext || window.webkitAudioContext)();
+                this.playAlarmBeep();
+                this.alarmInterval = setInterval(() => this.playAlarmBeep(), 1500);
+            },
+            
+            playAlarmBeep() {
+                if (!this.alarmAudioContext) return;
+                const ctx = this.alarmAudioContext;
+                const osc = ctx.createOscillator();
+                const gain = ctx.createGain();
+                osc.connect(gain);
+                gain.connect(ctx.destination);
+                osc.frequency.value = 880;
+                osc.type = 'sine';
+                gain.gain.value = 0.4;
+                gain.gain.exponentialRampToValueAtTime(0.01, ctx.currentTime + 0.8);
+                osc.start();
+                osc.stop(ctx.currentTime + 0.8);
+            },
+            
+            stopAlarmLoop() {
+                if (this.alarmInterval) {
+                    clearInterval(this.alarmInterval);
+                    this.alarmInterval = null;
+                }
+                if (this.alarmAudioContext) {
+                    this.alarmAudioContext.close();
+                    this.alarmAudioContext = null;
+                }
+            },
+            
+            // 显示完成确认对话框
+            showCompleteDialog(actualSeconds) {
+                const isLongBreak = this.completedSessions % 4 === 0;
+                const breakDuration = isLongBreak ? this.settings.longBreakDuration : this.settings.breakDuration;
+                const focusMins = Math.round(actualSeconds / 60);
+                
+                const modal = $(`
+                    <div class="modal active" id="complete-modal">
+                        <div class="modal-content complete-modal-content">
+                            <!-- 成功图标动画 -->
+                            <div class="complete-icon-wrapper">
+                                <div class="complete-icon-ring"></div>
+                                <div class="complete-icon">
+                                    <i class="fas fa-check"></i>
+                                </div>
+                            </div>
+                            
+                            <!-- 标题区域 -->
+                            <h2 class="complete-title">专注完成！</h2>
+                            <p class="complete-subtitle">做得太棒了，继续保持！</p>
+                            
+                            <!-- 数据统计卡片 -->
+                            <div class="complete-stats">
+                                <div class="complete-stat-card">
+                                    <div class="complete-stat-icon">
+                                        <i class="fas fa-clock"></i>
+                                    </div>
+                                    <div class="complete-stat-value">${focusMins}</div>
+                                    <div class="complete-stat-label">本次专注(分钟)</div>
+                                </div>
+                                <div class="complete-stat-card">
+                                    <div class="complete-stat-icon">
+                                        <i class="fas fa-fire"></i>
+                                    </div>
+                                    <div class="complete-stat-value">${this.completedSessions}</div>
+                                    <div class="complete-stat-label">今日完成(个)</div>
+                                </div>
+                            </div>
+                            
+                            <!-- 下一步操作提示 -->
+                            <div class="complete-next-step">
+                                <div class="complete-next-title">接下来想做什么？</div>
+                            </div>
+                            
+                            <!-- 按钮区域 - 三个选项 -->
+                            <div class="complete-actions-three">
+                                <button class="btn complete-btn-break" id="btn-take-break">
+                                    <i class="fas fa-couch"></i>
+                                    <span>休息一下</span>
+                                    <small>${breakDuration}分钟${isLongBreak ? '长休息' : '短休息'}</small>
+                                </button>
+                                <button class="btn complete-btn-continue" id="btn-continue-focus">
+                                    <i class="fas fa-redo"></i>
+                                    <span>继续专注</span>
+                                    <small>开始下一轮</small>
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                `);
+                
+                $('body').append(modal);
+                
+                // 休息一下
+                modal.find('#btn-take-break').on('click', () => {
+                    this.stopAlarmLoop();
+                    modal.remove();
+                    this.startBreak(isLongBreak);
+                });
+                
+                // 继续专注
+                modal.find('#btn-continue-focus').on('click', () => {
+                    this.stopAlarmLoop();
+                    modal.remove();
+                    this.reset();
+                    Utils.showToast('准备好了吗？开始新一轮专注吧！', 'success');
+                });
+                
+                // 点击背景关闭
+                modal.on('click', (e) => {
+                    if (e.target.id === 'complete-modal') {
+                        this.stopAlarmLoop();
+                        modal.remove();
+                        this.reset();
+                    }
+                });
+            },
+            
+            async startBreak(isLong) {
+                const duration = isLong ? this.settings.longBreakDuration : this.settings.breakDuration;
+                
+                try {
+                    const session = await API.pomodoro.startBreak(isLong);
+                    this.currentSessionId = session.id;
+                    
+                    this.totalSeconds = duration * 60;
+                    this.remainingSeconds = this.totalSeconds;
+                    this.isFocus = false;
+                    this.isRunning = true;
+                    
+                    this.startTicking();
+                    $('#timer-status').text(isLong ? '长休息' : '短休息');
+                    $('#timer-display').css('color', '#4caf50');
+                    
+                } catch (e) {
+                    console.error('启动休息失败', e);
+                }
+            },
+            
+            async stopTimer() {
+                clearInterval(this.timer);
+                this.isRunning = false;
+                this.stopWhiteNoise();
+                this.stopAlarmLoop();
+                
+                // 移除完成对话框
+                $('#complete-modal').remove();
+                
+                if (this.currentSessionId) {
+                    try {
+                        await API.pomodoro.cancel(this.currentSessionId);
+                    } catch (e) {
+                        console.error('取消失败', e);
+                    }
+                }
+                
+                this.reset();
+                this.loadTodayStats();
+                this.loadTodaySessions();
+            },
+            
+            reset() {
+                this.totalSeconds = this.settings.focusDuration * 60;
+                this.remainingSeconds = this.totalSeconds;
+                this.isFocus = true;
+                this.currentSessionId = null;
+                
+                $('#btn-start').show();
+                $('#btn-stop').hide();
+                $('#timer-status').text('准备专注');
+                $('#timer-display').text(Utils.formatCountdown(this.totalSeconds));
+                $('.pomodoro-progress').css('transform', 'rotate(0deg)');
+            },
+            
+            playWhiteNoise() {
+                // 使用 Web Audio API 模拟不同类型的白噪音
+                if (!this.audioContext) {
+                    this.audioContext = new (window.AudioContext || window.webkitAudioContext)();
+                }
+                
+                this.stopWhiteNoise();
+                
+                const noise = this.selectedNoise;
+                
+                switch (noise) {
+                    case 'rain':
+                        this.playRainSound();
+                        break;
+                    case 'forest':
+                        this.playForestSound();
+                        break;
+                    case 'ocean':
+                        this.playOceanSound();
+                        break;
+                    case 'fire':
+                        this.playFireSound();
+                        break;
+                    case 'cafe':
+                        this.playCafeSound();
+                        break;
+                    default:
+                        // none - 不播放
+                        break;
+                }
+            },
+            
+            // 创建基础噪声缓冲区
+            createNoiseBuffer(duration = 2) {
+                const sampleRate = this.audioContext.sampleRate;
+                const bufferSize = duration * sampleRate;
+                const buffer = this.audioContext.createBuffer(1, bufferSize, sampleRate);
+                const output = buffer.getChannelData(0);
+                
+                for (let i = 0; i < bufferSize; i++) {
+                    output[i] = Math.random() * 2 - 1;
+                }
+                return buffer;
+            },
+            
+            // 雨声 - 带通滤波的白噪音，模拟雨滴声
+            playRainSound() {
+                const ctx = this.audioContext;
+                
+                // 创建噪声源
+                const noiseBuffer = this.createNoiseBuffer(3);
+                const noiseSource = ctx.createBufferSource();
+                noiseSource.buffer = noiseBuffer;
+                noiseSource.loop = true;
+                
+                // 高通滤波器 - 过滤低频
+                const highpass = ctx.createBiquadFilter();
+                highpass.type = 'highpass';
+                highpass.frequency.value = 1000;
+                
+                // 低通滤波器 - 过滤高频
+                const lowpass = ctx.createBiquadFilter();
+                lowpass.type = 'lowpass';
+                lowpass.frequency.value = 8000;
+                
+                // 音量控制
+                const gainNode = ctx.createGain();
+                gainNode.gain.value = 0.15;
+                
+                noiseSource.connect(highpass);
+                highpass.connect(lowpass);
+                lowpass.connect(gainNode);
+                gainNode.connect(ctx.destination);
+                noiseSource.start();
+                
+                this.oscillator = noiseSource;
+                this.noiseGainNode = gainNode;
+            },
+            
+            // 森林 - 混合鸟鸣和树叶沙沙声
+            playForestSound() {
+                const ctx = this.audioContext;
+                const nodes = [];
+                
+                // 树叶沙沙声（低通滤波噪声）
+                const rustleBuffer = this.createNoiseBuffer(2);
+                const rustleSource = ctx.createBufferSource();
+                rustleSource.buffer = rustleBuffer;
+                rustleSource.loop = true;
+                
+                const rustleFilter = ctx.createBiquadFilter();
+                rustleFilter.type = 'lowpass';
+                rustleFilter.frequency.value = 2000;
+                
+                const rustleGain = ctx.createGain();
+                rustleGain.gain.value = 0.08;
+                
+                rustleSource.connect(rustleFilter);
+                rustleFilter.connect(rustleGain);
+                rustleGain.connect(ctx.destination);
+                rustleSource.start();
+                nodes.push(rustleSource);
+                
+                // 鸟鸣声（高频正弦波）
+                const birdOsc = ctx.createOscillator();
+                birdOsc.type = 'sine';
+                birdOsc.frequency.value = 2000;
+                
+                const birdGain = ctx.createGain();
+                birdGain.gain.value = 0.02;
+                
+                // 频率调制模拟鸟叫
+                const lfo = ctx.createOscillator();
+                lfo.frequency.value = 5;
+                const lfoGain = ctx.createGain();
+                lfoGain.gain.value = 500;
+                lfo.connect(lfoGain);
+                lfoGain.connect(birdOsc.frequency);
+                lfo.start();
+                
+                birdOsc.connect(birdGain);
+                birdGain.connect(ctx.destination);
+                birdOsc.start();
+                nodes.push(birdOsc, lfo);
+                
+                this.oscillator = nodes;
+            },
+            
+            // 海浪 - 振幅调制的噪声
+            playOceanSound() {
+                const ctx = this.audioContext;
+                
+                // 创建噪声源
+                const noiseBuffer = this.createNoiseBuffer(3);
+                const noiseSource = ctx.createBufferSource();
+                noiseSource.buffer = noiseBuffer;
+                noiseSource.loop = true;
+                
+                // 低通滤波器
+                const lowpass = ctx.createBiquadFilter();
+                lowpass.type = 'lowpass';
+                lowpass.frequency.value = 500;
+                
+                // 音量控制 - 用LFO调制模拟海浪起伏
+                const gainNode = ctx.createGain();
+                const lfo = ctx.createOscillator();
+                lfo.type = 'sine';
+                lfo.frequency.value = 0.1; // 非常慢的起伏
+                
+                const lfoGain = ctx.createGain();
+                lfoGain.gain.value = 0.08;
+                
+                lfo.connect(lfoGain);
+                lfoGain.connect(gainNode.gain);
+                gainNode.gain.value = 0.1;
+                
+                noiseSource.connect(lowpass);
+                lowpass.connect(gainNode);
+                gainNode.connect(ctx.destination);
+                
+                noiseSource.start();
+                lfo.start();
+                
+                this.oscillator = [noiseSource, lfo];
+            },
+            
+            // 壁炉 - 低频爆裂声
+            playFireSound() {
+                const ctx = this.audioContext;
+                const nodes = [];
+                
+                // 基础火焰声（带通滤波噪声）
+                const fireBuffer = this.createNoiseBuffer(2);
+                const fireSource = ctx.createBufferSource();
+                fireSource.buffer = fireBuffer;
+                fireSource.loop = true;
+                
+                const bandpass = ctx.createBiquadFilter();
+                bandpass.type = 'bandpass';
+                bandpass.frequency.value = 400;
+                bandpass.Q.value = 1;
+                
+                const fireGain = ctx.createGain();
+                fireGain.gain.value = 0.12;
+                
+                fireSource.connect(bandpass);
+                bandpass.connect(fireGain);
+                fireGain.connect(ctx.destination);
+                fireSource.start();
+                nodes.push(fireSource);
+                
+                // 噼啪声（随机短脉冲）
+                const crackleOsc = ctx.createOscillator();
+                crackleOsc.type = 'square';
+                crackleOsc.frequency.value = 100;
+                
+                const crackleGain = ctx.createGain();
+                crackleGain.gain.value = 0.03;
+                
+                // 随机调制增益
+                const crackleLfo = ctx.createOscillator();
+                crackleLfo.frequency.value = 8;
+                const crackleLfoGain = ctx.createGain();
+                crackleLfoGain.gain.value = 0.03;
+                crackleLfo.connect(crackleLfoGain);
+                crackleLfoGain.connect(crackleGain.gain);
+                
+                crackleOsc.connect(crackleGain);
+                crackleGain.connect(ctx.destination);
+                crackleOsc.start();
+                crackleLfo.start();
+                nodes.push(crackleOsc, crackleLfo);
+                
+                this.oscillator = nodes;
+            },
+            
+            // 咖啡馆 - 混合人声和背景噪声
+            playCafeSound() {
+                const ctx = this.audioContext;
+                const nodes = [];
+                
+                // 背景嘈杂声（带通滤波噪声）
+                const crowdBuffer = this.createNoiseBuffer(2);
+                const crowdSource = ctx.createBufferSource();
+                crowdSource.buffer = crowdBuffer;
+                crowdSource.loop = true;
+                
+                const bandpass = ctx.createBiquadFilter();
+                bandpass.type = 'bandpass';
+                bandpass.frequency.value = 800;
+                bandpass.Q.value = 0.5;
+                
+                const crowdGain = ctx.createGain();
+                crowdGain.gain.value = 0.1;
+                
+                crowdSource.connect(bandpass);
+                bandpass.connect(crowdGain);
+                crowdGain.connect(ctx.destination);
+                crowdSource.start();
+                nodes.push(crowdSource);
+                
+                // 杯子碰撞声（高频短促音）
+                const clinkOsc = ctx.createOscillator();
+                clinkOsc.type = 'sine';
+                clinkOsc.frequency.value = 3000;
+                
+                const clinkGain = ctx.createGain();
+                clinkGain.gain.value = 0.015;
+                
+                const clinkLfo = ctx.createOscillator();
+                clinkLfo.frequency.value = 0.5;
+                const clinkLfoGain = ctx.createGain();
+                clinkLfoGain.gain.value = 0.01;
+                clinkLfo.connect(clinkLfoGain);
+                clinkLfoGain.connect(clinkGain.gain);
+                
+                clinkOsc.connect(clinkGain);
+                clinkGain.connect(ctx.destination);
+                clinkOsc.start();
+                clinkLfo.start();
+                nodes.push(clinkOsc, clinkLfo);
+                
+                this.oscillator = nodes;
+            },
+            
+            stopWhiteNoise() {
+                if (this.oscillator) {
+                    if (Array.isArray(this.oscillator)) {
+                        this.oscillator.forEach(node => {
+                            try { node.stop(); } catch (e) {}
+                        });
+                    } else {
+                        try { this.oscillator.stop(); } catch (e) {}
+                    }
+                    this.oscillator = null;
+                }
+                if (this.noiseGainNode) {
+                    this.noiseGainNode = null;
+                }
+            },
+            
+            // ========== 试听功能 ==========
+            
+            startPreview() {
+                if (this.selectedNoise === 'none') {
+                    Utils.showToast('请先选择一个白噪音', 'warning');
+                    return;
+                }
+                
+                // 创建独立的试听音频上下文
+                this.previewContext = new (window.AudioContext || window.webkitAudioContext)();
+                this.isPreviewing = true;
+                
+                // 更新按钮状态
+                $('#btn-preview-noise').html('<i class="fas fa-stop"></i> <span>停止</span>');
+                $('#btn-preview-noise').removeClass('btn-outline').addClass('btn-danger');
+                
+                // 播放试听音效
+                this.playPreviewSound();
+            },
+            
+            stopPreview() {
+                if (this.previewNodes) {
+                    if (Array.isArray(this.previewNodes)) {
+                        this.previewNodes.forEach(node => {
+                            try { node.stop(); } catch (e) {}
+                        });
+                    } else {
+                        try { this.previewNodes.stop(); } catch (e) {}
+                    }
+                    this.previewNodes = null;
+                }
+                
+                if (this.previewContext) {
+                    this.previewContext.close();
+                    this.previewContext = null;
+                }
+                
+                this.isPreviewing = false;
+                
+                // 更新按钮状态
+                $('#btn-preview-noise').html('<i class="fas fa-play"></i> <span>试听</span>');
+                $('#btn-preview-noise').removeClass('btn-danger').addClass('btn-outline');
+            },
+            
+            playPreviewSound() {
+                const ctx = this.previewContext;
+                if (!ctx) return;
+                
+                const noise = this.selectedNoise;
+                
+                switch (noise) {
+                    case 'rain':
+                        this.playPreviewRain(ctx);
+                        break;
+                    case 'forest':
+                        this.playPreviewForest(ctx);
+                        break;
+                    case 'ocean':
+                        this.playPreviewOcean(ctx);
+                        break;
+                    case 'fire':
+                        this.playPreviewFire(ctx);
+                        break;
+                    case 'cafe':
+                        this.playPreviewCafe(ctx);
+                        break;
+                }
+            },
+            
+            // 试听 - 雨声
+            playPreviewRain(ctx) {
+                const bufferSize = 2 * ctx.sampleRate;
+                const buffer = ctx.createBuffer(1, bufferSize, ctx.sampleRate);
+                const output = buffer.getChannelData(0);
+                for (let i = 0; i < bufferSize; i++) {
+                    output[i] = Math.random() * 2 - 1;
+                }
+                
+                const source = ctx.createBufferSource();
+                source.buffer = buffer;
+                source.loop = true;
+                
+                const highpass = ctx.createBiquadFilter();
+                highpass.type = 'highpass';
+                highpass.frequency.value = 1000;
+                
+                const lowpass = ctx.createBiquadFilter();
+                lowpass.type = 'lowpass';
+                lowpass.frequency.value = 8000;
+                
+                const gain = ctx.createGain();
+                gain.gain.value = 0.15;
+                
+                source.connect(highpass);
+                highpass.connect(lowpass);
+                lowpass.connect(gain);
+                gain.connect(ctx.destination);
+                source.start();
+                
+                this.previewNodes = source;
+            },
+            
+            // 试听 - 森林
+            playPreviewForest(ctx) {
+                const nodes = [];
+                
+                // 树叶沙沙声
+                const rustleBuffer = ctx.createBuffer(1, 2 * ctx.sampleRate, ctx.sampleRate);
+                const rustleOutput = rustleBuffer.getChannelData(0);
+                for (let i = 0; i < rustleBuffer.length; i++) {
+                    rustleOutput[i] = Math.random() * 2 - 1;
+                }
+                
+                const rustleSource = ctx.createBufferSource();
+                rustleSource.buffer = rustleBuffer;
+                rustleSource.loop = true;
+                
+                const rustleFilter = ctx.createBiquadFilter();
+                rustleFilter.type = 'lowpass';
+                rustleFilter.frequency.value = 2000;
+                
+                const rustleGain = ctx.createGain();
+                rustleGain.gain.value = 0.08;
+                
+                rustleSource.connect(rustleFilter);
+                rustleFilter.connect(rustleGain);
+                rustleGain.connect(ctx.destination);
+                rustleSource.start();
+                nodes.push(rustleSource);
+                
+                // 鸟鸣声
+                const birdOsc = ctx.createOscillator();
+                birdOsc.type = 'sine';
+                birdOsc.frequency.value = 2000;
+                
+                const birdGain = ctx.createGain();
+                birdGain.gain.value = 0.02;
+                
+                const lfo = ctx.createOscillator();
+                lfo.frequency.value = 5;
+                const lfoGain = ctx.createGain();
+                lfoGain.gain.value = 500;
+                lfo.connect(lfoGain);
+                lfoGain.connect(birdOsc.frequency);
+                lfo.start();
+                
+                birdOsc.connect(birdGain);
+                birdGain.connect(ctx.destination);
+                birdOsc.start();
+                nodes.push(birdOsc, lfo);
+                
+                this.previewNodes = nodes;
+            },
+            
+            // 试听 - 海浪
+            playPreviewOcean(ctx) {
+                const buffer = ctx.createBuffer(1, 3 * ctx.sampleRate, ctx.sampleRate);
+                const output = buffer.getChannelData(0);
+                for (let i = 0; i < buffer.length; i++) {
+                    output[i] = Math.random() * 2 - 1;
+                }
+                
+                const source = ctx.createBufferSource();
+                source.buffer = buffer;
+                source.loop = true;
+                
+                const lowpass = ctx.createBiquadFilter();
+                lowpass.type = 'lowpass';
+                lowpass.frequency.value = 500;
+                
+                const gain = ctx.createGain();
+                gain.gain.value = 0.1;
+                
+                const lfo = ctx.createOscillator();
+                lfo.type = 'sine';
+                lfo.frequency.value = 0.1;
+                const lfoGain = ctx.createGain();
+                lfoGain.gain.value = 0.08;
+                lfo.connect(lfoGain);
+                lfoGain.connect(gain.gain);
+                lfo.start();
+                
+                source.connect(lowpass);
+                lowpass.connect(gain);
+                gain.connect(ctx.destination);
+                source.start();
+                lfo.start();
+                
+                this.previewNodes = [source, lfo];
+            },
+            
+            // 试听 - 壁炉
+            playPreviewFire(ctx) {
+                const nodes = [];
+                
+                // 火焰声
+                const fireBuffer = ctx.createBuffer(1, 2 * ctx.sampleRate, ctx.sampleRate);
+                const fireOutput = fireBuffer.getChannelData(0);
+                for (let i = 0; i < fireBuffer.length; i++) {
+                    fireOutput[i] = Math.random() * 2 - 1;
+                }
+                
+                const fireSource = ctx.createBufferSource();
+                fireSource.buffer = fireBuffer;
+                fireSource.loop = true;
+                
+                const bandpass = ctx.createBiquadFilter();
+                bandpass.type = 'bandpass';
+                bandpass.frequency.value = 400;
+                bandpass.Q.value = 1;
+                
+                const fireGain = ctx.createGain();
+                fireGain.gain.value = 0.12;
+                
+                fireSource.connect(bandpass);
+                bandpass.connect(fireGain);
+                fireGain.connect(ctx.destination);
+                fireSource.start();
+                nodes.push(fireSource);
+                
+                // 噼啪声
+                const crackleOsc = ctx.createOscillator();
+                crackleOsc.type = 'square';
+                crackleOsc.frequency.value = 100;
+                
+                const crackleGain = ctx.createGain();
+                crackleGain.gain.value = 0.03;
+                
+                const crackleLfo = ctx.createOscillator();
+                crackleLfo.frequency.value = 8;
+                const crackleLfoGain = ctx.createGain();
+                crackleLfoGain.gain.value = 0.03;
+                crackleLfo.connect(crackleLfoGain);
+                crackleLfoGain.connect(crackleGain.gain);
+                
+                crackleOsc.connect(crackleGain);
+                crackleGain.connect(ctx.destination);
+                crackleOsc.start();
+                crackleLfo.start();
+                nodes.push(crackleOsc, crackleLfo);
+                
+                this.previewNodes = nodes;
+            },
+            
+            // 试听 - 咖啡馆
+            playPreviewCafe(ctx) {
+                const nodes = [];
+                
+                // 背景嘈杂声
+                const crowdBuffer = ctx.createBuffer(1, 2 * ctx.sampleRate, ctx.sampleRate);
+                const crowdOutput = crowdBuffer.getChannelData(0);
+                for (let i = 0; i < crowdBuffer.length; i++) {
+                    crowdOutput[i] = Math.random() * 2 - 1;
+                }
+                
+                const crowdSource = ctx.createBufferSource();
+                crowdSource.buffer = crowdBuffer;
+                crowdSource.loop = true;
+                
+                const bandpass = ctx.createBiquadFilter();
+                bandpass.type = 'bandpass';
+                bandpass.frequency.value = 800;
+                bandpass.Q.value = 0.5;
+                
+                const crowdGain = ctx.createGain();
+                crowdGain.gain.value = 0.1;
+                
+                crowdSource.connect(bandpass);
+                bandpass.connect(crowdGain);
+                crowdGain.connect(ctx.destination);
+                crowdSource.start();
+                nodes.push(crowdSource);
+                
+                // 杯子碰撞声
+                const clinkOsc = ctx.createOscillator();
+                clinkOsc.type = 'sine';
+                clinkOsc.frequency.value = 3000;
+                
+                const clinkGain = ctx.createGain();
+                clinkGain.gain.value = 0.015;
+                
+                const clinkLfo = ctx.createOscillator();
+                clinkLfo.frequency.value = 0.5;
+                const clinkLfoGain = ctx.createGain();
+                clinkLfoGain.gain.value = 0.01;
+                clinkLfo.connect(clinkLfoGain);
+                clinkLfoGain.connect(clinkGain.gain);
+                
+                clinkOsc.connect(clinkGain);
+                clinkGain.connect(ctx.destination);
+                clinkOsc.start();
+                clinkLfo.start();
+                nodes.push(clinkOsc, clinkLfo);
+                
+                this.previewNodes = nodes;
+            },
+            
+            playNotificationSound() {
+                // 播放简单的提示音
+                const audio = new AudioContext();
+                const oscillator = audio.createOscillator();
+                const gain = audio.createGain();
+                
+                oscillator.connect(gain);
+                gain.connect(audio.destination);
+                
+                oscillator.frequency.value = 800;
+                oscillator.type = 'sine';
+                gain.gain.value = 0.3;
+                
+                oscillator.start();
+                gain.gain.exponentialRampToValueAtTime(0.01, audio.currentTime + 0.5);
+                oscillator.stop(audio.currentTime + 0.5);
+            }
+        };
+        
+        $(document).ready(() => PomodoroPage.init());
+    </script>
+</body>
+</html>

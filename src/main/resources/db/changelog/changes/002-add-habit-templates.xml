@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<databaseChangeLog
+    xmlns="http://www.liquibase.org/xml/ns/dbchangelog"
+    xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+    xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog
+    http://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-4.24.xsd">
+    
+    <!-- 插入60+习惯模板数据 -->
+    <changeSet id="002-1" author="dida">
+        <loadData tableName="habit_template" file="db/changelog/data/habit_templates.csv" 
+            separator=";" quotchar="&quot;">
+            <column name="id" type="numeric"/>
+            <column name="name" type="string"/>
+            <column name="icon" type="string"/>
+            <column name="color" type="string"/>
+            <column name="description" type="string"/>
+            <column name="category" type="string"/>
+            <column name="frequency_type" type="string"/>
+            <column name="suggestion" type="string"/>
+            <column name="sort_order" type="numeric"/>
+        </loadData>
+    </changeSet>
+    
+</databaseChangeLog>

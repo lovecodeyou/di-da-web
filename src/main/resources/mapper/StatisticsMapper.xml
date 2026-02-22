@@ -1,0 +1,86 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.dida.mapper.StatisticsMapper">
+    
+    <!-- 用户习惯统计详情（带关联查询示例） -->
+    <select id="getUserHabitStatistics" resultType="java.util.Map">
+        SELECT 
+            h.id AS habitId,
+            h.name AS habitName,
+            h.icon AS habitIcon,
+            h.color AS habitColor,
+            h.current_streak AS currentStreak,
+            h.longest_streak AS longestStreak,
+            h.total_checkins AS totalCheckins,
+            COUNT(hc.id) AS monthCheckins,
+            MAX(hc.checkin_date) AS lastCheckinDate
+        FROM habit h
+        LEFT JOIN habit_checkin hc ON h.id = hc.habit_id 
+            AND hc.checkin_date BETWEEN #{startDate} AND #{endDate}
+        WHERE h.user_id = #{userId} 
+            AND h.deleted = 0 
+            AND h.active = 1
+        GROUP BY h.id, h.name, h.icon, h.color, h.current_streak, h.longest_streak, h.total_checkins
+        ORDER BY h.sort_order ASC
+    </select>
+    
+    <!-- 用户专注统计详情（带关联查询示例） -->
+    <select id="getUserFocusStatistics" resultType="java.util.Map">
+        SELECT 
+            DATE(ps.start_time) AS date,
+            SUM(CASE WHEN ps.session_type = 'FOCUS' AND ps.status = 'COMPLETED' 
+                THEN ps.actual_duration_seconds ELSE 0 END) AS focusSeconds,
+            COUNT(CASE WHEN ps.session_type = 'FOCUS' AND ps.status = 'COMPLETED' 
+                THEN 1 END) AS focusSessions,
+            GROUP_CONCAT(DISTINCT ps.task_name SEPARATOR '; ') AS taskNames
+        FROM pomodoro_session ps
+        WHERE ps.user_id = #{userId}
+            AND ps.start_time BETWEEN #{startTime} AND #{endTime}
+        GROUP BY DATE(ps.start_time)
+        ORDER BY date ASC
+    </select>
+    
+    <!-- 用户任务完成统计（带关联查询示例） -->
+    <select id="getUserTaskStatistics" resultType="java.util.Map">
+        SELECT 
+            t.priority,
+            COUNT(*) AS total,
+            SUM(CASE WHEN t.status = 'COMPLETED' THEN 1 ELSE 0 END) AS completed,
+            SUM(CASE WHEN t.status = 'PENDING' AND t.due_date &lt; NOW() THEN 1 ELSE 0 END) AS overdue,
+            ROUND(SUM(CASE WHEN t.status = 'COMPLETED' THEN 1 ELSE 0 END) * 100.0 / COUNT(*), 2) AS completionRate
+        FROM task t
+        WHERE t.user_id = #{userId}
+            AND t.deleted = 0
+        GROUP BY t.priority
+        ORDER BY 
+            CASE t.priority 
+                WHEN 'URGENT' THEN 1 
+                WHEN 'HIGH' THEN 2 
+                WHEN 'NORMAL' THEN 3 
+                WHEN 'LOW' THEN 4 
+            END
+    </select>
+    
+    <!-- 提醒与关联任务/习惯信息（带关联查询示例） -->
+    <select id="getRemindersWithDetails" resultType="java.util.Map">
+        SELECT 
+            r.id AS reminderId,
+            r.reminder_type AS reminderType,
+            r.reminder_time AS reminderTime,
+            r.persistent,
+            r.location_name AS locationName,
+            CASE r.related_type
+                WHEN 'TASK' THEN t.title
+                WHEN 'HABIT' THEN h.name
+                ELSE NULL
+            END AS relatedName,
+            r.related_type AS relatedType
+        FROM reminder r
+        LEFT JOIN task t ON r.related_type = 'TASK' AND r.related_id = t.id
+        LEFT JOIN habit h ON r.related_type = 'HABIT' AND r.related_id = h.id
+        WHERE r.user_id = #{userId}
+            AND r.active = 1
+        ORDER BY r.reminder_time ASC
+    </select>
+
+</mapper>

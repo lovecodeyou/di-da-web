@@ -1,0 +1,476 @@
+# DiDaWeb 项目文档
+
+> 仿滴答清单时间管理系统 - 开发者指南
+
+---
+
+## 一、项目概述
+
+DiDaWeb 是一款仿照滴答清单UI风格和交互逻辑的时间管理应用，支持移动端和PC端自适应，帮助用户高效管理任务、培养习惯、提升专注力。
+
+**特性**：用户需登录后使用，采用JWT无状态认证机制。
+
+---
+
+## 二、技术架构
+
+### 2.1 后端技术栈
+
+| 技术 | 版本 | 说明 |
+|------|------|------|
+| JDK | 17 | Java运行环境 |
+| Spring Boot | 3.2.0 | 核心框架 |
+| Maven | 3.9+ | 项目构建管理 |
+| MySQL | 8.0+ | 关系型数据库 |
+| MyBatis-Plus | 3.5.5 | ORM框架，单表操作 |
+| Liquibase | 4.25.0 | 数据库版本管理 |
+| Hutool | 5.8.25 | Java工具库 |
+| Knife4j | 4.4.0 | API文档（Swagger增强） |
+| Forest | 1.5.36 | HTTP客户端（第三方接口调用） |
+| JJWT | 0.12.3 | JWT Token生成与验证 |
+| Redis | - | 缓存（可选） |
+
+### 2.2 前端技术栈
+
+| 技术 | 说明 |
+|------|------|
+| HTML5 + CSS3 | 页面结构与样式 |
+| JavaScript (ES6+) | 交互逻辑 |
+| jQuery | DOM操作与Ajax |
+| Bootstrap 5 | 响应式UI框架 |
+| Chart.js | 数据可视化图表 |
+
+---
+
+## 三、项目结构
+
+```
+DiDaWeb/
+├── pom.xml                              # Maven配置文件
+├── README.MD                            # 项目需求说明
+├── PROJECT.MD                           # 本文档
+│
+└── src/
+    ├── main/
+    │   ├── java/com/dida/
+    │   │   ├── DiDaApplication.java     # Spring Boot启动类
+    │   │   │
+    │   │   ├── config/                  # 配置类
+    │   │   │   ├── MybatisPlusConfig.java   # MyBatis-Plus配置
+    │   │   │   ├── WebConfig.java           # Web跨域配置
+    │   │   │   ├── InterceptorConfig.java   # 拦截器配置
+    │   │   │   └── AuthInterceptor.java     # 认证拦截器
+    │   │   │
+    │   │   ├── entity/                  # 实体类（MyBatis-Plus注解）
+    │   │   │   ├── User.java            # 用户实体
+    │   │   │   ├── Task.java            # 任务实体
+    │   │   │   ├── Habit.java           # 习惯实体
+    │   │   │   ├── HabitCheckin.java    # 习惯打卡记录
+    │   │   │   ├── HabitTemplate.java   # 习惯模板
+    │   │   │   ├── PomodoroSession.java # 番茄专注记录
+    │   │   │   ├── Reminder.java        # 提醒实体
+    │   │   │   └── UserStatistics.java  # 用户统计
+    │   │   │
+    │   │   ├── mapper/                  # MyBatis Mapper接口
+    │   │   │   ├── UserMapper.java
+    │   │   │   ├── TaskMapper.java
+    │   │   │   ├── HabitMapper.java
+    │   │   │   ├── HabitCheckinMapper.java
+    │   │   │   ├── HabitTemplateMapper.java
+    │   │   │   ├── PomodoroSessionMapper.java
+    │   │   │   ├── ReminderMapper.java
+    │   │   │   ├── UserStatisticsMapper.java
+    │   │   │   └── StatisticsMapper.java # 复杂查询（XML映射）
+    │   │   │
+    │   │   ├── service/                 # 业务逻辑层
+    │   │   │   ├── TaskService.java     # 任务管理
+    │   │   │   ├── HabitService.java    # 习惯打卡
+    │   │   │   ├── PomodoroService.java # 番茄专注
+    │   │   │   ├── ReminderService.java # 提醒系统
+    │   │   │   ├── StatisticsService.java   # 数据统计
+    │   │   │   ├── ExportService.java   # 数据导出
+    │   │   │   └── WeChatNotifyService.java # 微信通知
+    │   │   │
+    │   │   ├── controller/              # 控制器层（REST API）
+    │   │   │   ├── UserController.java      # 用户管理API
+    │   │   │   ├── TaskController.java      # 任务管理API
+    │   │   │   ├── HabitController.java     # 习惯打卡API
+    │   │   │   ├── PomodoroController.java  # 番茄专注API
+    │   │   │   ├── ReminderController.java  # 提醒管理API
+    │   │   │   ├── StatisticsController.java    # 数据统计API
+    │   │   │   └── ExportController.java    # 数据导出API
+    │   │   │
+    │   │   ├── util/                    # 工具类
+    │   │   │   └── JwtUtil.java         # JWT工具类
+    │   │   │
+    │   │   └── client/                  # 第三方接口客户端
+    │   │       └── WeChatApiClient.java # 微信API客户端（Forest）
+    │   │
+    │   └── resources/
+    │       ├── application.yml          # 应用配置
+    │       │
+    │       ├── mapper/                  # MyBatis XML映射文件
+    │       │   └── StatisticsMapper.xml # 复杂查询SQL
+    │       │
+    │       ├── db/changelog/            # Liquibase数据库迁移
+    │       │   ├── db.changelog-master.xml
+    │       │   ├── changes/
+    │       │   │   ├── 001-initial-schema.xml  # 初始化表结构
+    │       │   │   └── 002-add-habit-templates.xml
+    │       │   └── data/
+    │       │       └── habit_templates.csv     # 习惯模板数据
+    │       │
+    │       └── static/                  # 前端静态资源
+    │           ├── login.html           # 登录/注册页面
+    │           ├── index.html           # 任务管理主页
+    │           ├── pomodoro.html        # 番茄专注页
+    │           ├── habits.html          # 习惯打卡页
+    │           ├── statistics.html      # 数据统计页
+    │           ├── reminders.html       # 提醒管理页
+    │           ├── css/
+    │           │   └── style.css        # 全局样式
+    │           └── js/
+    │               └── app.js           # 通用脚本（含认证逻辑）
+    │
+    └── test/
+        └── resources/
+            └── application-test.yml     # 测试环境配置
+```
+
+---
+
+## 四、功能模块详解
+
+### 4.1 用户认证模块
+
+#### 4.1.1 登录功能（login.html）
+- **功能**：用户登录、用户注册
+- **特性**：
+  - 用户名密码登录
+  - "记住我"功能
+  - 用户注册（用户名、密码、昵称）
+  - 密码MD5加密存储
+  - 登录后自动跳转首页
+- **API端点**：
+  - `POST /api/users/login` - 用户登录
+  - `POST /api/users/register` - 用户注册
+
+#### 4.1.2 JWT认证机制
+- **Token生成**：登录成功后生成JWT Token
+- **Token存储**：前端存储于localStorage
+- **Token验证**：每次API请求携带Authorization头
+- **Token过期**：默认24小时
+- **拦截配置**：
+  - 拦截路径：`/api/**`
+  - 放行路径：`/api/users/login`, `/api/users/register`
+
+### 4.2 效率工具模块
+
+#### 4.2.1 任务管理（index.html）
+- **功能**：创建、编辑、删除、完成任务
+- **特性**：
+  - 优先级设置（高/中/低）
+  - 截止日期设置
+  - 任务分类/标签
+  - 任务搜索与筛选
+  - 任务拖拽排序
+- **API端点**：`/api/tasks/*`
+
+#### 4.2.2 番茄专注（pomodoro.html）
+- **功能**：25分钟专注 + 5分钟休息循环
+- **特性**：
+  - 专注时长统计
+  - 白噪音播放（滴答声）
+  - 专注记录历史
+  - 与任务关联
+- **API端点**：`/api/pomodoro/*`
+
+#### 4.2.3 习惯打卡（habits.html）
+- **功能**：习惯养成与每日打卡
+- **特性**：
+  - 60+预设习惯模板
+  - 自定义打卡规则
+  - 打卡日历展示
+  - 连续打卡天数统计
+  - 习惯完成率分析
+- **API端点**：`/api/habits/*`
+
+#### 4.2.4 数据统计（statistics.html）
+- **功能**：多维度数据可视化分析
+- **特性**：
+  - 任务完成率趋势
+  - 专注时长统计
+  - 习惯打卡趋势图
+  - 周/月/年度报告
+- **API端点**：`/api/statistics/*`
+
+### 4.3 提醒系统模块
+
+#### 4.3.1 时间提醒
+- 单次/多次提醒
+- 提前提醒（5分钟/1小时/1天）
+- 持续提醒（响铃至处理）
+
+#### 4.3.2 特殊提醒
+- 微信提醒（需绑定）
+- 艾宾浩斯记忆曲线提醒
+
+### 4.4 数据导出模块
+
+- 习惯数据导出
+- 打卡记录导出
+- 专注记录导出
+- 任务数据导出
+- 格式：Excel (.xlsx)
+
+---
+
+## 五、数据库设计
+
+### 5.1 核心数据表
+
+| 表名 | 说明 |
+|------|------|
+| `user` | 用户信息 |
+| `task` | 任务记录 |
+| `habit` | 习惯定义 |
+| `habit_checkin` | 打卡记录 |
+| `habit_template` | 习惯模板 |
+| `pomodoro_session` | 专注记录 |
+| `reminder` | 提醒配置 |
+| `user_statistics` | 用户统计汇总 |
+
+### 5.2 数据库版本管理
+
+项目使用 **Liquibase** 管理数据库变更：
+
+```
+src/main/resources/db/changelog/
+├── db.changelog-master.xml      # 主配置文件
+└── changes/
+    ├── 001-initial-schema.xml   # 初始化表结构
+    └── 002-add-habit-templates.xml
+```
+
+**新增数据库变更步骤**：
+1. 在 `changes/` 目录创建新的XML文件
+2. 在 `db.changelog-master.xml` 中引入
+3. 启动项目，Liquibase自动执行变更
+
+---
+
+## 六、开发指南
+
+### 6.1 环境要求
+
+- JDK 17+
+- Maven 3.9+
+- MySQL 8.0+
+- Redis（可选）
+
+### 6.2 本地开发环境搭建
+
+#### Step 1: 克隆项目
+```bash
+git clone <repository-url>
+cd DiDaWeb
+```
+
+#### Step 2: 创建数据库
+```sql
+CREATE DATABASE dida_web CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
+```
+
+#### Step 3: 修改配置
+编辑 `src/main/resources/application.yml`：
+```yaml
+spring:
+  datasource:
+    url: jdbc:mysql://localhost:3306/dida_web?useUnicode=true&characterEncoding=utf8&serverTimezone=Asia/Shanghai
+    username: root
+    password: your_password
+
+  # Redis配置（可选）
+  data:
+    redis:
+      host: localhost
+      port: 6379
+      password:
+
+# JWT配置
+jwt:
+  secret: your-jwt-secret-key-must-be-at-least-256-bits-long
+  expiration: 86400000  # 24小时
+```
+
+#### Step 4: 构建并运行
+```bash
+# 编译项目
+mvn clean compile
+
+# 运行项目
+mvn spring-boot:run
+```
+
+#### Step 5: 访问应用
+- 登录页面：http://localhost:8080/login.html
+- 应用首页：http://localhost:8080（会自动跳转登录页）
+- API文档：http://localhost:8080/doc.html
+
+### 6.3 开发规范
+
+#### 代码规范
+- 实体类使用 MyBatis-Plus 注解（`@TableName`, `@TableId`, `@TableField`）
+- Service 继承 `ServiceImpl<Mapper, Entity>`
+- Controller 使用 Swagger 注解（`@Tag`, `@Operation`）
+- 表关联查询使用 XML 映射文件
+- 需要认证的API通过 `@RequestAttribute` 获取userId
+
+#### 分支管理
+- `main` - 生产环境分支
+- `develop` - 开发分支
+- `feature/*` - 功能开发分支
+- `hotfix/*` - 紧急修复分支
+
+#### 提交规范
+```
+feat: 新功能
+fix: 修复bug
+docs: 文档更新
+style: 代码格式调整
+refactor: 重构
+test: 测试相关
+chore: 构建/工具相关
+```
+
+---
+
+## 七、部署指南
+
+### 7.1 打包
+```bash
+mvn clean package -DskipTests
+```
+
+### 7.2 部署方式
+
+#### 方式一：JAR包部署
+```bash
+java -jar target/dida-web-1.0.0.jar
+```
+
+#### 方式二：Docker部署
+```bash
+# 构建镜像
+docker build -t dida-web:latest .
+
+# 运行容器
+docker run -d -p 8080:8080 --name dida-web \
+  -e MYSQL_HOST=host.docker.internal \
+  -e MYSQL_PASSWORD=your_password \
+  dida-web:latest
+```
+
+### 7.3 生产环境配置
+
+建议配置环境变量：
+```bash
+# 数据库
+export MYSQL_URL=jdbc:mysql://prod-db:3306/dida_web
+export MYSQL_USERNAME=dida_user
+export MYSQL_PASSWORD=secure_password
+
+# Redis
+export REDIS_HOST=prod-redis
+export REDIS_PASSWORD=redis_password
+
+# JWT
+export JWT_SECRET=your-production-jwt-secret-key
+export JWT_EXPIRATION=86400000
+```
+
+---
+
+## 八、API文档
+
+启动项目后访问 Swagger文档：http://localhost:8080/doc.html
+
+### 主要API端点
+
+| 模块 | 端点前缀 | 说明 | 认证要求 |
+|------|----------|------|----------|
+| 用户 | `/api/users` | 用户注册、登录、信息管理 | 登录/注册无需认证 |
+| 任务 | `/api/tasks` | 任务CRUD操作 | ✅ 需要认证 |
+| 习惯 | `/api/habits` | 习惯管理与打卡 | ✅ 需要认证 |
+| 专注 | `/api/pomodoro` | 番茄专注记录 | ✅ 需要认证 |
+| 提醒 | `/api/reminders` | 提醒配置管理 | ✅ 需要认证 |
+| 统计 | `/api/statistics` | 数据统计分析 | ✅ 需要认证 |
+| 导出 | `/api/export` | 数据导出Excel | ✅ 需要认证 |
+
+### 认证接口详情
+
+```
+POST /api/users/register
+请求体：{ "username": "user", "password": "123456", "nickname": "用户昵称" }
+响应：{ "user": {...}, "token": "jwt-token-string" }
+
+POST /api/users/login
+请求体：{ "username": "user", "password": "123456" }
+响应：{ "user": {...}, "token": "jwt-token-string" }
+
+GET /api/users/me
+请求头：Authorization: Bearer <token>
+响应：{ "id": 1, "username": "user", "nickname": "用户昵称", ... }
+```
+
+---
+
+## 九、测试
+
+### 9.1 单元测试
+```bash
+mvn test
+```
+
+### 9.2 集成测试
+```bash
+mvn verify
+```
+
+---
+
+## 十、常见问题
+
+### Q1: 数据库连接失败
+- 检查MySQL服务是否启动
+- 确认数据库用户名密码正确
+- 检查数据库是否已创建
+
+### Q2: Liquibase执行报错
+- 确认数据库用户有DDL权限
+- 检查 `DATABASECHANGELOG` 表是否存在冲突记录
+
+### Q3: 接口文档无法访问
+- 确认Knife4j依赖已正确引入
+- 检查 `spring.mvc.pathmatch.matching-strategy` 配置
+
+### Q4: 登录后API返回401
+- 检查Token是否正确存储于localStorage
+- 确认请求头中包含 `Authorization: Bearer <token>`
+- Token可能已过期，需要重新登录
+
+### Q5: JWT Token验证失败
+- 检查 `jwt.secret` 配置是否正确
+- 确保secret长度至少256位
+- 生产环境务必修改默认secret
+
+---
+
+## 十一、联系方式
+
+如有问题，请联系项目负责人或在项目仓库提交Issue。
+
+---
+
+**文档版本**：v1.1
+**最后更新**：2026-02-22

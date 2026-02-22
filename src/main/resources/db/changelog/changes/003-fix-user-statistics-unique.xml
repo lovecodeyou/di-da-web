@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<databaseChangeLog
+    xmlns="http://www.liquibase.org/xml/ns/dbchangelog"
+    xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+    xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog
+    http://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-4.24.xsd">
+    
+    <!-- 修复user_statistics表的唯一约束问题 -->
+    <changeSet id="003-1" author="dida">
+        <comment>移除user_id上的单独唯一约束</comment>
+        <dropUniqueConstraint tableName="user_statistics" constraintName="user_id"/>
+    </changeSet>
+    
+    <changeSet id="003-2" author="dida">
+        <comment>确保联合唯一约束存在</comment>
+        <addUniqueConstraint tableName="user_statistics" constraintName="user_id_stat_date" columnNames="user_id,stat_date"/>
+    </changeSet>
+    
+</databaseChangeLog>

@@ -1,0 +1,172 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<databaseChangeLog
+    xmlns="http://www.liquibase.org/xml/ns/dbchangelog"
+    xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+    xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog
+    http://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-4.24.xsd">
+    
+    <!-- 为用户表添加注释 -->
+    <changeSet id="005-1" author="dida">
+        <comment>为用户表添加表注释和字段注释</comment>
+        <sql>ALTER TABLE user COMMENT '用户表 - 存储系统用户基本信息'</sql>
+        <sql>ALTER TABLE user MODIFY COLUMN id bigint NOT NULL AUTO_INCREMENT COMMENT '主键ID'</sql>
+        <sql>ALTER TABLE user MODIFY COLUMN username varchar(50) NOT NULL COMMENT '用户名，唯一标识'</sql>
+        <sql>ALTER TABLE user MODIFY COLUMN password varchar(255) NOT NULL COMMENT '密码（加密存储）'</sql>
+        <sql>ALTER TABLE user MODIFY COLUMN nickname varchar(100) COMMENT '昵称'</sql>
+        <sql>ALTER TABLE user MODIFY COLUMN avatar varchar(500) COMMENT '头像URL地址'</sql>
+        <sql>ALTER TABLE user MODIFY COLUMN email varchar(100) COMMENT '邮箱地址'</sql>
+        <sql>ALTER TABLE user MODIFY COLUMN phone varchar(20) COMMENT '手机号码'</sql>
+        <sql>ALTER TABLE user MODIFY COLUMN wechat_openid varchar(100) COMMENT '微信OpenID，用于微信登录'</sql>
+        <sql>ALTER TABLE user MODIFY COLUMN created_at datetime DEFAULT CURRENT_TIMESTAMP COMMENT '创建时间'</sql>
+        <sql>ALTER TABLE user MODIFY COLUMN updated_at datetime DEFAULT CURRENT_TIMESTAMP COMMENT '更新时间'</sql>
+        <sql>ALTER TABLE user MODIFY COLUMN deleted boolean DEFAULT false COMMENT '逻辑删除标识：0-未删除，1-已删除'</sql>
+    </changeSet>
+    
+    <!-- 为任务表添加注释 -->
+    <changeSet id="005-2" author="dida">
+        <comment>为任务表添加表注释和字段注释</comment>
+        <sql>ALTER TABLE task COMMENT '任务表 - 存储用户的待办任务信息'</sql>
+        <sql>ALTER TABLE task MODIFY COLUMN id bigint NOT NULL AUTO_INCREMENT COMMENT '主键ID'</sql>
+        <sql>ALTER TABLE task MODIFY COLUMN user_id bigint NOT NULL COMMENT '所属用户ID'</sql>
+        <sql>ALTER TABLE task MODIFY COLUMN title varchar(255) NOT NULL COMMENT '任务标题'</sql>
+        <sql>ALTER TABLE task MODIFY COLUMN description text COMMENT '任务详细描述'</sql>
+        <sql>ALTER TABLE task MODIFY COLUMN priority varchar(20) NOT NULL DEFAULT 'NORMAL' COMMENT '优先级：LOW-低，NORMAL-普通，HIGH-高，URGENT-紧急'</sql>
+        <sql>ALTER TABLE task MODIFY COLUMN status varchar(20) NOT NULL DEFAULT 'PENDING' COMMENT '状态：PENDING-待办，IN_PROGRESS-进行中，COMPLETED-已完成，CANCELLED-已取消'</sql>
+        <sql>ALTER TABLE task MODIFY COLUMN due_date datetime COMMENT '截止日期时间'</sql>
+        <sql>ALTER TABLE task MODIFY COLUMN completed_at datetime COMMENT '完成时间'</sql>
+        <sql>ALTER TABLE task MODIFY COLUMN created_at datetime DEFAULT CURRENT_TIMESTAMP COMMENT '创建时间'</sql>
+        <sql>ALTER TABLE task MODIFY COLUMN updated_at datetime DEFAULT CURRENT_TIMESTAMP COMMENT '更新时间'</sql>
+        <sql>ALTER TABLE task MODIFY COLUMN deleted boolean DEFAULT false COMMENT '逻辑删除标识：0-未删除，1-已删除'</sql>
+    </changeSet>
+    
+    <!-- 为习惯表添加注释 -->
+    <changeSet id="005-3" author="dida">
+        <comment>为习惯表添加表注释和字段注释</comment>
+        <sql>ALTER TABLE habit COMMENT '习惯表 - 存储用户的习惯养成计划'</sql>
+        <sql>ALTER TABLE habit MODIFY COLUMN id bigint NOT NULL AUTO_INCREMENT COMMENT '主键ID'</sql>
+        <sql>ALTER TABLE habit MODIFY COLUMN user_id bigint NOT NULL COMMENT '所属用户ID'</sql>
+        <sql>ALTER TABLE habit MODIFY COLUMN name varchar(100) NOT NULL COMMENT '习惯名称'</sql>
+        <sql>ALTER TABLE habit MODIFY COLUMN icon varchar(50) COMMENT '图标标识'</sql>
+        <sql>ALTER TABLE habit MODIFY COLUMN color varchar(20) COMMENT '颜色值（十六进制）'</sql>
+        <sql>ALTER TABLE habit MODIFY COLUMN description text COMMENT '习惯描述'</sql>
+        <sql>ALTER TABLE habit MODIFY COLUMN frequency_type varchar(20) NOT NULL DEFAULT 'DAILY' COMMENT '频率类型：DAILY-每日，WEEKLY-每周，MONTHLY-每月，CUSTOM-自定义'</sql>
+        <sql>ALTER TABLE habit MODIFY COLUMN frequency_config json COMMENT '频率配置（JSON格式），存储自定义打卡规则'</sql>
+        <sql>ALTER TABLE habit MODIFY COLUMN reminder_time time COMMENT '提醒时间'</sql>
+        <sql>ALTER TABLE habit MODIFY COLUMN target_days int DEFAULT 21 COMMENT '目标天数，默认21天养成习惯'</sql>
+        <sql>ALTER TABLE habit MODIFY COLUMN current_streak int DEFAULT 0 COMMENT '当前连续打卡天数'</sql>
+        <sql>ALTER TABLE habit MODIFY COLUMN longest_streak int DEFAULT 0 COMMENT '历史最长连续打卡天数'</sql>
+        <sql>ALTER TABLE habit MODIFY COLUMN total_checkins int DEFAULT 0 COMMENT '累计打卡次数'</sql>
+        <sql>ALTER TABLE habit MODIFY COLUMN start_date date NOT NULL COMMENT '开始日期'</sql>
+        <sql>ALTER TABLE habit MODIFY COLUMN end_date date COMMENT '结束日期'</sql>
+        <sql>ALTER TABLE habit MODIFY COLUMN active boolean DEFAULT true COMMENT '是否激活：true-激活，false-停用'</sql>
+        <sql>ALTER TABLE habit MODIFY COLUMN sort_order int DEFAULT 0 COMMENT '排序序号，值越小越靠前'</sql>
+        <sql>ALTER TABLE habit MODIFY COLUMN created_at datetime DEFAULT CURRENT_TIMESTAMP COMMENT '创建时间'</sql>
+        <sql>ALTER TABLE habit MODIFY COLUMN updated_at datetime DEFAULT CURRENT_TIMESTAMP COMMENT '更新时间'</sql>
+        <sql>ALTER TABLE habit MODIFY COLUMN deleted boolean DEFAULT false COMMENT '逻辑删除标识：0-未删除，1-已删除'</sql>
+    </changeSet>
+    
+    <!-- 为习惯打卡记录表添加注释 -->
+    <changeSet id="005-4" author="dida">
+        <comment>为习惯打卡记录表添加表注释和字段注释</comment>
+        <sql>ALTER TABLE habit_checkin COMMENT '习惯打卡记录表 - 存储用户习惯的打卡记录'</sql>
+        <sql>ALTER TABLE habit_checkin MODIFY COLUMN id bigint NOT NULL AUTO_INCREMENT COMMENT '主键ID'</sql>
+        <sql>ALTER TABLE habit_checkin MODIFY COLUMN habit_id bigint NOT NULL COMMENT '关联习惯ID'</sql>
+        <sql>ALTER TABLE habit_checkin MODIFY COLUMN user_id bigint NOT NULL COMMENT '所属用户ID'</sql>
+        <sql>ALTER TABLE habit_checkin MODIFY COLUMN checkin_date date NOT NULL COMMENT '打卡日期'</sql>
+        <sql>ALTER TABLE habit_checkin MODIFY COLUMN checkin_time datetime NOT NULL COMMENT '打卡时间'</sql>
+        <sql>ALTER TABLE habit_checkin MODIFY COLUMN note text COMMENT '打卡备注'</sql>
+        <sql>ALTER TABLE habit_checkin MODIFY COLUMN mood varchar(20) COMMENT '心情：HAPPY-开心，NORMAL-一般，TIRED-疲惫，SATISFIED-满足'</sql>
+        <sql>ALTER TABLE habit_checkin MODIFY COLUMN created_at datetime DEFAULT CURRENT_TIMESTAMP COMMENT '创建时间'</sql>
+    </changeSet>
+    
+    <!-- 为习惯模板表添加注释 -->
+    <changeSet id="005-5" author="dida">
+        <comment>为习惯模板表添加表注释和字段注释</comment>
+        <sql>ALTER TABLE habit_template COMMENT '习惯模板表 - 存储系统预置的习惯模板，方便用户快速创建习惯'</sql>
+        <sql>ALTER TABLE habit_template MODIFY COLUMN id bigint NOT NULL AUTO_INCREMENT COMMENT '主键ID'</sql>
+        <sql>ALTER TABLE habit_template MODIFY COLUMN name varchar(100) NOT NULL COMMENT '模板名称'</sql>
+        <sql>ALTER TABLE habit_template MODIFY COLUMN icon varchar(50) COMMENT '图标标识'</sql>
+        <sql>ALTER TABLE habit_template MODIFY COLUMN color varchar(20) COMMENT '颜色值（十六进制）'</sql>
+        <sql>ALTER TABLE habit_template MODIFY COLUMN description text COMMENT '模板描述'</sql>
+        <sql>ALTER TABLE habit_template MODIFY COLUMN category varchar(50) COMMENT '分类：HEALTH-健康，LEARNING-学习，WORK-工作，LIFE-生活，EXERCISE-运动'</sql>
+        <sql>ALTER TABLE habit_template MODIFY COLUMN frequency_type varchar(20) DEFAULT 'DAILY' COMMENT '推荐频率类型：DAILY-每日，WEEKLY-每周，MONTHLY-每月，CUSTOM-自定义'</sql>
+        <sql>ALTER TABLE habit_template MODIFY COLUMN suggestion text COMMENT '习惯建议和指导'</sql>
+        <sql>ALTER TABLE habit_template MODIFY COLUMN sort_order int DEFAULT 0 COMMENT '排序序号，值越小越靠前'</sql>
+    </changeSet>
+    
+    <!-- 为番茄专注记录表添加注释 -->
+    <changeSet id="005-6" author="dida">
+        <comment>为番茄专注记录表添加表注释和字段注释</comment>
+        <sql>ALTER TABLE pomodoro_session COMMENT '番茄专注记录表 - 存储用户的番茄钟专注记录'</sql>
+        <sql>ALTER TABLE pomodoro_session MODIFY COLUMN id bigint NOT NULL AUTO_INCREMENT COMMENT '主键ID'</sql>
+        <sql>ALTER TABLE pomodoro_session MODIFY COLUMN user_id bigint NOT NULL COMMENT '所属用户ID'</sql>
+        <sql>ALTER TABLE pomodoro_session MODIFY COLUMN task_id bigint COMMENT '关联任务ID（可选）'</sql>
+        <sql>ALTER TABLE pomodoro_session MODIFY COLUMN task_name varchar(255) COMMENT '任务名称（可手动输入，不一定关联任务）'</sql>
+        <sql>ALTER TABLE pomodoro_session MODIFY COLUMN session_type varchar(20) NOT NULL DEFAULT 'FOCUS' COMMENT '会话类型：FOCUS-专注，SHORT_BREAK-短休息，LONG_BREAK-长休息'</sql>
+        <sql>ALTER TABLE pomodoro_session MODIFY COLUMN duration_minutes int NOT NULL COMMENT '计划时长（分钟）'</sql>
+        <sql>ALTER TABLE pomodoro_session MODIFY COLUMN actual_duration_seconds int COMMENT '实际时长（秒）'</sql>
+        <sql>ALTER TABLE pomodoro_session MODIFY COLUMN start_time datetime NOT NULL COMMENT '开始时间'</sql>
+        <sql>ALTER TABLE pomodoro_session MODIFY COLUMN end_time datetime COMMENT '结束时间'</sql>
+        <sql>ALTER TABLE pomodoro_session MODIFY COLUMN status varchar(20) NOT NULL DEFAULT 'IN_PROGRESS' COMMENT '状态：IN_PROGRESS-进行中，COMPLETED-已完成，CANCELLED-已取消'</sql>
+        <sql>ALTER TABLE pomodoro_session MODIFY COLUMN white_noise varchar(50) COMMENT '白噪音类型：RAIN-雨声，FOREST-森林，CAFE-咖啡厅，WAVE-海浪，FIRE-炉火'</sql>
+        <sql>ALTER TABLE pomodoro_session MODIFY COLUMN note text COMMENT '专注备注'</sql>
+        <sql>ALTER TABLE pomodoro_session MODIFY COLUMN created_at datetime DEFAULT CURRENT_TIMESTAMP COMMENT '创建时间'</sql>
+    </changeSet>
+    
+    <!-- 为提醒表添加注释 -->
+    <changeSet id="005-7" author="dida">
+        <comment>为提醒表添加表注释和字段注释</comment>
+        <sql>ALTER TABLE reminder COMMENT '提醒表 - 存储用户的各类提醒设置'</sql>
+        <sql>ALTER TABLE reminder MODIFY COLUMN id bigint NOT NULL AUTO_INCREMENT COMMENT '主键ID'</sql>
+        <sql>ALTER TABLE reminder MODIFY COLUMN user_id bigint NOT NULL COMMENT '所属用户ID'</sql>
+        <sql>ALTER TABLE reminder MODIFY COLUMN related_type varchar(20) NOT NULL COMMENT '关联类型：TASK-任务，HABIT-习惯，POMODORO-番茄钟'</sql>
+        <sql>ALTER TABLE reminder MODIFY COLUMN related_id bigint NOT NULL COMMENT '关联对象ID'</sql>
+        <sql>ALTER TABLE reminder MODIFY COLUMN reminder_type varchar(20) NOT NULL DEFAULT 'ONCE' COMMENT '提醒类型：ONCE-一次性，REPEAT-重复，EBBINGHAUS-艾宾浩斯记忆曲线，LOCATION-位置触发'</sql>
+        <sql>ALTER TABLE reminder MODIFY COLUMN reminder_time datetime COMMENT '提醒时间'</sql>
+        <sql>ALTER TABLE reminder MODIFY COLUMN advance_minutes int COMMENT '提前提醒分钟数'</sql>
+        <sql>ALTER TABLE reminder MODIFY COLUMN repeat_config json COMMENT '重复配置（JSON格式），存储重复规则'</sql>
+        <sql>ALTER TABLE reminder MODIFY COLUMN reminder_method varchar(20) NOT NULL DEFAULT 'NOTIFICATION' COMMENT '提醒方式：NOTIFICATION-系统通知，EMAIL-邮件，WECHAT-微信，PERSISTENT-持续提醒'</sql>
+        <sql>ALTER TABLE reminder MODIFY COLUMN location_name varchar(255) COMMENT '位置名称'</sql>
+        <sql>ALTER TABLE reminder MODIFY COLUMN location_lat decimal(10,7) COMMENT '位置纬度'</sql>
+        <sql>ALTER TABLE reminder MODIFY COLUMN location_lng decimal(10,7) COMMENT '位置经度'</sql>
+        <sql>ALTER TABLE reminder MODIFY COLUMN location_radius int DEFAULT 500 COMMENT '位置触发半径（米）'</sql>
+        <sql>ALTER TABLE reminder MODIFY COLUMN ebbinghaus_stage int COMMENT '艾宾浩斯记忆阶段：1-20分钟，2-1小时，3-9小时，4-1天，5-2天，6-6天，7-31天'</sql>
+        <sql>ALTER TABLE reminder MODIFY COLUMN ebbinghaus_base_date date COMMENT '艾宾浩斯记忆基准日期'</sql>
+        <sql>ALTER TABLE reminder MODIFY COLUMN persistent boolean DEFAULT false COMMENT '是否持续提醒：true-持续提醒直到用户确认，false-单次提醒'</sql>
+        <sql>ALTER TABLE reminder MODIFY COLUMN active boolean DEFAULT true COMMENT '是否激活：true-激活，false-停用'</sql>
+        <sql>ALTER TABLE reminder MODIFY COLUMN last_triggered_at datetime COMMENT '上次触发时间'</sql>
+        <sql>ALTER TABLE reminder MODIFY COLUMN created_at datetime DEFAULT CURRENT_TIMESTAMP COMMENT '创建时间'</sql>
+        <sql>ALTER TABLE reminder MODIFY COLUMN updated_at datetime DEFAULT CURRENT_TIMESTAMP COMMENT '更新时间'</sql>
+    </changeSet>
+    
+    <!-- 为提醒历史记录表添加注释 -->
+    <changeSet id="005-8" author="dida">
+        <comment>为提醒历史记录表添加表注释和字段注释</comment>
+        <sql>ALTER TABLE reminder_history COMMENT '提醒历史记录表 - 存储提醒触发的历史记录'</sql>
+        <sql>ALTER TABLE reminder_history MODIFY COLUMN id bigint NOT NULL AUTO_INCREMENT COMMENT '主键ID'</sql>
+        <sql>ALTER TABLE reminder_history MODIFY COLUMN reminder_id bigint NOT NULL COMMENT '关联提醒ID'</sql>
+        <sql>ALTER TABLE reminder_history MODIFY COLUMN user_id bigint NOT NULL COMMENT '所属用户ID'</sql>
+        <sql>ALTER TABLE reminder_history MODIFY COLUMN triggered_at datetime NOT NULL COMMENT '触发时间'</sql>
+        <sql>ALTER TABLE reminder_history MODIFY COLUMN status varchar(20) NOT NULL DEFAULT 'TRIGGERED' COMMENT '状态：TRIGGERED-已触发，HANDLED-已处理，DISMISSED-已忽略'</sql>
+        <sql>ALTER TABLE reminder_history MODIFY COLUMN handled_at datetime COMMENT '处理时间'</sql>
+        <sql>ALTER TABLE reminder_history MODIFY COLUMN note text COMMENT '备注信息'</sql>
+    </changeSet>
+    
+    <!-- 为用户统计表添加注释 -->
+    <changeSet id="005-9" author="dida">
+        <comment>为用户统计表添加表注释和字段注释</comment>
+        <sql>ALTER TABLE user_statistics COMMENT '用户统计表 - 存储用户每日的统计数据汇总'</sql>
+        <sql>ALTER TABLE user_statistics MODIFY COLUMN id bigint NOT NULL AUTO_INCREMENT COMMENT '主键ID'</sql>
+        <sql>ALTER TABLE user_statistics MODIFY COLUMN user_id bigint NOT NULL COMMENT '所属用户ID'</sql>
+        <sql>ALTER TABLE user_statistics MODIFY COLUMN stat_date date NOT NULL COMMENT '统计日期'</sql>
+        <sql>ALTER TABLE user_statistics MODIFY COLUMN tasks_total int DEFAULT 0 COMMENT '当日任务总数'</sql>
+        <sql>ALTER TABLE user_statistics MODIFY COLUMN tasks_completed int DEFAULT 0 COMMENT '当日完成任务数'</sql>
+        <sql>ALTER TABLE user_statistics MODIFY COLUMN habits_total int DEFAULT 0 COMMENT '当日习惯总数'</sql>
+        <sql>ALTER TABLE user_statistics MODIFY COLUMN habits_checked int DEFAULT 0 COMMENT '当日已打卡习惯数'</sql>
+        <sql>ALTER TABLE user_statistics MODIFY COLUMN focus_minutes decimal(10,2) DEFAULT 0 COMMENT '当日专注分钟数（支持小数）'</sql>
+        <sql>ALTER TABLE user_statistics MODIFY COLUMN focus_sessions int DEFAULT 0 COMMENT '当日专注次数'</sql>
+        <sql>ALTER TABLE user_statistics MODIFY COLUMN created_at datetime DEFAULT CURRENT_TIMESTAMP COMMENT '创建时间'</sql>
+        <sql>ALTER TABLE user_statistics MODIFY COLUMN updated_at datetime DEFAULT CURRENT_TIMESTAMP COMMENT '更新时间'</sql>
+    </changeSet>
+    
+</databaseChangeLog>
