@@ -407,6 +407,12 @@ const API = {
                 Utils.showToast('导出失败', 'error');
             }
         }
+    },
+    
+    // 节假日相关
+    holidays: {
+        getByYear: (year) => API.get(`/holidays/year/${year}`),
+        getByRange: (startDate, endDate) => API.get('/holidays/range', { startDate, endDate })
     }
 };
 

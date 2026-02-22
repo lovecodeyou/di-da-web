@@ -471,6 +471,24 @@
         .checkin-log-note:empty {
             display: none;
         }
+        
+        /* 节假日样式 */
+        .calendar-day.holiday {
+            background: #fff3e0;
+            color: #e65100;
+        }
+        
+        .calendar-day.holiday:hover {
+            background: #ffcc80;
+        }
+        
+        .calendar-day.holiday.has-checkin {
+            background: linear-gradient(135deg, #fff3e0, #e8f5e9);
+        }
+        
+        .calendar-day.holiday.has-checkin:hover {
+            background: linear-gradient(135deg, #ffcc80, #c8e6c9);
+        }
     </style>
 
     <script src="https://cdnjs.cloudflare.com/ajax/libs/jquery/3.7.0/jquery.min.js"></script>
@@ -486,6 +504,56 @@
             selectedColor: '#1e88e5',
             currentCheckinHabitId: null,
             selectedHabitId: null,
+            
+            // 获取中国节假日数据（从后端API获取，失败时使用本地数据）
+            async getChineseHolidays(year) {
+                try {
+                    // 检查API.holidays是否存在
+                    if (API && API.holidays && API.holidays.getByYear) {
+                        // 从后端API获取节假日数据
+                        const holidays = await API.holidays.getByYear(year);
+                        console.log('获取节假日数据:', holidays);
+                        return holidays;
+                    } else {
+                        // 如果API.holidays不存在，使用本地硬编码的节假日数据
+                        console.log('API.holidays不存在，使用本地节假日数据');
+                        return this.getLocalHolidays(year);
+                    }
+                } catch (error) {
+                    console.error('获取节假日数据失败:', error);
+                    // 如果API调用失败，返回本地硬编码的节假日数据
+                    return this.getLocalHolidays(year);
+                }
+            },
+            
+            // 本地硬编码的节假日数据（作为fallback）
+            getLocalHolidays(year) {
+                // 2026年节假日数据（示例）
+                const holidays = {
+                    '2026-01-01': '元旦',
+                    '2026-02-07': '除夕',
+                    '2026-02-08': '春节',
+                    '2026-02-09': '春节',
+                    '2026-02-10': '春节',
+                    '2026-02-11': '春节',
+                    '2026-02-12': '春节',
+                    '2026-02-13': '春节',
+                    '2026-04-05': '清明节',
+                    '2026-05-01': '劳动节',
+                    '2026-05-02': '劳动节',
+                    '2026-05-03': '劳动节',
+                    '2026-06-25': '端午节',
+                    '2026-09-30': '中秋节',
+                    '2026-10-01': '国庆节',
+                    '2026-10-02': '国庆节',
+                    '2026-10-03': '国庆节',
+                    '2026-10-04': '国庆节',
+                    '2026-10-05': '国庆节',
+                    '2026-10-06': '国庆节',
+                    '2026-10-07': '国庆节'
+                };
+                return holidays;
+            },
             
             init() {
                 this.loadHabits();
@@ -625,7 +693,7 @@
                     
                     // 清除所有打卡点和has-checkin类
                     $('.calendar-checkins').empty();
-                    $('.calendar-day').removeClass('has-checkin');
+                    $('.calendar-day').removeClass('has-checkin holiday');
                     
                     let checkins = [];
                     if (this.selectedHabitId) {
@@ -658,6 +726,9 @@
                     
                     console.log('按日期分组的打卡记录:', byDate);
                     
+                    // 获取节假日数据
+                    const holidays = await this.getChineseHolidays(this.currentYear);
+                    
                     // 渲染打卡点和事件数
                     Object.entries(byDate).forEach(([date, list]) => {
                         // 为有打卡记录的日期添加浅绿色背景
@@ -682,7 +753,19 @@
                             return habit ? habit.name : '未知习惯';
                         }).join('\n');
                         
-                        dateElement.attr('title', habitNames);
+                        // 如果是节假日，添加节假日信息
+                        const holidayName = holidays[date];
+                        const tooltipText = holidayName ? habitNames + '\n' + holidayName : habitNames;
+                        dateElement.attr('title', tooltipText);
+                    });
+                    
+                    // 渲染节假日
+                    Object.entries(holidays).forEach(([date, name]) => {
+                        const dateElement = $(`[data-date="${date}"]`);
+                        if (dateElement.length > 0) {
+                            dateElement.addClass('holiday');
+                            dateElement.attr('title', name);
+                        }
                     });
                 } catch (e) {
                     console.error('加载日历数据失败:', e);
