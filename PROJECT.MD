@@ -69,6 +69,7 @@ DiDaWeb/
     │   │   │   ├── HabitTemplate.java   # 习惯模板
     │   │   │   ├── PomodoroSession.java # 番茄专注记录
     │   │   │   ├── Reminder.java        # 提醒实体
+    │   │   │   ├── Holiday.java         # 节假日实体
     │   │   │   └── UserStatistics.java  # 用户统计
     │   │   │
     │   │   ├── mapper/                  # MyBatis Mapper接口
@@ -79,6 +80,7 @@ DiDaWeb/
     │   │   │   ├── HabitTemplateMapper.java
     │   │   │   ├── PomodoroSessionMapper.java
     │   │   │   ├── ReminderMapper.java
+    │   │   │   ├── HolidayMapper.java
     │   │   │   ├── UserStatisticsMapper.java
     │   │   │   └── StatisticsMapper.java # 复杂查询（XML映射）
     │   │   │
@@ -87,6 +89,7 @@ DiDaWeb/
     │   │   │   ├── HabitService.java    # 习惯打卡
     │   │   │   ├── PomodoroService.java # 番茄专注
     │   │   │   ├── ReminderService.java # 提醒系统
+    │   │   │   ├── HolidayService.java  # 节假日管理
     │   │   │   ├── StatisticsService.java   # 数据统计
     │   │   │   ├── ExportService.java   # 数据导出
     │   │   │   └── WeChatNotifyService.java # 微信通知
@@ -97,6 +100,7 @@ DiDaWeb/
     │   │   │   ├── HabitController.java     # 习惯打卡API
     │   │   │   ├── PomodoroController.java  # 番茄专注API
     │   │   │   ├── ReminderController.java  # 提醒管理API
+    │   │   │   ├── HolidayController.java   # 节假日API
     │   │   │   ├── StatisticsController.java    # 数据统计API
     │   │   │   └── ExportController.java    # 数据导出API
     │   │   │
@@ -116,7 +120,9 @@ DiDaWeb/
     │       │   ├── db.changelog-master.xml
     │       │   ├── changes/
     │       │   │   ├── 001-initial-schema.xml  # 初始化表结构
-    │       │   │   └── 002-add-habit-templates.xml
+    │       │   │   ├── 002-add-habit-templates.xml
+    │       │   │   ├── 006-change-date-to-string.xml  # 日期字段改为字符串
+    │       │   │   └── 008-add-holiday-table.xml       # 节假日表
     │       │   └── data/
     │       │       └── habit_templates.csv     # 习惯模板数据
     │       │
@@ -181,6 +187,7 @@ DiDaWeb/
 - **特性**：
   - 专注时长统计
   - 白噪音播放（滴答声）
+  - 专注完成弹框支持取消操作
   - 专注记录历史
   - 与任务关联
 - **API端点**：`/api/pomodoro/*`
@@ -190,9 +197,17 @@ DiDaWeb/
 - **特性**：
   - 60+预设习惯模板
   - 自定义打卡规则
+  - 习惯删除功能
   - 打卡日历展示
+  - 年份/月份快速切换（选择框）
+  - 中国节假日显示（2025-2027年数据）
   - 连续打卡天数统计
-  - 习惯完成率分析
+  - 打卡心情记录（很棒/还行/一般/累了）
+  - 打卡日志功能：
+    - 选中习惯：显示该习惯的打卡历史
+    - 点击日期：显示该日期所有打卡记录
+  - 打卡事件数显示
+  - 鼠标悬浮显示打卡细节
 - **API端点**：`/api/habits/*`
 
 #### 4.2.4 数据统计（statistics.html）
@@ -215,13 +230,36 @@ DiDaWeb/
 - 微信提醒（需绑定）
 - 艾宾浩斯记忆曲线提醒
 
-### 4.4 数据导出模块
+### 4.4 节假日管理模块
 
+#### 4.4.1 节假日数据
+- 中国法定节假日（2025-2027年）
+- 包含元旦、春节、清明、劳动节、端午、中秋、国庆
+- 支持后端快速更新
+
+#### 4.4.2 节假日API
+- **API端点**：`/api/holidays/*`
+- `GET /api/holidays/year/{year}` - 按年份获取节假日
+- `GET /api/holidays/range?startDate=&endDate=` - 按日期范围获取
+
+### 4.5 数据导出模块
+
+#### 4.5.1 导出功能
 - 习惯数据导出
 - 打卡记录导出
 - 专注记录导出
 - 任务数据导出
 - 格式：Excel (.xlsx)
+
+#### 4.5.2 导出特性
+- **人类可读格式**：
+  - 频率类型：daily → 每天，weekly → 每周
+  - 心情：great → 😊 很棒，good → 🙂 还行
+  - 专注类型：focus → 专注，short_break → 短休息
+  - 任务优先级：1 → 高，2 → 中，3 → 低
+  - 任务状态：pending → 待办，completed → 已完成
+- **Excel列宽自适应**：根据内容最大长度自动调整
+- **JWT认证支持**：使用XMLHttpRequest携带Token下载
 
 ---
 
@@ -238,9 +276,19 @@ DiDaWeb/
 | `habit_template` | 习惯模板 |
 | `pomodoro_session` | 专注记录 |
 | `reminder` | 提醒配置 |
+| `holiday` | 节假日信息 |
 | `user_statistics` | 用户统计汇总 |
 
-### 5.2 数据库版本管理
+### 5.2 数据存储规范
+
+**重要**：所有日期字段统一使用字符串格式存储
+
+| 字段类型 | 数据库类型 | 格式示例 |
+|----------|------------|----------|
+| 日期 | VARCHAR(10) | 2026-02-23 |
+| 日期时间 | VARCHAR(19) | 2026-02-23 15:30:00 |
+
+### 5.3 数据库版本管理
 
 项目使用 **Liquibase** 管理数据库变更：
 
@@ -249,7 +297,9 @@ src/main/resources/db/changelog/
 ├── db.changelog-master.xml      # 主配置文件
 └── changes/
     ├── 001-initial-schema.xml   # 初始化表结构
-    └── 002-add-habit-templates.xml
+    ├── 002-add-habit-templates.xml
+    ├── 006-change-date-to-string.xml  # 日期字段改为字符串
+    └── 008-add-holiday-table.xml       # 节假日表
 ```
 
 **新增数据库变更步骤**：
@@ -325,6 +375,8 @@ mvn spring-boot:run
 - Controller 使用 Swagger 注解（`@Tag`, `@Operation`）
 - 表关联查询使用 XML 映射文件
 - 需要认证的API通过 `@RequestAttribute` 获取userId
+- **日期字段统一使用String类型**，不使用LocalDate/LocalDateTime
+- if语句必须使用大括号
 
 #### 分支管理
 - `main` - 生产环境分支
@@ -404,6 +456,7 @@ export JWT_EXPIRATION=86400000
 | 习惯 | `/api/habits` | 习惯管理与打卡 | ✅ 需要认证 |
 | 专注 | `/api/pomodoro` | 番茄专注记录 | ✅ 需要认证 |
 | 提醒 | `/api/reminders` | 提醒配置管理 | ✅ 需要认证 |
+| 节假日 | `/api/holidays` | 节假日信息查询 | ✅ 需要认证 |
 | 统计 | `/api/statistics` | 数据统计分析 | ✅ 需要认证 |
 | 导出 | `/api/export` | 数据导出Excel | ✅ 需要认证 |
 
@@ -464,13 +517,38 @@ mvn verify
 - 确保secret长度至少256位
 - 生产环境务必修改默认secret
 
+### Q6: 导出数据返回401错误
+- 使用XMLHttpRequest代替window.open
+- 确保请求头中包含Authorization
+
 ---
 
-## 十一、联系方式
+## 十一、更新日志
+
+### v1.2 (2026-02-23)
+- 新增：打卡日志功能（支持按习惯/按日期查看）
+- 新增：日历年份/月份快速切换功能
+- 新增：中国节假日显示（2025-2027年）
+- 新增：节假日管理API
+- 优化：导出数据编码字段转换为人类可读格式
+- 优化：Excel列宽自适应内容长度
+- 优化：专注完成弹框添加取消按钮
+- 优化：习惯卡片添加删除按钮
+- 修复：打卡心情选择功能
+- 修复：导出数据401认证错误
+- 重构：所有日期字段改为字符串格式存储
+
+### v1.1 (2026-02-22)
+- 初始版本发布
+- 实现用户认证、任务管理、番茄专注、习惯打卡等核心功能
+
+---
+
+## 十二、联系方式
 
 如有问题，请联系项目负责人或在项目仓库提交Issue。
 
 ---
 
-**文档版本**：v1.1
-**最后更新**：2026-02-22
+**文档版本**：v1.2
+**最后更新**：2026-02-23
