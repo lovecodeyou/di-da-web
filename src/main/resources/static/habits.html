@@ -257,6 +257,42 @@
             background: var(--primary-color);
             color: white;
         }
+        
+        /* 习惯删除按钮样式 */
+        .habit-card {
+            position: relative;
+        }
+        .habit-delete-btn {
+            position: absolute;
+            top: 8px;
+            right: 8px;
+            width: 24px;
+            height: 24px;
+            border: none;
+            border-radius: 50%;
+            background: rgba(244, 67, 54, 0.1);
+            color: var(--danger-color);
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 12px;
+            transition: all 0.3s;
+            opacity: 0;
+            visibility: hidden;
+        }
+        .habit-card:hover .habit-delete-btn {
+            opacity: 1;
+            visibility: visible;
+        }
+        .habit-delete-btn:hover {
+            background: var(--danger-color);
+            color: white;
+            transform: scale(1.1);
+        }
+        .habit-card.checked .habit-delete-btn {
+            background: rgba(244, 67, 54, 0.2);
+        }
     </style>
 
     <script src="https://cdnjs.cloudflare.com/ajax/libs/jquery/3.7.0/jquery.min.js"></script>
@@ -341,6 +377,9 @@
                             <div class="habit-streak">
                                 ${isChecked ? '已打卡' : `连续 ${habit.currentStreak || 0} 天`}
                             </div>
+                            <button class="habit-delete-btn" data-id="${habit.id}">
+                                <i class="fas fa-trash-alt"></i>
+                            </button>
                         </div>
                     `;
                 }).join('');
@@ -471,7 +510,7 @@
                     const note = $('#checkin-note').val().trim();
                     
                     try {
-                        await API.habits.checkin(this.currentCheckinHabitId, UserState.getUserId(), note, mood);
+                        await API.habits.checkin(this.currentCheckinHabitId, note, mood);
                         Utils.showToast('打卡成功！', 'success');
                         $('#checkin-modal').removeClass('active');
                         this.loadHabits();
@@ -518,7 +557,25 @@
                 $('#btn-export').on('click', () => {
                     const start = `${this.currentYear}-${String(this.currentMonth).padStart(2, '0')}-01`;
                     const end = `${this.currentYear}-${String(this.currentMonth).padStart(2, '0')}-${new Date(this.currentYear, this.currentMonth, 0).getDate()}`;
-                    API.export.checkins(UserState.getUserId(), start, end);
+                    API.export.checkins(start, end);
+                });
+                
+                // 删除习惯
+                $(document).on('click', '.habit-delete-btn', async (e) => {
+                    e.stopPropagation(); // 阻止事件冒泡，避免触发打卡
+                    const id = $(e.currentTarget).data('id');
+                    const habitName = $(e.currentTarget).closest('.habit-card').find('.habit-name').text();
+                    
+                    if (await Utils.confirm(`确定要删除习惯 "${habitName}" 吗？`)) {
+                        try {
+                            await API.habits.delete(id);
+                            Utils.showToast('习惯已删除', 'success');
+                            this.loadHabits();
+                            this.loadTodayCheckins();
+                        } catch (err) {
+                            Utils.showToast('删除失败', 'error');
+                        }
+                    }
                 });
             },
             
