@@ -11,6 +11,7 @@
 - [技术架构](#技术架构)
 - [数据存储规范](#数据存储规范)
 - [快速开始](#快速开始)
+- [部署说明](#部署说明)
 
 ---
 
@@ -30,6 +31,9 @@
 | 用户登录 | 用户名密码登录，支持"记住我"功能 |
 | JWT认证 | 基于JWT Token的无状态认证机制 |
 | 登录拦截 | 未登录用户自动跳转登录页 |
+| 个人信息 | 支持修改昵称、邮箱、手机号 |
+| 头像管理 | 支持本地上传图片或使用外部链接 |
+| 密码修改 | 需验证原密码后修改 |
 
 ### 2. 效率工具
 
@@ -87,10 +91,12 @@
 
 | 技术 | 说明 |
 |------|------|
-| jQuery | DOM操作与Ajax |
+| jQuery 3.7.0 | DOM操作与Ajax |
 | HTML5 + CSS3 | 页面结构与样式 |
 | JavaScript (ES6+) | 交互逻辑 |
-| Bootstrap 5 | 响应式UI框架 |
+| Bootstrap 5.3.0 | 响应式UI框架 |
+| Bootstrap Icons 1.11.0 | 图标库 |
+| Font Awesome 6.4.0 | 图标库 |
 | Chart.js | 数据可视化 |
 
 ### 后端技术栈
@@ -108,6 +114,18 @@
 | Forest | HTTP客户端（第三方接口调用） |
 | JJWT | Token生成与验证 |
 | Redis | 缓存（可选） |
+
+### 静态资源本地化
+
+所有前端依赖已本地化存储，无需外部网络访问：
+
+| 资源 | 路径 |
+|------|------|
+| jQuery | `/lib/jquery/jquery.min.js` |
+| Bootstrap CSS | `/lib/bootstrap/css/bootstrap.min.css` |
+| Bootstrap Icons | `/lib/bootstrap-icons/` |
+| Font Awesome | `/lib/font-awesome/` |
+| Chart.js | `/lib/chartjs/chart.min.js` |
 
 ---
 
@@ -159,6 +177,11 @@ spring:
 jwt:
   secret: your-jwt-secret-key-must-be-at-least-256-bits-long
   expiration: 86400000
+
+file:
+  upload:
+    path: ./uploads
+    max-size: 5242880
 ```
 
 4. **构建并运行**
@@ -173,6 +196,57 @@ mvn spring-boot:run
 - 登录页面：http://localhost:8080/login.html
 - 应用首页：http://localhost:8080
 - API文档：http://localhost:8080/doc.html
+
+---
+
+## 📦 部署说明
+
+### 打包
+
+```bash
+mvn clean package -DskipTests
+```
+
+**打包输出结构**：
+```
+target/
+├── dida-web-1.0.0.jar    # 应用主包（约1-2MB）
+└── lib/                   # 依赖库目录（约50-80MB）
+```
+
+### 部署方式
+
+#### 首次部署
+
+上传所有文件：
+```
+dida-web-1.0.0.jar
+lib/
+start.bat (Windows)
+start.sh (Linux)
+```
+
+#### 后续更新
+
+只需上传小的jar文件（约1-2MB）
+
+#### 运行方式
+
+**Windows**:
+```cmd
+start.bat
+```
+
+**Linux**:
+```bash
+chmod +x start.sh
+./start.sh
+```
+
+或手动运行：
+```bash
+java -Dloader.path=lib -jar dida-web-1.0.0.jar
+```
 
 ---
 
@@ -209,6 +283,16 @@ chore: 构建/工具相关
 ---
 
 ## 📄 版本历史
+
+### v1.3 (2026-02-23)
+
+- ✨ 新增：个人信息管理页面（profile.html）
+- ✨ 新增：头像上传功能（支持本地上传和外部链接）
+- ✨ 新增：密码修改功能
+- ✨ 新增：网站favicon图标
+- 🎨 优化：前端资源本地化（无需外部网络访问）
+- 🎨 优化：Maven打包分离依赖（减少更新上传时间）
+- 🎨 优化：导航栏头像支持显示自定义图片
 
 ### v1.2 (2026-02-23)
 

@@ -36,9 +36,23 @@ DiDaWeb 是一款仿照滴答清单UI风格和交互逻辑的时间管理应用�
 |------|------|
 | HTML5 + CSS3 | 页面结构与样式 |
 | JavaScript (ES6+) | 交互逻辑 |
-| jQuery | DOM操作与Ajax |
-| Bootstrap 5 | 响应式UI框架 |
+| jQuery 3.7.0 | DOM操作与Ajax |
+| Bootstrap 5.3.0 | 响应式UI框架 |
+| Bootstrap Icons 1.11.0 | 图标库 |
+| Font Awesome 6.4.0 | 图标库 |
 | Chart.js | 数据可视化图表 |
+
+### 2.3 静态资源本地化
+
+所有前端依赖已本地化存储，无需外部网络访问：
+
+| 资源 | 路径 |
+|------|------|
+| jQuery | `/lib/jquery/jquery.min.js` |
+| Bootstrap CSS | `/lib/bootstrap/css/bootstrap.min.css` |
+| Bootstrap Icons | `/lib/bootstrap-icons/` |
+| Font Awesome | `/lib/font-awesome/` |
+| Chart.js | `/lib/chartjs/chart.min.js` |
 
 ---
 
@@ -49,6 +63,8 @@ DiDaWeb/
 ├── pom.xml                              # Maven配置文件
 ├── README.MD                            # 项目需求说明
 ├── PROJECT.MD                           # 本文档
+├── start.bat                            # Windows启动脚本
+├── start.sh                             # Linux启动脚本
 │
 └── src/
     ├── main/
@@ -59,7 +75,8 @@ DiDaWeb/
     │   │   │   ├── MybatisPlusConfig.java   # MyBatis-Plus配置
     │   │   │   ├── WebConfig.java           # Web跨域配置
     │   │   │   ├── InterceptorConfig.java   # 拦截器配置
-    │   │   │   └── AuthInterceptor.java     # 认证拦截器
+    │   │   │   ├── AuthInterceptor.java     # 认证拦截器
+    │   │   │   └── FileUploadConfig.java    # 文件上传配置
     │   │   │
     │   │   ├── entity/                  # 实体类（MyBatis-Plus注解）
     │   │   │   ├── User.java            # 用户实体
@@ -91,8 +108,7 @@ DiDaWeb/
     │   │   │   ├── ReminderService.java # 提醒系统
     │   │   │   ├── HolidayService.java  # 节假日管理
     │   │   │   ├── StatisticsService.java   # 数据统计
-    │   │   │   ├── ExportService.java   # 数据导出
-    │   │   │   └── WeChatNotifyService.java # 微信通知
+    │   │   │   └── ExportService.java   # 数据导出
     │   │   │
     │   │   ├── controller/              # 控制器层（REST API）
     │   │   │   ├── UserController.java      # 用户管理API
@@ -102,7 +118,8 @@ DiDaWeb/
     │   │   │   ├── ReminderController.java  # 提醒管理API
     │   │   │   ├── HolidayController.java   # 节假日API
     │   │   │   ├── StatisticsController.java    # 数据统计API
-    │   │   │   └── ExportController.java    # 数据导出API
+    │   │   │   ├── ExportController.java    # 数据导出API
+    │   │   │   └── FileUploadController.java    # 文件上传API
     │   │   │
     │   │   ├── util/                    # 工具类
     │   │   │   └── JwtUtil.java         # JWT工具类
@@ -127,16 +144,24 @@ DiDaWeb/
     │       │       └── habit_templates.csv     # 习惯模板数据
     │       │
     │       └── static/                  # 前端静态资源
+    │           ├── favicon.svg          # 网站图标
     │           ├── login.html           # 登录/注册页面
     │           ├── index.html           # 任务管理主页
     │           ├── pomodoro.html        # 番茄专注页
     │           ├── habits.html          # 习惯打卡页
     │           ├── statistics.html      # 数据统计页
     │           ├── reminders.html       # 提醒管理页
+    │           ├── profile.html         # 个人信息页
     │           ├── css/
     │           │   └── style.css        # 全局样式
-    │           └── js/
-    │               └── app.js           # 通用脚本（含认证逻辑）
+    │           ├── js/
+    │           │   └── app.js           # 通用脚本（含认证逻辑）
+    │           └── lib/                 # 本地化依赖库
+    │               ├── jquery/
+    │               ├── bootstrap/
+    │               ├── bootstrap-icons/
+    │               ├── font-awesome/
+    │               └── chartjs/
     │
     └── test/
         └── resources/
@@ -161,7 +186,21 @@ DiDaWeb/
   - `POST /api/users/login` - 用户登录
   - `POST /api/users/register` - 用户注册
 
-#### 4.1.2 JWT认证机制
+#### 4.1.2 个人信息管理（profile.html）
+- **功能**：个人信息修改、头像管理、密码修改
+- **特性**：
+  - 头像上传（支持本地上传图片）
+  - 头像外部链接（支持输入外部图片URL）
+  - 昵称、邮箱、手机号修改
+  - 密码修改（需验证原密码）
+  - 导航栏头像实时更新
+- **API端点**：
+  - `GET /api/users/me` - 获取当前用户信息
+  - `PUT /api/users/{id}` - 更新用户信息
+  - `PUT /api/users/{id}/password` - 修改密码
+  - `POST /api/upload/avatar` - 上传头像
+
+#### 4.1.3 JWT认证机制
 - **Token生成**：登录成功后生成JWT Token
 - **Token存储**：前端存储于localStorage
 - **Token验证**：每次API请求携带Authorization头
@@ -261,6 +300,19 @@ DiDaWeb/
 - **Excel列宽自适应**：根据内容最大长度自动调整
 - **JWT认证支持**：使用XMLHttpRequest携带Token下载
 
+### 4.6 文件上传模块
+
+#### 4.6.1 上传功能
+- 头像上传（支持 JPG、PNG、GIF、WEBP 格式）
+- 通用文件上传
+- 文件大小限制：5MB
+
+#### 4.6.2 存储配置
+- 默认存储路径：`./uploads/`
+- 头像存储：`./uploads/avatars/`
+- 文件存储：`./uploads/files/`
+- 可通过 `file.upload.path` 配置修改
+
 ---
 
 ## 五、数据库设计
@@ -351,6 +403,12 @@ spring:
 jwt:
   secret: your-jwt-secret-key-must-be-at-least-256-bits-long
   expiration: 86400000  # 24小时
+
+# 文件上传配置
+file:
+  upload:
+    path: ./uploads
+    max-size: 5242880  # 5MB
 ```
 
 #### Step 4: 构建并运行
@@ -400,15 +458,48 @@ chore: 构建/工具相关
 ## 七、部署指南
 
 ### 7.1 打包
+
 ```bash
 mvn clean package -DskipTests
 ```
 
+**打包输出结构**：
+```
+target/
+├── dida-web-1.0.0.jar    # 应用主包（约1-2MB）
+└── lib/                   # 依赖库目录（约50-80MB）
+```
+
 ### 7.2 部署方式
 
-#### 方式一：JAR包部署
+#### 方式一：分离部署（推荐）
+
+**首次部署**：上传所有文件
+```
+dida-web-1.0.0.jar
+lib/
+start.bat (Windows)
+start.sh (Linux)
+```
+
+**后续更新**：只需上传小的jar文件（约1-2MB）
+
+**运行方式**：
+
+Windows:
+```cmd
+start.bat
+```
+
+Linux:
 ```bash
-java -jar target/dida-web-1.0.0.jar
+chmod +x start.sh
+./start.sh
+```
+
+或手动运行：
+```bash
+java -Dloader.path=lib -jar dida-web-1.0.0.jar
 ```
 
 #### 方式二：Docker部署
@@ -439,6 +530,9 @@ export REDIS_PASSWORD=redis_password
 # JWT
 export JWT_SECRET=your-production-jwt-secret-key
 export JWT_EXPIRATION=86400000
+
+# 文件上传
+export FILE_UPLOAD_PATH=/data/uploads
 ```
 
 ---
@@ -452,6 +546,7 @@ export JWT_EXPIRATION=86400000
 | 模块 | 端点前缀 | 说明 | 认证要求 |
 |------|----------|------|----------|
 | 用户 | `/api/users` | 用户注册、登录、信息管理 | 登录/注册无需认证 |
+| 文件上传 | `/api/upload` | 头像、文件上传 | ✅ 需要认证 |
 | 任务 | `/api/tasks` | 任务CRUD操作 | ✅ 需要认证 |
 | 习惯 | `/api/habits` | 习惯管理与打卡 | ✅ 需要认证 |
 | 专注 | `/api/pomodoro` | 番茄专注记录 | ✅ 需要认证 |
@@ -474,6 +569,16 @@ POST /api/users/login
 GET /api/users/me
 请求头：Authorization: Bearer <token>
 响应：{ "id": 1, "username": "user", "nickname": "用户昵称", ... }
+
+PUT /api/users/{id}
+请求头：Authorization: Bearer <token>
+请求体：{ "nickname": "新昵称", "avatar": "/uploads/avatars/xxx.jpg", ... }
+响应：{ "id": 1, ... }
+
+POST /api/upload/avatar
+请求头：Authorization: Bearer <token>
+请求体：multipart/form-data (file字段)
+响应：{ "url": "/uploads/avatars/xxx.jpg", "message": "上传成功" }
 ```
 
 ---
@@ -521,9 +626,23 @@ mvn verify
 - 使用XMLHttpRequest代替window.open
 - 确保请求头中包含Authorization
 
+### Q7: 文件上传失败
+- 检查上传目录是否有写入权限
+- 确认文件大小不超过限制（默认5MB）
+- 检查文件类型是否支持
+
 ---
 
 ## 十一、更新日志
+
+### v1.3 (2026-02-23)
+- 新增：个人信息管理页面（profile.html）
+- 新增：头像上传功能（支持本地上传和外部链接）
+- 新增：密码修改功能
+- 新增：网站favicon图标
+- 优化：前端资源本地化（无需外部网络访问）
+- 优化：Maven打包分离依赖（减少更新上传时间）
+- 优化：导航栏头像支持显示自定义图片
 
 ### v1.2 (2026-02-23)
 - 新增：打卡日志功能（支持按习惯/按日期查看）
@@ -550,5 +669,5 @@ mvn verify
 
 ---
 
-**文档版本**：v1.2
+**文档版本**：v1.3
 **最后更新**：2026-02-23
