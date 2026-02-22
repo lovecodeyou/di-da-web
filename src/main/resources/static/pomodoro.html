@@ -477,6 +477,11 @@
                                     <span>继续专注</span>
                                     <small>开始下一轮</small>
                                 </button>
+                                <button class="btn btn-outline" id="btn-cancel">
+                                    <i class="fas fa-times"></i>
+                                    <span>取消</span>
+                                    <small>不进行任何操作</small>
+                                </button>
                             </div>
                         </div>
                     </div>
@@ -497,6 +502,13 @@
                     modal.remove();
                     this.reset();
                     Utils.showToast('准备好了吗？开始新一轮专注吧！', 'success');
+                });
+                
+                // 取消
+                modal.find('#btn-cancel').on('click', () => {
+                    this.stopAlarmLoop();
+                    modal.remove();
+                    this.reset();
                 });
                 
                 // 点击背景关闭
