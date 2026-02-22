@@ -92,6 +92,21 @@
                 </div>
             </div>
         </div>
+        
+        <!-- 打卡日志 -->
+        <div class="card">
+            <div class="card-header">
+                <h2 class="card-title"><i class="fas fa-history"></i> 打卡日志</h2>
+                <div class="flex gap-10">
+                    <button class="btn btn-sm btn-outline" id="btn-refresh-log">
+                        <i class="fas fa-sync-alt"></i> 刷新
+                    </button>
+                </div>
+            </div>
+            <div class="checkin-log-content" id="checkin-log-content">
+                <p class="empty-log">请选择一个习惯查看打卡日志</p>
+            </div>
+        </div>
     </div>
 
     <!-- 添加习惯模态框 -->
@@ -297,6 +312,165 @@
         .habit-card.checked .habit-delete-btn {
             background: rgba(244, 67, 54, 0.2);
         }
+        
+        /* 打卡按钮样式 */
+        .habit-checkin-btn {
+            position: absolute;
+            bottom: 8px;
+            right: 8px;
+            width: 28px;
+            height: 28px;
+            border: 2px solid var(--border-color);
+            border-radius: 50%;
+            background: white;
+            color: var(--text-muted);
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 14px;
+            transition: all 0.3s;
+        }
+        .habit-checkin-btn:hover {
+            border-color: var(--success-color);
+            color: var(--success-color);
+            transform: scale(1.1);
+        }
+        .habit-checkin-btn.checked {
+            background: var(--success-color);
+            border-color: var(--success-color);
+            color: white;
+        }
+        .habit-checkin-btn.checked:hover {
+            background: #388e3c;
+            border-color: #388e3c;
+        }
+        
+        /* 调整删除按钮位置，避免与打卡按钮重叠 */
+        .habit-delete-btn {
+            position: absolute;
+            top: 8px;
+            right: 8px;
+            width: 24px;
+            height: 24px;
+            border: none;
+            border-radius: 50%;
+            background: rgba(244, 67, 54, 0.1);
+            color: var(--danger-color);
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 12px;
+            transition: all 0.3s;
+            opacity: 0;
+            visibility: hidden;
+        }
+        .habit-card.selected {
+            border-width: 3px !important;
+            box-shadow: 0 0 0 2px rgba(30, 136, 229, 0.2), 0 4px 12px rgba(30, 136, 229, 0.15);
+        }
+        .habit-card.selected.checked {
+            border-color: var(--success-color) !important;
+        }
+        
+        /* 日历已打卡日期样式 */
+        .calendar-day.has-checkin {
+            background: #e8f5e9;
+        }
+        .calendar-day.has-checkin:hover {
+            background: #c8e6c9;
+        }
+        .calendar-day.has-checkin.today {
+            background: linear-gradient(135deg, #e8f5e9, rgba(30, 136, 229, 0.1));
+        }
+        
+        /* 打卡事件数样式 */
+        .checkin-count {
+            position: absolute;
+            bottom: 2px;
+            right: 2px;
+            background: rgba(0, 0, 0, 0.6);
+            color: white;
+            font-size: 10px;
+            padding: 1px 4px;
+            border-radius: 10px;
+            min-width: 16px;
+            text-align: center;
+        }
+        
+        /* 调整打卡点容器的布局 */
+        .calendar-checkins {
+            position: relative;
+            display: flex;
+            flex-wrap: wrap;
+            gap: 2px;
+            margin-top: 4px;
+        }
+        
+        .checkin-dot {
+            width: 6px;
+            height: 6px;
+            border-radius: 50%;
+            background: var(--primary-color);
+            display: inline-block;
+        }
+        
+        /* 打卡日志样式 */
+        .checkin-log-content {
+            padding: 20px;
+            max-height: 400px;
+            overflow-y: auto;
+        }
+        
+        .empty-log {
+            text-align: center;
+            color: var(--text-muted);
+            padding: 40px 20px;
+            margin: 0;
+        }
+        
+        .checkin-log-item {
+            background: var(--bg-primary);
+            border: 1px solid var(--border-color);
+            border-radius: var(--radius-sm);
+            padding: 16px;
+            margin-bottom: 12px;
+            transition: all 0.3s;
+        }
+        
+        .checkin-log-item:hover {
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+            transform: translateY(-1px);
+        }
+        
+        .checkin-log-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 8px;
+        }
+        
+        .checkin-log-date {
+            font-weight: 600;
+            color: var(--text-primary);
+        }
+        
+        .checkin-log-mood {
+            font-size: 14px;
+            color: var(--text-muted);
+        }
+        
+        .checkin-log-note {
+            font-size: 14px;
+            color: var(--text-secondary);
+            margin: 8px 0 0;
+            line-height: 1.4;
+        }
+        
+        .checkin-log-note:empty {
+            display: none;
+        }
     </style>
 
     <script src="https://cdnjs.cloudflare.com/ajax/libs/jquery/3.7.0/jquery.min.js"></script>
@@ -311,6 +485,7 @@
             selectedIcon: 'fas fa-star',
             selectedColor: '#1e88e5',
             currentCheckinHabitId: null,
+            selectedHabitId: null,
             
             init() {
                 this.loadHabits();
@@ -372,8 +547,9 @@
                 
                 const html = this.habits.map(habit => {
                     const isChecked = checkedIds.includes(habit.id);
+                    const isSelected = this.selectedHabitId === habit.id;
                     return `
-                        <div class="habit-card ${isChecked ? 'checked' : ''}" data-id="${habit.id}" style="border-color: ${habit.color || '#1e88e5'};">
+                        <div class="habit-card ${isChecked ? 'checked' : ''} ${isSelected ? 'selected' : ''}" data-id="${habit.id}" style="border-color: ${habit.color || '#1e88e5'};">
                             <div class="habit-icon">
                                 <i class="${habit.icon || 'fas fa-star'}"></i>
                             </div>
@@ -381,6 +557,9 @@
                             <div class="habit-streak">
                                 ${isChecked ? '已打卡' : `连续 ${habit.currentStreak || 0} 天`}
                             </div>
+                            <button class="habit-checkin-btn ${isChecked ? 'checked' : ''}" data-id="${habit.id}">
+                                <i class="fas fa-check"></i>
+                            </button>
                             <button class="habit-delete-btn" data-id="${habit.id}">
                                 <i class="fas fa-trash-alt"></i>
                             </button>
@@ -444,7 +623,30 @@
                     const start = `${this.currentYear}-${String(this.currentMonth).padStart(2, '0')}-01`;
                     const end = `${this.currentYear}-${String(this.currentMonth).padStart(2, '0')}-${new Date(this.currentYear, this.currentMonth, 0).getDate()}`;
                     
-                    const checkins = await API.habits.getCheckinsByRange(UserState.getUserId(), start, end);
+                    // 清除所有打卡点和has-checkin类
+                    $('.calendar-checkins').empty();
+                    $('.calendar-day').removeClass('has-checkin');
+                    
+                    let checkins = [];
+                    if (this.selectedHabitId) {
+                        // 如果选中了习惯，获取该习惯的打卡历史
+                        try {
+                            checkins = await API.habits.getHistory(this.selectedHabitId, start, end);
+                            console.log('获取习惯打卡历史:', this.selectedHabitId, checkins);
+                        } catch (error) {
+                            console.error('获取习惯打卡历史失败:', error);
+                            checkins = [];
+                        }
+                    } else {
+                        // 否则获取所有习惯的打卡记录
+                        try {
+                            checkins = await API.habits.getCheckinsByRange(UserState.getUserId(), start, end);
+                            console.log('获取所有习惯打卡记录:', checkins);
+                        } catch (error) {
+                            console.error('获取所有习惯打卡记录失败:', error);
+                            checkins = [];
+                        }
+                    }
                     
                     // 按日期分组
                     const byDate = {};
@@ -454,13 +656,107 @@
                         byDate[date].push(c);
                     });
                     
-                    // 渲染打卡点
+                    console.log('按日期分组的打卡记录:', byDate);
+                    
+                    // 渲染打卡点和事件数
                     Object.entries(byDate).forEach(([date, list]) => {
+                        // 为有打卡记录的日期添加浅绿色背景
+                        const dateElement = $(`[data-date="${date}"]`);
+                        dateElement.addClass('has-checkin');
+                        console.log('添加has-checkin类到日期:', date);
+                        
+                        // 渲染打卡点和事件数
+                        const count = list.length;
                         const dots = list.map(() => '<span class="checkin-dot"></span>').join('');
-                        $(`#checkins-${date.replace(/-/g, '-')}`).html(dots);
+                        const countText = count > 1 ? `<div class="checkin-count">${count}</div>` : '';
+                        
+                        // 修复日期格式，正确匹配日历单元格的ID
+                        const [year, month, day] = date.split('-');
+                        const calendarId = `checkins-${year}-${month}-${day}`;
+                        console.log('渲染打卡点到日历单元格:', calendarId);
+                        $(`#${calendarId}`).html(dots + countText);
+                        
+                        // 添加鼠标悬浮显示打卡细节的功能
+                        const habitNames = list.map(c => {
+                            const habit = this.habits.find(h => h.id === c.habitId);
+                            return habit ? habit.name : '未知习惯';
+                        }).join('\n');
+                        
+                        dateElement.attr('title', habitNames);
                     });
                 } catch (e) {
-                    console.error('加载日历数据失败', e);
+                    console.error('加载日历数据失败:', e);
+                }
+            },
+            
+            async loadCheckinLog() {
+                try {
+                    if (!this.selectedHabitId) {
+                        $('#checkin-log-content').html('<p class="empty-log">请选择一个习惯查看打卡日志</p>');
+                        return;
+                    }
+                    
+                    // 获取习惯信息
+                    const habit = this.habits.find(h => h.id === this.selectedHabitId);
+                    if (!habit) {
+                        $('#checkin-log-content').html('<p class="empty-log">习惯信息不存在</p>');
+                        return;
+                    }
+                    
+                    // 获取当前月份的打卡记录
+                    const start = `${this.currentYear}-${String(this.currentMonth).padStart(2, '0')}-01`;
+                    const end = `${this.currentYear}-${String(this.currentMonth).padStart(2, '0')}-${new Date(this.currentYear, this.currentMonth, 0).getDate()}`;
+                    
+                    const checkins = await API.habits.getHistory(this.selectedHabitId, start, end);
+                    console.log('获取习惯打卡日志:', this.selectedHabitId, checkins);
+                    
+                    if (checkins.length === 0) {
+                        $('#checkin-log-content').html('<p class="empty-log">本月暂无打卡记录</p>');
+                        return;
+                    }
+                    
+                    // 按日期排序，最新的在前面
+                    checkins.sort((a, b) => new Date(b.checkinDate) - new Date(a.checkinDate));
+                    
+                    // 渲染打卡日志
+                    const html = checkins.map(c => {
+                        // 格式化时间
+                        const checkinTime = c.checkinTime || '';
+                        
+                        // 心情图标
+                        let moodIcon = '';
+                        switch (c.mood) {
+                            case 'great':
+                                moodIcon = '😊 很棒';
+                                break;
+                            case 'good':
+                                moodIcon = '🙂 还行';
+                                break;
+                            case 'normal':
+                                moodIcon = '😐 一般';
+                                break;
+                            case 'tired':
+                                moodIcon = '😫 累了';
+                                break;
+                            default:
+                                moodIcon = '😐 一般';
+                        }
+                        
+                        return `
+                            <div class="checkin-log-item">
+                                <div class="checkin-log-header">
+                                    <div class="checkin-log-date">${c.checkinDate} ${checkinTime}</div>
+                                    <div class="checkin-log-mood">${moodIcon}</div>
+                                </div>
+                                ${c.note ? `<div class="checkin-log-note">${this.escapeHtml(c.note)}</div>` : ''}
+                            </div>
+                        `;
+                    }).join('');
+                    
+                    $('#checkin-log-content').html(html);
+                } catch (e) {
+                    console.error('加载打卡日志失败:', e);
+                    $('#checkin-log-content').html('<p class="empty-log">加载打卡日志失败</p>');
                 }
             },
             
@@ -493,8 +789,27 @@
                     this.selectedColor = $(e.currentTarget).data('color');
                 });
                 
-                // 打卡
-                $(document).on('click', '.habit-card:not(.checked)', async (e) => {
+                // 习惯卡片点击
+                $(document).on('click', '.habit-card', async (e) => {
+                    // 阻止事件冒泡，避免触发其他事件
+                    if ($(e.target).closest('.habit-delete-btn').length || $(e.target).closest('.habit-checkin-btn').length) {
+                        return;
+                    }
+                    
+                    const id = $(e.currentTarget).data('id');
+                    
+                    // 切换选中状态
+                    this.selectedHabitId = this.selectedHabitId === id ? null : id;
+                    this.renderHabits();
+                    this.renderCalendar();
+                    this.loadCheckinLog();
+                });
+                
+                // 刷新打卡日志
+                $('#btn-refresh-log').on('click', () => this.loadCheckinLog());
+                
+                // 打卡按钮点击
+                $(document).on('click', '.habit-checkin-btn:not(.checked)', async (e) => {
                     const id = $(e.currentTarget).data('id');
                     this.currentCheckinHabitId = id;
                     $('#checkin-note').val('');

@@ -237,8 +237,9 @@ const API = {
         update: (id, habit) => API.put(`/habits/${id}`, habit),
         delete: (id) => API.delete(`/habits/${id}`),
         checkin: (id, note, mood) => API.post(`/habits/${id}/checkin?userId=${UserState.getUserId()}`, { note, mood }),
-        getHistory: (id, start, end) => API.get(`/habits/${id}/history`, { start, end }),
+        getHistory: (id, start, end) => API.get(`/habits/${id}/history`, { userId: UserState.getUserId(), start, end }),
         getTodayCheckins: () => API.get('/habits/checkins/today', { userId: UserState.getUserId() }),
+        getCheckinsByRange: (userId, start, end) => API.get('/habits/checkins/range', { userId, start, end }),
         getTemplates: () => API.get('/habits/templates'),
         getTemplatesByCategory: (category) => API.get(`/habits/templates/category/${category}`)
     },
@@ -282,10 +283,130 @@ const API = {
     
     // 导出相关
     export: {
-        habits: () => window.open(`${CONFIG.API_BASE}/export/habits?userId=${UserState.getUserId()}`, '_blank'),
-        checkins: (start, end) => window.open(`${CONFIG.API_BASE}/export/checkins?userId=${UserState.getUserId()}&start=${start}&end=${end}`, '_blank'),
-        pomodoro: (start, end) => window.open(`${CONFIG.API_BASE}/export/pomodoro?userId=${UserState.getUserId()}&start=${start}&end=${end}`, '_blank'),
-        tasks: (start, end) => window.open(`${CONFIG.API_BASE}/export/tasks?userId=${UserState.getUserId()}&start=${start}&end=${end}`, '_blank')
+        habits: async () => {
+            try {
+                const token = Auth.getToken();
+                const url = `${CONFIG.API_BASE}/export/habits?userId=${UserState.getUserId()}`;
+                if (token) {
+                    const xhr = new XMLHttpRequest();
+                    xhr.open('GET', url, true);
+                    xhr.setRequestHeader('Authorization', 'Bearer ' + token);
+                    xhr.responseType = 'blob';
+                    xhr.onload = function() {
+                        if (this.status === 200) {
+                            const blob = new Blob([this.response], { type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet' });
+                            const url = URL.createObjectURL(blob);
+                            const a = document.createElement('a');
+                            a.href = url;
+                            a.download = `habits_${new Date().toISOString().split('T')[0]}.xlsx`;
+                            document.body.appendChild(a);
+                            a.click();
+                            setTimeout(() => {
+                                document.body.removeChild(a);
+                                URL.revokeObjectURL(url);
+                            }, 100);
+                        }
+                    };
+                    xhr.send();
+                }
+            } catch (error) {
+                console.error('导出失败:', error);
+                Utils.showToast('导出失败', 'error');
+            }
+        },
+        checkins: async (start, end) => {
+            try {
+                const token = Auth.getToken();
+                const url = `${CONFIG.API_BASE}/export/checkins?userId=${UserState.getUserId()}&start=${start}&end=${end}`;
+                if (token) {
+                    const xhr = new XMLHttpRequest();
+                    xhr.open('GET', url, true);
+                    xhr.setRequestHeader('Authorization', 'Bearer ' + token);
+                    xhr.responseType = 'blob';
+                    xhr.onload = function() {
+                        if (this.status === 200) {
+                            const blob = new Blob([this.response], { type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet' });
+                            const url = URL.createObjectURL(blob);
+                            const a = document.createElement('a');
+                            a.href = url;
+                            a.download = `checkins_${start}_${end}.xlsx`;
+                            document.body.appendChild(a);
+                            a.click();
+                            setTimeout(() => {
+                                document.body.removeChild(a);
+                                URL.revokeObjectURL(url);
+                            }, 100);
+                        }
+                    };
+                    xhr.send();
+                }
+            } catch (error) {
+                console.error('导出失败:', error);
+                Utils.showToast('导出失败', 'error');
+            }
+        },
+        pomodoro: async (start, end) => {
+            try {
+                const token = Auth.getToken();
+                const url = `${CONFIG.API_BASE}/export/pomodoro?userId=${UserState.getUserId()}&start=${start}&end=${end}`;
+                if (token) {
+                    const xhr = new XMLHttpRequest();
+                    xhr.open('GET', url, true);
+                    xhr.setRequestHeader('Authorization', 'Bearer ' + token);
+                    xhr.responseType = 'blob';
+                    xhr.onload = function() {
+                        if (this.status === 200) {
+                            const blob = new Blob([this.response], { type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet' });
+                            const url = URL.createObjectURL(blob);
+                            const a = document.createElement('a');
+                            a.href = url;
+                            a.download = `pomodoro_${start}_${end}.xlsx`;
+                            document.body.appendChild(a);
+                            a.click();
+                            setTimeout(() => {
+                                document.body.removeChild(a);
+                                URL.revokeObjectURL(url);
+                            }, 100);
+                        }
+                    };
+                    xhr.send();
+                }
+            } catch (error) {
+                console.error('导出失败:', error);
+                Utils.showToast('导出失败', 'error');
+            }
+        },
+        tasks: async (start, end) => {
+            try {
+                const token = Auth.getToken();
+                const url = `${CONFIG.API_BASE}/export/tasks?userId=${UserState.getUserId()}&start=${start}&end=${end}`;
+                if (token) {
+                    const xhr = new XMLHttpRequest();
+                    xhr.open('GET', url, true);
+                    xhr.setRequestHeader('Authorization', 'Bearer ' + token);
+                    xhr.responseType = 'blob';
+                    xhr.onload = function() {
+                        if (this.status === 200) {
+                            const blob = new Blob([this.response], { type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet' });
+                            const url = URL.createObjectURL(blob);
+                            const a = document.createElement('a');
+                            a.href = url;
+                            a.download = `tasks_${start}_${end}.xlsx`;
+                            document.body.appendChild(a);
+                            a.click();
+                            setTimeout(() => {
+                                document.body.removeChild(a);
+                                URL.revokeObjectURL(url);
+                            }, 100);
+                        }
+                    };
+                    xhr.send();
+                }
+            } catch (error) {
+                console.error('导出失败:', error);
+                Utils.showToast('导出失败', 'error');
+            }
+        }
     }
 };
 
