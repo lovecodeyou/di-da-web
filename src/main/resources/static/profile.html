@@ -1,0 +1,587 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>个人信息 - 滴答清单</title>
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg">
+    <link rel="stylesheet" href="/css/style.css">
+    <link rel="stylesheet" href="/lib/font-awesome/css/all.min.css">
+    <style>
+        .profile-container {
+            max-width: 600px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+        
+        .profile-header {
+            text-align: center;
+            margin-bottom: 30px;
+        }
+        
+        .profile-header h1 {
+            font-size: 1.8rem;
+            color: #333;
+            margin-bottom: 10px;
+        }
+        
+        .avatar-section {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            margin-bottom: 30px;
+        }
+        
+        .avatar-wrapper {
+            position: relative;
+            width: 120px;
+            height: 120px;
+            margin-bottom: 15px;
+        }
+        
+        .avatar-preview {
+            width: 120px;
+            height: 120px;
+            border-radius: 50%;
+            object-fit: cover;
+            border: 3px solid #1e88e5;
+            background: #f5f5f5;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 48px;
+            color: #999;
+        }
+        
+        .avatar-preview img {
+            width: 100%;
+            height: 100%;
+            border-radius: 50%;
+            object-fit: cover;
+        }
+        
+        .avatar-upload-btn {
+            position: absolute;
+            bottom: 0;
+            right: 0;
+            width: 36px;
+            height: 36px;
+            border-radius: 50%;
+            background: #1e88e5;
+            color: white;
+            border: 2px solid white;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: all 0.3s;
+        }
+        
+        .avatar-upload-btn:hover {
+            background: #1565c0;
+            transform: scale(1.1);
+        }
+        
+        .avatar-options {
+            display: flex;
+            gap: 10px;
+            margin-top: 10px;
+        }
+        
+        .avatar-options .btn {
+            padding: 8px 16px;
+            font-size: 0.85rem;
+        }
+        
+        .form-group {
+            margin-bottom: 20px;
+        }
+        
+        .form-group label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: 500;
+            color: #333;
+        }
+        
+        .form-group input {
+            width: 100%;
+            padding: 12px;
+            border: 1px solid #ddd;
+            border-radius: 8px;
+            font-size: 1rem;
+            transition: border-color 0.3s;
+        }
+        
+        .form-group input:focus {
+            outline: none;
+            border-color: #1e88e5;
+        }
+        
+        .form-group input:disabled {
+            background: #f5f5f5;
+            color: #999;
+        }
+        
+        .form-hint {
+            font-size: 0.85rem;
+            color: #666;
+            margin-top: 5px;
+        }
+        
+        .btn-group {
+            display: flex;
+            gap: 10px;
+            margin-top: 30px;
+        }
+        
+        .btn-group .btn {
+            flex: 1;
+        }
+        
+        .modal-overlay {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: rgba(0, 0, 0, 0.5);
+            z-index: 1000;
+            align-items: center;
+            justify-content: center;
+        }
+        
+        .modal-overlay.active {
+            display: flex;
+        }
+        
+        .modal-content {
+            background: white;
+            border-radius: 12px;
+            padding: 24px;
+            max-width: 450px;
+            width: 90%;
+            max-height: 80vh;
+            overflow-y: auto;
+        }
+        
+        .modal-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+        }
+        
+        .modal-header h3 {
+            margin: 0;
+            font-size: 1.2rem;
+        }
+        
+        .modal-close {
+            background: none;
+            border: none;
+            font-size: 1.5rem;
+            cursor: pointer;
+            color: #999;
+        }
+        
+        .url-input-group {
+            display: flex;
+            gap: 10px;
+        }
+        
+        .url-input-group input {
+            flex: 1;
+        }
+        
+        .password-section {
+            margin-top: 40px;
+            padding-top: 30px;
+            border-top: 1px solid #eee;
+        }
+        
+        .password-section h2 {
+            font-size: 1.2rem;
+            margin-bottom: 20px;
+            color: #333;
+        }
+        
+        .toast {
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            padding: 12px 24px;
+            border-radius: 8px;
+            color: white;
+            font-weight: 500;
+            z-index: 2000;
+            animation: slideIn 0.3s ease;
+        }
+        
+        .toast.success {
+            background: #4caf50;
+        }
+        
+        .toast.error {
+            background: #f44336;
+        }
+        
+        @keyframes slideIn {
+            from {
+                transform: translateX(100%);
+                opacity: 0;
+            }
+            to {
+                transform: translateX(0);
+                opacity: 1;
+            }
+        }
+        
+        @media (max-width: 480px) {
+            .profile-container {
+                padding: 15px;
+            }
+            
+            .avatar-preview {
+                width: 100px;
+                height: 100px;
+                font-size: 40px;
+            }
+            
+            .avatar-wrapper {
+                width: 100px;
+                height: 100px;
+            }
+            
+            .btn-group {
+                flex-direction: column;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="app-container">
+        <nav class="navbar">
+            <div class="container">
+                <a href="/" class="navbar-brand">
+                    <i class="fas fa-check-circle"></i>
+                    <span>滴答清单</span>
+                </a>
+                <ul class="nav-menu">
+                    <li><a href="index.html"><i class="fas fa-tasks"></i><span>任务</span></a></li>
+                    <li><a href="pomodoro.html"><i class="fas fa-clock"></i><span>专注</span></a></li>
+                    <li><a href="habits.html"><i class="fas fa-calendar-check"></i><span>习惯</span></a></li>
+                    <li><a href="statistics.html"><i class="fas fa-chart-bar"></i><span>统计</span></a></li>
+                    <li><a href="reminders.html"><i class="fas fa-bell"></i><span>提醒</span></a></li>
+                </ul>
+                <div class="user-info">
+                    <a href="profile.html" class="user-avatar-link active" title="个人信息">
+                        <div class="user-avatar"></div>
+                    </a>
+                    <span class="user-name"></span>
+                    <button class="btn btn-sm btn-outline" onclick="handleLogout()">
+                        <i class="fas fa-sign-out-alt"></i> 退出
+                    </button>
+                </div>
+            </div>
+        </nav>
+        
+        <main class="main-content">
+            <div class="profile-container">
+                <div class="profile-header">
+                    <h1>个人信息</h1>
+                    <p class="text-muted">管理您的个人资料和账户设置</p>
+                </div>
+                
+                <div class="avatar-section">
+                    <div class="avatar-wrapper">
+                        <div class="avatar-preview" id="avatar-preview">
+                            <i class="fas fa-user"></i>
+                        </div>
+                        <button class="avatar-upload-btn" id="btn-upload-avatar" title="上传头像">
+                            <i class="fas fa-camera"></i>
+                        </button>
+                    </div>
+                    <div class="avatar-options">
+                        <button class="btn btn-outline btn-sm" id="btn-upload-local">
+                            <i class="fas fa-upload"></i> 上传图片
+                        </button>
+                        <button class="btn btn-outline btn-sm" id="btn-external-url">
+                            <i class="fas fa-link"></i> 外部链接
+                        </button>
+                    </div>
+                    <input type="file" id="avatar-file-input" accept="image/*" style="display: none;">
+                </div>
+                
+                <form id="profile-form">
+                    <div class="form-group">
+                        <label for="username">用户名</label>
+                        <input type="text" id="username" disabled>
+                        <p class="form-hint">用户名不可修改</p>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="nickname">昵称</label>
+                        <input type="text" id="nickname" placeholder="请输入昵称" maxlength="50">
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="email">邮箱</label>
+                        <input type="email" id="email" placeholder="请输入邮箱地址">
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="phone">手机号</label>
+                        <input type="tel" id="phone" placeholder="请输入手机号码">
+                    </div>
+                    
+                    <div class="btn-group">
+                        <button type="submit" class="btn btn-primary">
+                            <i class="fas fa-save"></i> 保存修改
+                        </button>
+                        <button type="button" class="btn btn-outline" id="btn-cancel">
+                            <i class="fas fa-times"></i> 取消
+                        </button>
+                    </div>
+                </form>
+                
+                <div class="password-section">
+                    <h2>修改密码</h2>
+                    <form id="password-form">
+                        <div class="form-group">
+                            <label for="old-password">当前密码</label>
+                            <input type="password" id="old-password" placeholder="请输入当前密码" required>
+                        </div>
+                        
+                        <div class="form-group">
+                            <label for="new-password">新密码</label>
+                            <input type="password" id="new-password" placeholder="请输入新密码" required minlength="6">
+                        </div>
+                        
+                        <div class="form-group">
+                            <label for="confirm-password">确认新密码</label>
+                            <input type="password" id="confirm-password" placeholder="请再次输入新密码" required>
+                        </div>
+                        
+                        <div class="btn-group">
+                            <button type="submit" class="btn btn-primary">
+                                <i class="fas fa-key"></i> 修改密码
+                            </button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </main>
+    </div>
+    
+    <div class="modal-overlay" id="url-modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3>使用外部图片链接</h3>
+                <button class="modal-close" id="close-url-modal">&times;</button>
+            </div>
+            <div class="form-group">
+                <label for="external-avatar-url">图片URL地址</label>
+                <div class="url-input-group">
+                    <input type="url" id="external-avatar-url" placeholder="https://example.com/avatar.jpg">
+                    <button class="btn btn-primary" id="btn-apply-url">应用</button>
+                </div>
+                <p class="form-hint">请输入有效的图片URL地址（支持 JPG、PNG、GIF、WEBP 格式）</p>
+            </div>
+        </div>
+    </div>
+    
+    <script src="/lib/jquery/jquery.min.js"></script>
+    <script src="/js/app.js"></script>
+    <script>
+        const ProfilePage = {
+            user: null,
+            avatarUrl: null,
+            
+            init() {
+                this.loadUserInfo();
+                this.bindEvents();
+            },
+            
+            async loadUserInfo() {
+                try {
+                    const user = await API.users.getMe();
+                    this.user = user;
+                    this.avatarUrl = user.avatar;
+                    this.renderUserInfo();
+                } catch (e) {
+                    Utils.showToast('加载用户信息失败', 'error');
+                    setTimeout(() => {
+                        window.location.href = '/login.html';
+                    }, 1500);
+                }
+            },
+            
+            renderUserInfo() {
+                $('#username').val(this.user.username);
+                $('#nickname').val(this.user.nickname || '');
+                $('#email').val(this.user.email || '');
+                $('#phone').val(this.user.phone || '');
+                this.updateAvatarPreview();
+            },
+            
+            updateAvatarPreview() {
+                const preview = $('#avatar-preview');
+                if (this.avatarUrl) {
+                    preview.html(`<img src="${this.avatarUrl}" alt="头像" onerror="this.parentElement.innerHTML='<i class=\\'fas fa-user\\'></i>'">`);
+                } else {
+                    preview.html('<i class="fas fa-user"></i>');
+                }
+            },
+            
+            bindEvents() {
+                $('#btn-upload-avatar, #btn-upload-local').on('click', () => {
+                    $('#avatar-file-input').click();
+                });
+                
+                $('#avatar-file-input').on('change', (e) => {
+                    const file = e.target.files[0];
+                    if (file) {
+                        this.uploadAvatar(file);
+                    }
+                });
+                
+                $('#btn-external-url').on('click', () => {
+                    $('#url-modal').addClass('active');
+                    $('#external-avatar-url').val('').focus();
+                });
+                
+                $('#close-url-modal').on('click', () => {
+                    $('#url-modal').removeClass('active');
+                });
+                
+                $('#url-modal').on('click', (e) => {
+                    if (e.target === e.currentTarget) {
+                        $('#url-modal').removeClass('active');
+                    }
+                });
+                
+                $('#btn-apply-url').on('click', () => {
+                    const url = $('#external-avatar-url').val().trim();
+                    if (url) {
+                        this.avatarUrl = url;
+                        this.updateAvatarPreview();
+                        $('#url-modal').removeClass('active');
+                        Utils.showToast('头像已更新，请保存修改', 'success');
+                    } else {
+                        Utils.showToast('请输入有效的图片URL', 'error');
+                    }
+                });
+                
+                $('#profile-form').on('submit', async (e) => {
+                    e.preventDefault();
+                    await this.saveProfile();
+                });
+                
+                $('#btn-cancel').on('click', () => {
+                    this.renderUserInfo();
+                    Utils.showToast('已恢复原始信息', 'success');
+                });
+                
+                $('#password-form').on('submit', async (e) => {
+                    e.preventDefault();
+                    await this.changePassword();
+                });
+                
+                $('#btn-logout').on('click', () => {
+                    if (confirm('确定要退出登录吗？')) {
+                        Auth.logout();
+                    }
+                });
+            },
+            
+            async uploadAvatar(file) {
+                const formData = new FormData();
+                formData.append('file', file);
+                
+                try {
+                    Utils.showToast('正在上传...', 'success');
+                    const result = await API.upload.avatar(formData);
+                    this.avatarUrl = result.url;
+                    this.updateAvatarPreview();
+                    Utils.showToast('头像上传成功，请保存修改', 'success');
+                } catch (e) {
+                    Utils.showToast('上传失败：' + (e.message || '请稍后重试'), 'error');
+                }
+            },
+            
+            async saveProfile() {
+                const data = {
+                    nickname: $('#nickname').val().trim(),
+                    email: $('#email').val().trim(),
+                    phone: $('#phone').val().trim(),
+                    avatar: this.avatarUrl
+                };
+                
+                if (!data.nickname) {
+                    Utils.showToast('请输入昵称', 'error');
+                    return;
+                }
+                
+                try {
+                    await API.users.update(this.user.id, data);
+                    this.user.nickname = data.nickname;
+                    this.user.email = data.email;
+                    this.user.phone = data.phone;
+                    this.user.avatar = data.avatar;
+                    
+                    // 更新localStorage中的用户信息
+                    localStorage.setItem('user', JSON.stringify(this.user));
+                    
+                    // 更新导航栏头像
+                    const avatarEl = $('.user-avatar');
+                    if (this.user.avatar) {
+                        avatarEl.html(`<img src="${this.user.avatar}" alt="头像" style="width:100%;height:100%;object-fit:cover;border-radius:50%;" onerror="this.parentElement.innerHTML='${(this.user.nickname || this.user.username).charAt(0).toUpperCase()}'">`);
+                    } else {
+                        avatarEl.text((this.user.nickname || this.user.username).charAt(0).toUpperCase());
+                    }
+                    $('.user-name').text(this.user.nickname || this.user.username);
+                    
+                    Utils.showToast('保存成功', 'success');
+                } catch (e) {
+                    Utils.showToast('保存失败：' + (e.message || '请稍后重试'), 'error');
+                }
+            },
+            
+            async changePassword() {
+                const oldPassword = $('#old-password').val();
+                const newPassword = $('#new-password').val();
+                const confirmPassword = $('#confirm-password').val();
+                
+                if (!oldPassword || !newPassword || !confirmPassword) {
+                    Utils.showToast('请填写所有密码字段', 'error');
+                    return;
+                }
+                
+                if (newPassword.length < 6) {
+                    Utils.showToast('新密码至少6个字符', 'error');
+                    return;
+                }
+                
+                if (newPassword !== confirmPassword) {
+                    Utils.showToast('两次输入的新密码不一致', 'error');
+                    return;
+                }
+                
+                try {
+                    await API.users.changePassword(this.user.id, oldPassword, newPassword);
+                    $('#password-form')[0].reset();
+                    Utils.showToast('密码修改成功', 'success');
+                } catch (e) {
+                    Utils.showToast('密码修改失败：' + (e.message || '请稍后重试'), 'error');
+                }
+            }
+        };
+        
+        $(document).ready(() => {
+            ProfilePage.init();
+        });
+    </script>
+</body>
+</html>

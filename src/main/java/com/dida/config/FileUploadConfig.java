@@ -1,0 +1,39 @@
+package com.dida.config;
+
+import jakarta.annotation.PostConstruct;
+import org.springframework.beans.factory.annotation.Value;
+import org.springframework.context.annotation.Configuration;
+import org.springframework.web.servlet.config.annotation.ResourceHandlerRegistry;
+import org.springframework.web.servlet.config.annotation.WebMvcConfigurer;
+
+import java.io.File;
+
+@Configuration
+public class FileUploadConfig implements WebMvcConfigurer {
+    
+    @Value("${file.upload.path:./uploads}")
+    private String configuredUploadPath;
+    
+    private String uploadPath;
+    
+    @PostConstruct
+    public void init() {
+        File uploadDir = new File(configuredUploadPath);
+        if (!uploadDir.isAbsolute()) {
+            uploadPath = System.getProperty("user.dir") + File.separator + configuredUploadPath;
+        } else {
+            uploadPath = configuredUploadPath;
+        }
+        
+        File dir = new File(uploadPath);
+        if (!dir.exists()) {
+            dir.mkdirs();
+        }
+    }
+    
+    @Override
+    public void addResourceHandlers(ResourceHandlerRegistry registry) {
+        registry.addResourceHandler("/uploads/**")
+                .addResourceLocations("file:" + uploadPath + File.separator);
+    }
+}

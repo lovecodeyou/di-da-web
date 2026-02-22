@@ -413,6 +413,64 @@ const API = {
     holidays: {
         getByYear: (year) => API.get(`/holidays/year/${year}`),
         getByRange: (startDate, endDate) => API.get('/holidays/range', { startDate, endDate })
+    },
+    
+    // 用户相关
+    users: {
+        getMe: () => API.get('/users/me'),
+        getById: (id) => API.get(`/users/${id}`),
+        update: (id, data) => API.put(`/users/${id}`, data),
+        changePassword: (id, oldPassword, newPassword) => API.put(`/users/${id}/password`, { oldPassword, newPassword })
+    },
+    
+    // 文件上传相关
+    upload: {
+        avatar: (formData) => {
+            return new Promise((resolve, reject) => {
+                const token = Auth.getToken();
+                $.ajax({
+                    url: CONFIG.API_BASE + '/upload/avatar',
+                    type: 'POST',
+                    data: formData,
+                    processData: false,
+                    contentType: false,
+                    headers: token ? { 'Authorization': 'Bearer ' + token } : {},
+                    success: resolve,
+                    error: (xhr) => {
+                        console.error('Upload Error:', xhr);
+                        try {
+                            const response = JSON.parse(xhr.responseText);
+                            reject(response);
+                        } catch {
+                            reject({ message: '上传失败' });
+                        }
+                    }
+                });
+            });
+        },
+        file: (formData) => {
+            return new Promise((resolve, reject) => {
+                const token = Auth.getToken();
+                $.ajax({
+                    url: CONFIG.API_BASE + '/upload/file',
+                    type: 'POST',
+                    data: formData,
+                    processData: false,
+                    contentType: false,
+                    headers: token ? { 'Authorization': 'Bearer ' + token } : {},
+                    success: resolve,
+                    error: (xhr) => {
+                        console.error('Upload Error:', xhr);
+                        try {
+                            const response = JSON.parse(xhr.responseText);
+                            reject(response);
+                        } catch {
+                            reject({ message: '上传失败' });
+                        }
+                    }
+                });
+            });
+        }
     }
 };
 
@@ -480,7 +538,14 @@ $(document).ready(function() {
     if (user) {
         // 更新导航栏用户名
         $('.user-name').text(user.nickname || user.username);
-        $('.user-avatar').text((user.nickname || user.username).charAt(0).toUpperCase());
+        
+        // 更新用户头像
+        const avatarEl = $('.user-avatar');
+        if (user.avatar) {
+            avatarEl.html(`<img src="${user.avatar}" alt="头像" style="width:100%;height:100%;object-fit:cover;border-radius:50%;" onerror="this.parentElement.innerHTML='${(user.nickname || user.username).charAt(0).toUpperCase()}'">`);
+        } else {
+            avatarEl.text((user.nickname || user.username).charAt(0).toUpperCase());
+        }
     }
     
     // 添加Toast样式
