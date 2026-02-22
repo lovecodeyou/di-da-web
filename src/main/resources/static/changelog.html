@@ -41,7 +41,12 @@
             top: 0;
             bottom: 0;
             width: 2px;
-            background: linear-gradient(180deg, var(--primary-color), var(--primary-light));
+            background: linear-gradient(180deg, 
+                var(--success-color) 0%, 
+                var(--primary-color) 25%, 
+                var(--accent-color) 50%, 
+                var(--primary-color) 75%, 
+                var(--accent-color) 100%);
         }
         
         .version-item {
@@ -64,6 +69,16 @@
             z-index: 1;
         }
         
+        .version-item:nth-child(odd)::before {
+            background: var(--primary-color);
+            box-shadow: 0 0 0 3px var(--primary-light);
+        }
+        
+        .version-item:nth-child(even)::before {
+            background: var(--accent-color);
+            box-shadow: 0 0 0 3px rgba(255, 107, 107, 0.3);
+        }
+        
         .version-item:first-child::before {
             background: var(--success-color);
             box-shadow: 0 0 0 3px rgba(76, 175, 80, 0.3);
@@ -82,6 +97,10 @@
             box-shadow: var(--shadow-hover);
             border-color: var(--primary-light);
             transform: translateX(5px);
+        }
+        
+        .version-item:nth-child(even) .version-card:hover {
+            border-color: rgba(255, 107, 107, 0.5);
         }
         
         .version-header {
@@ -106,6 +125,10 @@
         
         .version-badge.latest {
             background: linear-gradient(135deg, var(--success-color), #66bb6a);
+        }
+        
+        .version-item:nth-child(even) .version-badge:not(.latest) {
+            background: linear-gradient(135deg, var(--accent-color), #ff8a8a);
         }
         
         .version-date {
