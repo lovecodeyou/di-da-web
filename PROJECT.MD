@@ -87,7 +87,9 @@ DiDaWeb/
     │   │   │   ├── PomodoroSession.java # 番茄专注记录
     │   │   │   ├── Reminder.java        # 提醒实体
     │   │   │   ├── Holiday.java         # 节假日实体
-    │   │   │   └── UserStatistics.java  # 用户统计
+│   │   │   ├── UserStatistics.java  # 用户统计
+│   │   │   ├── VersionHistory.java  # 版本历史实体
+│   │   │   └── UserFeedback.java    # 用户反馈实体
     │   │   │
     │   │   ├── mapper/                  # MyBatis Mapper接口
     │   │   │   ├── UserMapper.java
@@ -98,8 +100,10 @@ DiDaWeb/
     │   │   │   ├── PomodoroSessionMapper.java
     │   │   │   ├── ReminderMapper.java
     │   │   │   ├── HolidayMapper.java
-    │   │   │   ├── UserStatisticsMapper.java
-    │   │   │   └── StatisticsMapper.java # 复杂查询（XML映射）
+│   │   │   ├── UserStatisticsMapper.java
+│   │   │   ├── VersionHistoryMapper.java
+│   │   │   ├── UserFeedbackMapper.java
+│   │   │   └── StatisticsMapper.java # 复杂查询（XML映射）
     │   │   │
     │   │   ├── service/                 # 业务逻辑层
     │   │   │   ├── TaskService.java     # 任务管理
@@ -107,8 +111,10 @@ DiDaWeb/
     │   │   │   ├── PomodoroService.java # 番茄专注
     │   │   │   ├── ReminderService.java # 提醒系统
     │   │   │   ├── HolidayService.java  # 节假日管理
-    │   │   │   ├── StatisticsService.java   # 数据统计
-    │   │   │   └── ExportService.java   # 数据导出
+│   │   │   ├── StatisticsService.java   # 数据统计
+│   │   │   ├── ExportService.java   # 数据导出
+│   │   │   ├── VersionHistoryService.java # 版本历史服务
+│   │   │   └── UserFeedbackService.java   # 用户反馈服务
     │   │   │
     │   │   ├── controller/              # 控制器层（REST API）
     │   │   │   ├── UserController.java      # 用户管理API
@@ -118,8 +124,10 @@ DiDaWeb/
     │   │   │   ├── ReminderController.java  # 提醒管理API
     │   │   │   ├── HolidayController.java   # 节假日API
     │   │   │   ├── StatisticsController.java    # 数据统计API
-    │   │   │   ├── ExportController.java    # 数据导出API
-    │   │   │   └── FileUploadController.java    # 文件上传API
+│   │   │   ├── ExportController.java    # 数据导出API
+│   │   │   ├── FileUploadController.java    # 文件上传API
+│   │   │   ├── VersionHistoryController.java # 版本历史API
+│   │   │   └── UserFeedbackController.java   # 用户反馈API
     │   │   │
     │   │   ├── util/                    # 工具类
     │   │   │   └── JwtUtil.java         # JWT工具类
@@ -151,8 +159,10 @@ DiDaWeb/
     │           ├── habits.html          # 习惯打卡页
     │           ├── statistics.html      # 数据统计页
     │           ├── reminders.html       # 提醒管理页
-    │           ├── profile.html         # 个人信息页
-    │           ├── css/
+│           ├── profile.html         # 个人信息页
+│           ├── changelog.html       # 更新历史页
+│           ├── feedback.html        # 用户反馈页
+│           ├── css/
     │           │   └── style.css        # 全局样式
     │           ├── js/
     │           │   └── app.js           # 通用脚本（含认证逻辑）
@@ -313,6 +323,37 @@ DiDaWeb/
 - 文件存储：`./uploads/files/`
 - 可通过 `file.upload.path` 配置修改
 
+### 4.7 更新历史模块
+
+#### 4.7.1 版本历史功能
+- 时间线样式展示版本更新记录
+- 最新版本高亮显示
+- 支持新增/修复/优化/重构等类型标识
+- 动画过渡效果
+
+#### 4.7.2 版本历史API
+- **API端点**：`/api/versions/*`
+- `GET /api/versions` - 获取所有版本历史
+- `GET /api/versions/{id}` - 获取指定版本详情
+- 无需认证，公开访问
+
+### 4.8 用户反馈模块
+
+#### 4.8.1 反馈功能
+- 支持四种反馈类型：Bug反馈、功能建议、使用问题、其他
+- 支持优先级设置（一般/重要/紧急）
+- 支持联系方式填写
+- 显示反馈状态（待处理/已回复）
+- 支持官方回复展示
+
+#### 4.8.2 反馈API
+- **API端点**：`/api/feedback/*`
+- `GET /api/feedback/my` - 获取当前用户的反馈列表
+- `GET /api/feedback/my/page` - 分页获取当前用户的反馈
+- `POST /api/feedback` - 提交反馈
+- `GET /api/feedback/{id}` - 获取反馈详情
+- 需要认证访问
+
 ---
 
 ## 五、数据库设计
@@ -330,6 +371,8 @@ DiDaWeb/
 | `reminder` | 提醒配置 |
 | `holiday` | 节假日信息 |
 | `user_statistics` | 用户统计汇总 |
+| `version_history` | 版本历史记录 |
+| `user_feedback` | 用户反馈 |
 
 ### 5.2 数据存储规范
 
@@ -554,6 +597,8 @@ export FILE_UPLOAD_PATH=/data/uploads
 | 节假日 | `/api/holidays` | 节假日信息查询 | ✅ 需要认证 |
 | 统计 | `/api/statistics` | 数据统计分析 | ✅ 需要认证 |
 | 导出 | `/api/export` | 数据导出Excel | ✅ 需要认证 |
+| 版本历史 | `/api/versions` | 版本更新记录 | ❌ 无需认证 |
+| 用户反馈 | `/api/feedback` | 用户问题反馈 | ✅ 需要认证 |
 
 ### 认证接口详情
 
@@ -634,6 +679,18 @@ mvn verify
 ---
 
 ## 十一、更新日志
+
+### v1.3.1 (2026-02-23)
+- 新增：更新历史记录页面（changelog.html）
+- 新增：用户反馈功能（feedback.html）
+- 新增：版本历史管理API
+- 新增：用户反馈管理API
+- 优化：页面UI全面优化（统一风格、层次分明）
+- 优化：添加过渡动画效果（丝滑流畅）
+- 优化：交互反馈效果增强
+- 优化：性能优化（GPU加速、减少重排）
+- 修复：Auth.getAuthHeaders方法缺失问题
+- 修复：版本历史API认证拦截问题
 
 ### v1.3 (2026-02-23)
 - 新增：个人信息管理页面（profile.html）
