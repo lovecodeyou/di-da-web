@@ -17,14 +17,14 @@ public class VersionHistoryService {
     public List<VersionHistory> getAllVersions() {
         LambdaQueryWrapper<VersionHistory> wrapper = new LambdaQueryWrapper<>();
         wrapper.eq(VersionHistory::getStatus, 1)
-               .orderByDesc(VersionHistory::getReleaseDate);
+               .orderByDesc(VersionHistory::getId);
         return versionHistoryMapper.selectList(wrapper);
     }
     
     public VersionHistory getLatestVersion() {
         LambdaQueryWrapper<VersionHistory> wrapper = new LambdaQueryWrapper<>();
         wrapper.eq(VersionHistory::getStatus, 1)
-               .orderByDesc(VersionHistory::getReleaseDate)
+               .orderByDesc(VersionHistory::getId)
                .last("LIMIT 1");
         return versionHistoryMapper.selectOne(wrapper);
     }
