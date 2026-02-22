@@ -147,6 +147,12 @@ public class ExportService {
              ByteArrayOutputStream out = new ByteArrayOutputStream()) {
             writer.renameSheet(sheetName);
             writer.write(rows, true);
+            // 自动调整所有列的宽度
+            if (rows != null && !rows.isEmpty()) {
+                for (int i = 0; i < rows.get(0).size(); i++) {
+                    writer.autoSizeColumn(i);
+                }
+            }
             writer.flush(out);
             return out.toByteArray();
         } catch (Exception e) {
