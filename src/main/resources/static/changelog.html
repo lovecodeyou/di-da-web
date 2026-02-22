@@ -1,0 +1,365 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>更新历史 - 滴答清单</title>
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg">
+    <link rel="stylesheet" href="/css/style.css">
+    <link rel="stylesheet" href="/lib/font-awesome/css/all.min.css">
+    <style>
+        .changelog-container {
+            max-width: 800px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+        
+        .changelog-header {
+            text-align: center;
+            margin-bottom: 40px;
+        }
+        
+        .changelog-header h1 {
+            font-size: 2rem;
+            color: var(--text-primary);
+            margin-bottom: 10px;
+        }
+        
+        .changelog-header p {
+            color: var(--text-muted);
+        }
+        
+        .version-timeline {
+            position: relative;
+            padding-left: 30px;
+        }
+        
+        .version-timeline::before {
+            content: '';
+            position: absolute;
+            left: 8px;
+            top: 0;
+            bottom: 0;
+            width: 2px;
+            background: linear-gradient(180deg, var(--primary-color), var(--primary-light));
+        }
+        
+        .version-item {
+            position: relative;
+            margin-bottom: 30px;
+            animation: fadeInUp 0.5s ease;
+        }
+        
+        .version-item::before {
+            content: '';
+            position: absolute;
+            left: -26px;
+            top: 5px;
+            width: 14px;
+            height: 14px;
+            border-radius: 50%;
+            background: var(--primary-color);
+            border: 3px solid var(--bg-white);
+            box-shadow: 0 0 0 3px var(--primary-light);
+            z-index: 1;
+        }
+        
+        .version-item:first-child::before {
+            background: var(--success-color);
+            box-shadow: 0 0 0 3px rgba(76, 175, 80, 0.3);
+        }
+        
+        .version-card {
+            background: var(--bg-white);
+            border-radius: var(--radius);
+            padding: 24px;
+            box-shadow: var(--shadow);
+            transition: all var(--transition);
+            border: 2px solid transparent;
+        }
+        
+        .version-card:hover {
+            box-shadow: var(--shadow-hover);
+            border-color: var(--primary-light);
+            transform: translateX(5px);
+        }
+        
+        .version-header {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            margin-bottom: 16px;
+            flex-wrap: wrap;
+        }
+        
+        .version-badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            padding: 6px 14px;
+            background: linear-gradient(135deg, var(--primary-color), var(--primary-light));
+            color: white;
+            border-radius: 20px;
+            font-weight: 600;
+            font-size: 0.9rem;
+        }
+        
+        .version-badge.latest {
+            background: linear-gradient(135deg, var(--success-color), #66bb6a);
+        }
+        
+        .version-date {
+            color: var(--text-muted);
+            font-size: 0.9rem;
+        }
+        
+        .version-title {
+            font-size: 1.1rem;
+            font-weight: 600;
+            color: var(--text-primary);
+            margin-bottom: 12px;
+        }
+        
+        .version-content {
+            color: var(--text-secondary);
+            line-height: 1.8;
+            white-space: pre-wrap;
+        }
+        
+        .version-content .feature {
+            display: flex;
+            align-items: flex-start;
+            gap: 8px;
+            margin-bottom: 8px;
+        }
+        
+        .version-content .feature i {
+            margin-top: 4px;
+            flex-shrink: 0;
+        }
+        
+        .version-content .feature.add i {
+            color: var(--success-color);
+        }
+        
+        .version-content .feature.fix i {
+            color: var(--danger-color);
+        }
+        
+        .version-content .feature.improve i {
+            color: var(--primary-color);
+        }
+        
+        .version-content .feature.refactor i {
+            color: var(--warning-color);
+        }
+        
+        .loading-state {
+            text-align: center;
+            padding: 60px 20px;
+        }
+        
+        .empty-state {
+            text-align: center;
+            padding: 60px 20px;
+            color: var(--text-muted);
+        }
+        
+        .empty-state i {
+            font-size: 4rem;
+            margin-bottom: 20px;
+            opacity: 0.5;
+        }
+        
+        @keyframes fadeInUp {
+            from {
+                opacity: 0;
+                transform: translateY(20px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+        
+        @media (max-width: 576px) {
+            .changelog-container {
+                padding: 15px;
+            }
+            
+            .version-timeline {
+                padding-left: 20px;
+            }
+            
+            .version-timeline::before {
+                left: 5px;
+            }
+            
+            .version-item::before {
+                left: -18px;
+                width: 10px;
+                height: 10px;
+            }
+            
+            .version-card {
+                padding: 16px;
+            }
+            
+            .version-header {
+                flex-direction: column;
+                align-items: flex-start;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="app-container">
+        <nav class="navbar">
+            <div class="container">
+                <a href="/" class="navbar-brand">
+                    <i class="fas fa-check-circle"></i>
+                    <span>滴答清单</span>
+                </a>
+                <ul class="nav-menu">
+                    <li><a href="index.html"><i class="fas fa-tasks"></i><span>任务</span></a></li>
+                    <li><a href="pomodoro.html"><i class="fas fa-clock"></i><span>专注</span></a></li>
+                    <li><a href="habits.html"><i class="fas fa-calendar-check"></i><span>习惯</span></a></li>
+                    <li><a href="statistics.html"><i class="fas fa-chart-bar"></i><span>统计</span></a></li>
+                    <li><a href="reminders.html"><i class="fas fa-bell"></i><span>提醒</span></a></li>
+                    <li><a href="changelog.html" class="active"><i class="fas fa-history"></i><span>更新</span></a></li>
+                    <li><a href="feedback.html"><i class="fas fa-comment-dots"></i><span>反馈</span></a></li>
+                </ul>
+                <div class="user-info">
+                    <a href="profile.html" class="user-avatar-link" title="个人信息">
+                        <div class="user-avatar"></div>
+                    </a>
+                    <span class="user-name"></span>
+                    <button class="btn btn-sm btn-outline" onclick="handleLogout()">
+                        <i class="fas fa-sign-out-alt"></i> 退出
+                    </button>
+                </div>
+            </div>
+        </nav>
+        
+        <main class="main-content">
+            <div class="changelog-container">
+                <div class="changelog-header">
+                    <h1><i class="fas fa-history"></i> 更新历史</h1>
+                    <p>查看系统的版本更新记录和新功能介绍</p>
+                </div>
+                
+                <div id="version-list" class="version-timeline">
+                    <div class="loading-state">
+                        <div class="spinner"></div>
+                        <p>加载中...</p>
+                    </div>
+                </div>
+            </div>
+        </main>
+    </div>
+    
+    <script src="/lib/jquery/jquery.min.js"></script>
+    <script src="/js/app.js?v=1.3.1"></script>
+    <script>
+        const ChangelogPage = {
+            versions: [],
+            
+            init() {
+                this.loadVersions();
+            },
+            
+            async loadVersions() {
+                try {
+                    const response = await fetch('/api/versions');
+                    if (!response.ok) {
+                        throw new Error('请求失败');
+                    }
+                    this.versions = await response.json();
+                    this.renderVersions();
+                } catch (e) {
+                    $('#version-list').html(`
+                        <div class="empty-state">
+                            <i class="fas fa-exclamation-circle"></i>
+                            <h3>加载失败</h3>
+                            <p>无法获取版本历史，请稍后重试</p>
+                        </div>
+                    `);
+                }
+            },
+            
+            renderVersions() {
+                if (!this.versions || this.versions.length === 0) {
+                    $('#version-list').html(`
+                        <div class="empty-state">
+                            <i class="fas fa-code-branch"></i>
+                            <h3>暂无更新记录</h3>
+                            <p>系统暂未发布任何版本</p>
+                        </div>
+                    `);
+                    return;
+                }
+                
+                let html = '';
+                this.versions.forEach((version, index) => {
+                    const isLatest = index === 0;
+                    const content = this.formatContent(version.content);
+                    
+                    html += `
+                        <div class="version-item" style="animation-delay: ${index * 0.1}s">
+                            <div class="version-card">
+                                <div class="version-header">
+                                    <span class="version-badge ${isLatest ? 'latest' : ''}">
+                                        ${isLatest ? '<i class="fas fa-star"></i>' : '<i class="fas fa-tag"></i>'}
+                                        v${version.version}
+                                    </span>
+                                    <span class="version-date">
+                                        <i class="fas fa-calendar-alt"></i> ${version.releaseDate}
+                                    </span>
+                                </div>
+                                <div class="version-title">${version.title}</div>
+                                <div class="version-content">${content}</div>
+                            </div>
+                        </div>
+                    `;
+                });
+                
+                $('#version-list').html(html);
+            },
+            
+            formatContent(content) {
+                if (!content) return '';
+                
+                const lines = content.split('\n').filter(line => line.trim());
+                let html = '';
+                
+                lines.forEach(line => {
+                    let featureClass = 'improve';
+                    let icon = 'fa-arrow-right';
+                    
+                    if (line.includes('新增') || line.includes('添加')) {
+                        featureClass = 'add';
+                        icon = 'fa-plus-circle';
+                    } else if (line.includes('修复') || line.includes('解决')) {
+                        featureClass = 'fix';
+                        icon = 'fa-bug';
+                    } else if (line.includes('优化') || line.includes('改进')) {
+                        featureClass = 'improve';
+                        icon = 'fa-magic';
+                    } else if (line.includes('重构')) {
+                        featureClass = 'refactor';
+                        icon = 'fa-code';
+                    }
+                    
+                    html += `<div class="feature ${featureClass}"><i class="fas ${icon}"></i><span>${line}</span></div>`;
+                });
+                
+                return html;
+            }
+        };
+        
+        $(document).ready(function() {
+            ChangelogPage.init();
+        });
+    </script>
+</body>
+</html>

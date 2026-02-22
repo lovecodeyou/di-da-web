@@ -148,13 +148,23 @@ const Auth = {
         window.location.href = '/login.html';
     },
     
-    // 检查登录状态，未登录则跳转
     requireAuth() {
         if (!this.isLoggedIn()) {
             window.location.href = '/login.html';
             return false;
         }
         return true;
+    },
+    
+    getAuthHeaders() {
+        const token = this.getToken();
+        const headers = {
+            'Content-Type': 'application/json'
+        };
+        if (token) {
+            headers['Authorization'] = 'Bearer ' + token;
+        }
+        return headers;
     }
 };
 

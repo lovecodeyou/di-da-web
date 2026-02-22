@@ -22,6 +22,8 @@ public class InterceptorConfig implements WebMvcConfigurer {
                 "/api/users/login",
                 "/api/users/register",
                 "/api/users",
+                "/api/versions",
+                "/api/versions/**",
                 "/doc.html",
                 "/webjars/**",
                 "/swagger-resources/**",

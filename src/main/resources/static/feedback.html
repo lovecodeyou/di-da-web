@@ -1,0 +1,556 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>问题反馈 - 滴答清单</title>
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg">
+    <link rel="stylesheet" href="/css/style.css">
+    <link rel="stylesheet" href="/lib/font-awesome/css/all.min.css">
+    <style>
+        .feedback-container {
+            max-width: 900px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+        
+        .feedback-header {
+            text-align: center;
+            margin-bottom: 30px;
+        }
+        
+        .feedback-header h1 {
+            font-size: 2rem;
+            color: var(--text-primary);
+            margin-bottom: 10px;
+        }
+        
+        .feedback-header p {
+            color: var(--text-muted);
+        }
+        
+        .feedback-layout {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 20px;
+        }
+        
+        @media (max-width: 768px) {
+            .feedback-layout {
+                grid-template-columns: 1fr;
+            }
+        }
+        
+        .feedback-form-card {
+            background: var(--bg-white);
+            border-radius: var(--radius);
+            padding: 24px;
+            box-shadow: var(--shadow);
+        }
+        
+        .feedback-form-card h2 {
+            font-size: 1.2rem;
+            margin-bottom: 20px;
+            color: var(--text-primary);
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+        
+        .feedback-form-card h2 i {
+            color: var(--primary-color);
+        }
+        
+        .form-group {
+            margin-bottom: 16px;
+        }
+        
+        .form-group label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: 500;
+            color: var(--text-primary);
+        }
+        
+        .form-group label .required {
+            color: var(--danger-color);
+        }
+        
+        .form-control {
+            width: 100%;
+            padding: 12px;
+            border: 2px solid var(--border-color);
+            border-radius: var(--radius-sm);
+            font-size: 1rem;
+            transition: all var(--transition);
+        }
+        
+        .form-control:focus {
+            outline: none;
+            border-color: var(--primary-color);
+            box-shadow: 0 0 0 4px rgba(30, 136, 229, 0.1);
+        }
+        
+        textarea.form-control {
+            min-height: 120px;
+            resize: vertical;
+        }
+        
+        .form-row {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 16px;
+        }
+        
+        @media (max-width: 576px) {
+            .form-row {
+                grid-template-columns: 1fr;
+            }
+        }
+        
+        .type-options {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+        }
+        
+        .type-option {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            padding: 8px 16px;
+            border: 2px solid var(--border-color);
+            border-radius: var(--radius-sm);
+            cursor: pointer;
+            transition: all var(--transition);
+        }
+        
+        .type-option:hover {
+            border-color: var(--primary-color);
+        }
+        
+        .type-option.active {
+            border-color: var(--primary-color);
+            background: rgba(30, 136, 229, 0.1);
+            color: var(--primary-color);
+        }
+        
+        .type-option i {
+            font-size: 1rem;
+        }
+        
+        .feedback-list-card {
+            background: var(--bg-white);
+            border-radius: var(--radius);
+            padding: 24px;
+            box-shadow: var(--shadow);
+        }
+        
+        .feedback-list-card h2 {
+            font-size: 1.2rem;
+            margin-bottom: 20px;
+            color: var(--text-primary);
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+        
+        .feedback-list-card h2 i {
+            color: var(--primary-color);
+        }
+        
+        .feedback-list {
+            max-height: 500px;
+            overflow-y: auto;
+        }
+        
+        .feedback-item {
+            padding: 16px;
+            border-radius: var(--radius-sm);
+            background: var(--bg-primary);
+            margin-bottom: 12px;
+            transition: all var(--transition);
+            border: 2px solid transparent;
+        }
+        
+        .feedback-item:hover {
+            border-color: var(--primary-light);
+            transform: translateX(4px);
+        }
+        
+        .feedback-item-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+            margin-bottom: 8px;
+        }
+        
+        .feedback-item-title {
+            font-weight: 600;
+            color: var(--text-primary);
+            flex: 1;
+        }
+        
+        .feedback-item-status {
+            padding: 2px 8px;
+            border-radius: 4px;
+            font-size: 0.75rem;
+            font-weight: 500;
+        }
+        
+        .feedback-item-status.pending {
+            background: #fff3e0;
+            color: #e65100;
+        }
+        
+        .feedback-item-status.replied {
+            background: #e8f5e9;
+            color: #2e7d32;
+        }
+        
+        .feedback-item-meta {
+            display: flex;
+            gap: 12px;
+            font-size: 0.85rem;
+            color: var(--text-muted);
+            margin-bottom: 8px;
+        }
+        
+        .feedback-item-content {
+            font-size: 0.9rem;
+            color: var(--text-secondary);
+            line-height: 1.5;
+            display: -webkit-box;
+            -webkit-line-clamp: 2;
+            -webkit-box-orient: vertical;
+            overflow: hidden;
+        }
+        
+        .feedback-item-reply {
+            margin-top: 12px;
+            padding: 12px;
+            background: rgba(30, 136, 229, 0.05);
+            border-radius: var(--radius-sm);
+            border-left: 3px solid var(--primary-color);
+        }
+        
+        .feedback-item-reply-label {
+            font-size: 0.8rem;
+            color: var(--primary-color);
+            font-weight: 500;
+            margin-bottom: 4px;
+        }
+        
+        .feedback-item-reply-content {
+            font-size: 0.9rem;
+            color: var(--text-secondary);
+        }
+        
+        .empty-feedback {
+            text-align: center;
+            padding: 40px 20px;
+            color: var(--text-muted);
+        }
+        
+        .empty-feedback i {
+            font-size: 3rem;
+            margin-bottom: 16px;
+            opacity: 0.5;
+        }
+        
+        .btn-submit {
+            width: 100%;
+            padding: 14px;
+            font-size: 1rem;
+        }
+        
+        .loading-state {
+            text-align: center;
+            padding: 40px 20px;
+        }
+        
+        .char-count {
+            text-align: right;
+            font-size: 0.8rem;
+            color: var(--text-muted);
+            margin-top: 4px;
+        }
+    </style>
+</head>
+<body>
+    <div class="app-container">
+        <nav class="navbar">
+            <div class="container">
+                <a href="/" class="navbar-brand">
+                    <i class="fas fa-check-circle"></i>
+                    <span>滴答清单</span>
+                </a>
+                <ul class="nav-menu">
+                    <li><a href="index.html"><i class="fas fa-tasks"></i><span>任务</span></a></li>
+                    <li><a href="pomodoro.html"><i class="fas fa-clock"></i><span>专注</span></a></li>
+                    <li><a href="habits.html"><i class="fas fa-calendar-check"></i><span>习惯</span></a></li>
+                    <li><a href="statistics.html"><i class="fas fa-chart-bar"></i><span>统计</span></a></li>
+                    <li><a href="reminders.html"><i class="fas fa-bell"></i><span>提醒</span></a></li>
+                    <li><a href="changelog.html"><i class="fas fa-history"></i><span>更新</span></a></li>
+                    <li><a href="feedback.html" class="active"><i class="fas fa-comment-dots"></i><span>反馈</span></a></li>
+                </ul>
+                <div class="user-info">
+                    <a href="profile.html" class="user-avatar-link" title="个人信息">
+                        <div class="user-avatar"></div>
+                    </a>
+                    <span class="user-name"></span>
+                    <button class="btn btn-sm btn-outline" onclick="handleLogout()">
+                        <i class="fas fa-sign-out-alt"></i> 退出
+                    </button>
+                </div>
+            </div>
+        </nav>
+        
+        <main class="main-content">
+            <div class="feedback-container">
+                <div class="feedback-header">
+                    <h1><i class="fas fa-comment-dots"></i> 问题反馈</h1>
+                    <p>遇到问题或有建议？请告诉我们，我们会尽快处理</p>
+                </div>
+                
+                <div class="feedback-layout">
+                    <div class="feedback-form-card">
+                        <h2><i class="fas fa-edit"></i> 提交反馈</h2>
+                        <form id="feedback-form">
+                            <div class="form-group">
+                                <label>反馈类型 <span class="required">*</span></label>
+                                <div class="type-options">
+                                    <div class="type-option active" data-type="1">
+                                        <i class="fas fa-bug"></i> Bug反馈
+                                    </div>
+                                    <div class="type-option" data-type="2">
+                                        <i class="fas fa-lightbulb"></i> 功能建议
+                                    </div>
+                                    <div class="type-option" data-type="3">
+                                        <i class="fas fa-question-circle"></i> 使用问题
+                                    </div>
+                                    <div class="type-option" data-type="4">
+                                        <i class="fas fa-comments"></i> 其他
+                                    </div>
+                                </div>
+                                <input type="hidden" id="feedback-type" value="1">
+                            </div>
+                            
+                            <div class="form-group">
+                                <label for="feedback-title">标题 <span class="required">*</span></label>
+                                <input type="text" class="form-control" id="feedback-title" 
+                                       placeholder="请简要描述您的问题或建议" maxlength="100" required>
+                            </div>
+                            
+                            <div class="form-group">
+                                <label for="feedback-content">详细描述 <span class="required">*</span></label>
+                                <textarea class="form-control" id="feedback-content" 
+                                          placeholder="请详细描述您遇到的问题或建议，包括操作步骤、预期结果等" 
+                                          maxlength="1000" required></textarea>
+                                <div class="char-count"><span id="char-count">0</span>/1000</div>
+                            </div>
+                            
+                            <div class="form-row">
+                                <div class="form-group">
+                                    <label for="feedback-priority">优先级</label>
+                                    <select class="form-control" id="feedback-priority">
+                                        <option value="1">一般</option>
+                                        <option value="2">重要</option>
+                                        <option value="3">紧急</option>
+                                    </select>
+                                </div>
+                                <div class="form-group">
+                                    <label for="feedback-contact">联系方式（可选）</label>
+                                    <input type="text" class="form-control" id="feedback-contact" 
+                                           placeholder="邮箱或手机号" maxlength="100">
+                                </div>
+                            </div>
+                            
+                            <button type="submit" class="btn btn-primary btn-submit">
+                                <i class="fas fa-paper-plane"></i> 提交反馈
+                            </button>
+                        </form>
+                    </div>
+                    
+                    <div class="feedback-list-card">
+                        <h2><i class="fas fa-history"></i> 我的反馈</h2>
+                        <div id="feedback-list" class="feedback-list">
+                            <div class="loading-state">
+                                <div class="spinner"></div>
+                                <p>加载中...</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </main>
+    </div>
+    
+    <script src="/lib/jquery/jquery.min.js"></script>
+    <script src="/js/app.js?v=1.3.1"></script>
+    <script>
+        const FeedbackPage = {
+            feedbacks: [],
+            
+            init() {
+                if (!Auth.requireAuth()) {
+                    return;
+                }
+                this.bindEvents();
+                this.loadMyFeedbacks();
+            },
+            
+            bindEvents() {
+                $('.type-option').on('click', function() {
+                    $('.type-option').removeClass('active');
+                    $(this).addClass('active');
+                    $('#feedback-type').val($(this).data('type'));
+                });
+                
+                $('#feedback-content').on('input', function() {
+                    $('#char-count').text($(this).val().length);
+                });
+                
+                $('#feedback-form').on('submit', async (e) => {
+                    e.preventDefault();
+                    await this.submitFeedback();
+                });
+            },
+            
+            async loadMyFeedbacks() {
+                try {
+                    const response = await fetch('/api/feedback/my', {
+                        headers: Auth.getAuthHeaders()
+                    });
+                    if (!response.ok) {
+                        throw new Error('请求失败: ' + response.status);
+                    }
+                    this.feedbacks = await response.json();
+                    this.renderFeedbacks();
+                } catch (e) {
+                    console.error('加载反馈失败:', e);
+                    $('#feedback-list').html(`
+                        <div class="empty-feedback">
+                            <i class="fas fa-exclamation-circle"></i>
+                            <p>加载失败，请稍后重试</p>
+                            <p style="font-size:0.8rem;color:#999;">${e.message || ''}</p>
+                        </div>
+                    `);
+                }
+            },
+            
+            renderFeedbacks() {
+                if (!this.feedbacks || this.feedbacks.length === 0) {
+                    $('#feedback-list').html(`
+                        <div class="empty-feedback">
+                            <i class="fas fa-inbox"></i>
+                            <p>暂无反馈记录</p>
+                        </div>
+                    `);
+                    return;
+                }
+                
+                let html = '';
+                this.feedbacks.forEach(item => {
+                    const statusClass = item.status === 2 ? 'replied' : 'pending';
+                    const statusText = item.status === 2 ? '已回复' : '待处理';
+                    const typeText = this.getTypeText(item.type);
+                    
+                    html += `
+                        <div class="feedback-item">
+                            <div class="feedback-item-header">
+                                <div class="feedback-item-title">${this.escapeHtml(item.title)}</div>
+                                <span class="feedback-item-status ${statusClass}">${statusText}</span>
+                            </div>
+                            <div class="feedback-item-meta">
+                                <span><i class="fas fa-tag"></i> ${typeText}</span>
+                                <span><i class="fas fa-clock"></i> ${item.createdAt}</span>
+                            </div>
+                            <div class="feedback-item-content">${this.escapeHtml(item.content)}</div>
+                            ${item.reply ? `
+                                <div class="feedback-item-reply">
+                                    <div class="feedback-item-reply-label"><i class="fas fa-reply"></i> 官方回复</div>
+                                    <div class="feedback-item-reply-content">${this.escapeHtml(item.reply)}</div>
+                                </div>
+                            ` : ''}
+                        </div>
+                    `;
+                });
+                
+                $('#feedback-list').html(html);
+            },
+            
+            async submitFeedback() {
+                const type = parseInt($('#feedback-type').val());
+                const title = $('#feedback-title').val().trim();
+                const content = $('#feedback-content').val().trim();
+                const priority = parseInt($('#feedback-priority').val());
+                const contact = $('#feedback-contact').val().trim();
+                
+                if (!title) {
+                    Utils.showToast('请输入标题', 'error');
+                    return;
+                }
+                
+                if (!content) {
+                    Utils.showToast('请输入详细描述', 'error');
+                    return;
+                }
+                
+                try {
+                    const response = await fetch('/api/feedback', {
+                        method: 'POST',
+                        headers: {
+                            'Content-Type': 'application/json',
+                            ...Auth.getAuthHeaders()
+                        },
+                        body: JSON.stringify({
+                            type,
+                            title,
+                            content,
+                            priority,
+                            contact
+                        })
+                    });
+                    
+                    const result = await response.json();
+                    
+                    if (result) {
+                        Utils.showToast('提交成功，感谢您的反馈！', 'success');
+                        $('#feedback-form')[0].reset();
+                        $('#char-count').text('0');
+                        $('.type-option').removeClass('active').first().addClass('active');
+                        $('#feedback-type').val(1);
+                        this.loadMyFeedbacks();
+                    } else {
+                        Utils.showToast('提交失败，请稍后重试', 'error');
+                    }
+                } catch (e) {
+                    Utils.showToast('提交失败：' + (e.message || '请稍后重试'), 'error');
+                }
+            },
+            
+            getTypeText(type) {
+                const types = {
+                    1: 'Bug反馈',
+                    2: '功能建议',
+                    3: '使用问题',
+                    4: '其他'
+                };
+                return types[type] || '其他';
+            },
+            
+            escapeHtml(text) {
+                if (!text) return '';
+                const div = document.createElement('div');
+                div.textContent = text;
+                return div.innerHTML;
+            }
+        };
+        
+        $(document).ready(function() {
+            FeedbackPage.init();
+        });
+    </script>
+</body>
+</html>

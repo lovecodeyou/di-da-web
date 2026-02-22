@@ -12,5 +12,6 @@
     <include file="db/changelog/changes/005-add-table-comments.xml"/>
     <include file="db/changelog/changes/006-change-date-to-string.xml"/>
     <include file="db/changelog/changes/008-add-holiday-table.xml"/>
+    <include file="db/changelog/changes/009-add-version-feedback.xml"/>
     
 </databaseChangeLog>
