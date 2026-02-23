@@ -4,10 +4,11 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <meta name="description" content="TaskFlow 专业任务管理平台 - 完全免费、无广告、永久免费的企业级效率工具">
-    <title>登录 - TaskFlow 专业任务管理平台</title>
+    <title data-i18n="login.title">TaskFlow</title>
     <link rel="icon" type="image/svg+xml" href="/favicon.svg">
     <link href="/lib/bootstrap/css/bootstrap.min.css" rel="stylesheet">
     <link href="/lib/bootstrap-icons/bootstrap-icons.css" rel="stylesheet">
+    <script src="/js/i18n.js?v=1.0"></script>
     <style>
         :root {
             --primary-color: #1a365d;
@@ -296,17 +297,54 @@
                 gap: 16px;
             }
         }
+        
+        /* 语言切换器样式 */
+        .login-lang-switcher {
+            position: absolute;
+            top: 20px;
+            right: 20px;
+            z-index: 1000;
+        }
+        
+        .login-lang-btn {
+            background: rgba(255, 255, 255, 0.15);
+            border: 1px solid rgba(255, 255, 255, 0.3);
+            border-radius: 20px;
+            padding: 6px 12px;
+            margin: 0 4px;
+            cursor: pointer;
+            font-size: 13px;
+            color: white;
+            transition: all 0.3s;
+            display: inline-flex;
+            align-items: center;
+            gap: 4px;
+        }
+        
+        .login-lang-btn:hover {
+            background: rgba(255, 255, 255, 0.25);
+            border-color: rgba(255, 255, 255, 0.5);
+        }
+        
+        .login-lang-btn.active {
+            background: rgba(255, 255, 255, 0.3);
+            border-color: white;
+            font-weight: 600;
+        }
     </style>
 </head>
 <body>
+    <!-- 语言切换器 -->
+    <div class="login-lang-switcher" id="login-lang-switcher"></div>
+    
     <div class="login-container">
         <div class="login-card">
             <div class="login-header">
                 <h1><i class="bi bi-cube me-2"></i>TaskFlow</h1>
-                <p>专业任务管理平台，让工作更高效</p>
+                <p data-i18n="login.subtitle">专业任务管理平台，让工作更高效</p>
                 <div class="free-badge">
                     <i class="bi bi-shield-check"></i>
-                    完全免费 · 无广告 · 永久免费
+                    <span data-i18n="login.freeBadge">完全免费 · 无广告 · 永久免费</span>
                 </div>
             </div>
             
@@ -317,49 +355,49 @@
                 <form onsubmit="handleLogin(event)">
                     <div class="form-group">
                         <i class="bi bi-person input-icon"></i>
-                        <input type="text" id="loginUsername" placeholder="用户名" required autocomplete="username">
+                        <input type="text" id="loginUsername" data-i18n-placeholder="login.username" required autocomplete="username">
                     </div>
                     
                     <div class="form-group">
                         <i class="bi bi-lock input-icon"></i>
-                        <input type="password" id="loginPassword" placeholder="密码" required autocomplete="current-password">
+                        <input type="password" id="loginPassword" data-i18n-placeholder="login.password" required autocomplete="current-password">
                     </div>
                     
                     <div class="remember-me">
                         <div class="form-check">
                             <input class="form-check-input" type="checkbox" id="rememberMe">
-                            <label class="form-check-label" for="rememberMe">记住我</label>
+                            <label class="form-check-label" for="rememberMe" data-i18n="login.rememberMe">记住我</label>
                         </div>
-                        <a href="#" class="forgot-password">忘记密码？</a>
+                        <a href="#" class="forgot-password" data-i18n="login.forgotPassword">忘记密码？</a>
                     </div>
                     
                     <button type="submit" class="btn btn-login" id="loginBtn">
                         <span class="spinner-border spinner-border-sm d-none me-2" id="loginSpinner"></span>
-                        登录
+                        <span data-i18n="login.loginBtn">登录</span>
                     </button>
                 </form>
                 
                 <div class="divider">
-                    <span>还没有账号？</span>
+                    <span data-i18n="login.noAccount">还没有账号？</span>
                 </div>
                 
                 <div class="toggle-mode">
-                    <a href="#" onclick="toggleForm('register')">立即注册</a>
+                    <a href="#" onclick="toggleForm('register')" data-i18n="login.registerNow">立即注册</a>
                 </div>
                 
                 <!-- 信任标识 -->
                 <div class="trust-badges">
                     <div class="trust-badge">
                         <i class="bi bi-shield-lock"></i>
-                        <span>安全加密</span>
+                        <span data-i18n="login.secureEncryption">安全加密</span>
                     </div>
                     <div class="trust-badge">
                         <i class="bi bi-cloud-check"></i>
-                        <span>云端同步</span>
+                        <span data-i18n="login.cloudSync">云端同步</span>
                     </div>
                     <div class="trust-badge">
                         <i class="bi bi-phone"></i>
-                        <span>多端支持</span>
+                        <span data-i18n="login.multiDevice">多端支持</span>
                     </div>
                 </div>
             </div>
@@ -371,36 +409,36 @@
                 <form onsubmit="handleRegister(event)">
                     <div class="form-group">
                         <i class="bi bi-person input-icon"></i>
-                        <input type="text" id="regUsername" placeholder="用户名" required minlength="3" maxlength="20" autocomplete="username">
+                        <input type="text" id="regUsername" data-i18n-placeholder="login.username" required minlength="3" maxlength="20" autocomplete="username">
                     </div>
                     
                     <div class="form-group">
                         <i class="bi bi-person-badge input-icon"></i>
-                        <input type="text" id="regNickname" placeholder="昵称（可选）">
+                        <input type="text" id="regNickname" data-i18n-placeholder="login.nickname">
                     </div>
                     
                     <div class="form-group">
                         <i class="bi bi-lock input-icon"></i>
-                        <input type="password" id="regPassword" placeholder="密码" required minlength="6" autocomplete="new-password">
+                        <input type="password" id="regPassword" data-i18n-placeholder="login.password" required minlength="6" autocomplete="new-password">
                     </div>
                     
                     <div class="form-group">
                         <i class="bi bi-lock-fill input-icon"></i>
-                        <input type="password" id="regConfirmPassword" placeholder="确认密码" required autocomplete="new-password">
+                        <input type="password" id="regConfirmPassword" data-i18n-placeholder="login.confirmPassword" required autocomplete="new-password">
                     </div>
                     
                     <button type="submit" class="btn btn-login" id="registerBtn">
                         <span class="spinner-border spinner-border-sm d-none me-2" id="registerSpinner"></span>
-                        注册
+                        <span data-i18n="login.registerBtn">注册</span>
                     </button>
                 </form>
                 
                 <div class="divider">
-                    <span>已有账号？</span>
+                    <span data-i18n="login.hasAccount">已有账号？</span>
                 </div>
                 
                 <div class="toggle-mode">
-                    <a href="#" onclick="toggleForm('login')">返回登录</a>
+                    <a href="#" onclick="toggleForm('login')" data-i18n="login.backToLogin">返回登录</a>
                 </div>
             </div>
         </div>
@@ -408,6 +446,64 @@
     
     <script>
         const API_BASE = '';
+        
+        // 登录页语言切换器
+        const LoginLangSwitcher = {
+            create() {
+                return `
+                    <button class="login-lang-btn ${I18n.getLang() === 'zh-CN' ? 'active' : ''}" data-lang="zh-CN">
+                        <span class="lang-flag">🇨🇳</span>
+                        <span class="lang-text">中文</span>
+                    </button>
+                    <button class="login-lang-btn ${I18n.getLang() === 'en' ? 'active' : ''}" data-lang="en">
+                        <span class="lang-flag">🇺🇸</span>
+                        <span class="lang-text">EN</span>
+                    </button>
+                `;
+            },
+            
+            bindEvents() {
+                document.querySelectorAll('.login-lang-btn').forEach(btn => {
+                    btn.addEventListener('click', (e) => {
+                        const lang = e.currentTarget.dataset.lang;
+                        if (lang !== I18n.getLang()) {
+                            I18n.setLang(lang);
+                            this.updateActiveButton();
+                            I18n.updatePageTranslations();
+                        }
+                    });
+                });
+            },
+            
+            updateActiveButton() {
+                document.querySelectorAll('.login-lang-btn').forEach(btn => {
+                    btn.classList.remove('active');
+                    if (btn.dataset.lang === I18n.getLang()) {
+                        btn.classList.add('active');
+                    }
+                });
+            },
+            
+            init() {
+                const container = document.getElementById('login-lang-switcher');
+                if (container) {
+                    container.innerHTML = this.create();
+                    this.bindEvents();
+                }
+            }
+        };
+        
+        // 页面加载完成后初始化
+        document.addEventListener('DOMContentLoaded', function() {
+            LoginLangSwitcher.init();
+            I18n.updatePageTranslations();
+        });
+        
+        // 监听语言变更事件
+        window.addEventListener('langchange', function() {
+            LoginLangSwitcher.updateActiveButton();
+            I18n.updatePageTranslations();
+        });
         
         // 检查是否已登录
         window.onload = function() {
@@ -479,12 +575,13 @@
                     
                     window.location.href = '/';
                 } else {
-                    errorDiv.textContent = data.message || '登录失败';
+                    const message = data.message || I18n.t('login.loginFailed');
+                    errorDiv.textContent = message;
                     errorDiv.classList.remove('d-none');
                 }
             })
             .catch(err => {
-                errorDiv.textContent = '网络错误，请稍后重试';
+                errorDiv.textContent = I18n.t('login.networkError');
                 errorDiv.classList.remove('d-none');
             })
             .finally(() => {
@@ -507,7 +604,7 @@
             const errorDiv = document.getElementById('registerError');
             
             if (password !== confirmPassword) {
-                errorDiv.textContent = '两次输入的密码不一致';
+                errorDiv.textContent = I18n.t('login.passwordMismatch');
                 errorDiv.classList.remove('d-none');
                 return;
             }
@@ -530,12 +627,13 @@
                     localStorage.setItem('user', JSON.stringify(data.user));
                     window.location.href = '/';
                 } else {
-                    errorDiv.textContent = data.message || '注册失败';
+                    const message = data.message || I18n.t('login.registerFailed');
+                    errorDiv.textContent = message;
                     errorDiv.classList.remove('d-none');
                 }
             })
             .catch(err => {
-                errorDiv.textContent = '网络错误，请稍后重试';
+                errorDiv.textContent = I18n.t('login.networkError');
                 errorDiv.classList.remove('d-none');
             })
             .finally(() => {

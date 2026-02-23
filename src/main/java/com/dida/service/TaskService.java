@@ -31,6 +31,14 @@ public class TaskService {
         return Optional.ofNullable(taskMapper.selectById(id));
     }
     
+    public Optional<Task> findByIdAndUserId(Long id, Long userId) {
+        Task task = taskMapper.selectById(id);
+        if (task != null && task.getUserId().equals(userId)) {
+            return Optional.of(task);
+        }
+        return Optional.empty();
+    }
+    
     public List<Task> findByUserIdAndStatus(Long userId, String status) {
         return taskMapper.findByUserIdAndStatus(userId, status);
     }

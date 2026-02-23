@@ -3,6 +3,52 @@ const CONFIG = {
     API_BASE: '/api'
 };
 
+// 语言切换组件
+const LangSwitcher = {
+    // 创建语言切换器HTML
+    create() {
+        return `
+            <div class="lang-switcher">
+                <button class="lang-btn ${I18n.getLang() === 'zh-CN' ? 'active' : ''}" data-lang="zh-CN">
+                    <span class="lang-flag">🇨🇳</span>
+                    <span class="lang-text">中文</span>
+                </button>
+                <button class="lang-btn ${I18n.getLang() === 'en' ? 'active' : ''}" data-lang="en">
+                    <span class="lang-flag">🇺🇸</span>
+                    <span class="lang-text">EN</span>
+                </button>
+            </div>
+        `;
+    },
+    
+    // 绑定事件
+    bindEvents() {
+        $(document).on('click', '.lang-btn', function() {
+            const lang = $(this).data('lang');
+            if (I18n.setLang(lang)) {
+                // 更新按钮状态
+                $('.lang-btn').removeClass('active');
+                $(`.lang-btn[data-lang="${lang}"]`).addClass('active');
+                
+                // 更新页面翻译
+                I18n.updatePageTranslations();
+                
+                // 刷新页面以应用所有翻译
+                location.reload();
+            }
+        });
+    },
+    
+    // 初始化
+    init() {
+        // 在用户信息区域后面添加语言切换器
+        if ($('.user-info').length && !$('.lang-switcher').length) {
+            $('.user-info').after(this.create());
+        }
+        this.bindEvents();
+    }
+};
+
 // 工具函数
 const Utils = {
     // 格式化日期
@@ -22,19 +68,25 @@ const Utils = {
             .replace('mm', minutes);
     },
     
-    // 格式化时长
+    // 格式化时长（支持国际化）
     formatDuration(minutes) {
         // 支持小数，保留1位小数
         const mins = parseFloat(minutes) || 0;
+        const isEnglish = typeof I18n !== 'undefined' && I18n.getLang() === 'en';
+        
         if (mins < 1) {
-            return `${Math.round(mins * 60)}秒`;
+            const secs = Math.round(mins * 60);
+            return isEnglish ? `${secs}s` : `${secs}秒`;
         }
         if (mins < 60) {
             // 小于60分钟，显示分钟（保留1位小数）
-            return `${mins.toFixed(1)}分钟`;
+            return isEnglish ? `${mins.toFixed(1)} min` : `${mins.toFixed(1)}分钟`;
         }
         const hours = Math.floor(mins / 60);
         const remainMins = mins % 60;
+        if (isEnglish) {
+            return remainMins > 0 ? `${hours}h ${remainMins.toFixed(1)}m` : `${hours}h`;
+        }
         return remainMins > 0 ? `${hours}小时${remainMins.toFixed(1)}分钟` : `${hours}小时`;
     },
     
@@ -88,8 +140,12 @@ const Utils = {
         }, 3000);
     },
     
-    // 显示确认对话框
+    // 显示确认对话框（支持国际化）
     confirm(message) {
+        const isEnglish = typeof I18n !== 'undefined' && I18n.getLang() === 'en';
+        const cancelText = isEnglish ? 'Cancel' : '取消';
+        const confirmText = isEnglish ? 'Confirm' : '确定';
+        
         return new Promise((resolve) => {
             const modal = $(`
                 <div class="modal active" id="confirm-modal">
@@ -97,8 +153,8 @@ const Utils = {
                         <div class="modal-body text-center">
                             <p style="margin-bottom: 20px; font-size: 1.1rem;">${message}</p>
                             <div class="flex gap-10" style="justify-content: center;">
-                                <button class="btn btn-outline" id="confirm-cancel">取消</button>
-                                <button class="btn btn-primary" id="confirm-ok">确定</button>
+                                <button class="btn btn-outline" id="confirm-cancel">${cancelText}</button>
+                                <button class="btn btn-primary" id="confirm-ok">${confirmText}</button>
                             </div>
                         </div>
                     </div>
@@ -538,6 +594,16 @@ $(document).ready(function() {
     if (!isLoginPage) {
         if (!Auth.requireAuth()) {
             return;
+        }
+        
+        // 初始化语言切换器
+        if (typeof LangSwitcher !== 'undefined') {
+            LangSwitcher.init();
+        }
+        
+        // 更新页面翻译
+        if (typeof I18n !== 'undefined') {
+            I18n.updatePageTranslations();
         }
     }
     

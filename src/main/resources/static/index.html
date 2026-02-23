@@ -16,24 +16,24 @@
             <a href="/" class="navbar-brand">
                 <i class="fas fa-cube"></i>
                 <span>TaskFlow</span>
-                <span class="brand-badge">免费版</span>
+                <span class="brand-badge" data-i18n="common.freeBadge">免费版</span>
             </a>
             <ul class="nav-menu">
-                <li><a href="index.html" class="active" title="管理待办任务，设置优先级和截止日期"><i class="fas fa-tasks"></i><span>任务</span></a></li>
-                <li><a href="pomodoro.html" title="番茄工作法专注计时，提升工作效率"><i class="fas fa-clock"></i><span>专注</span></a></li>
-                <li><a href="habits.html" title="养成好习惯，每日打卡记录进度"><i class="fas fa-calendar-check"></i><span>习惯</span></a></li>
-                <li><a href="statistics.html" title="数据可视化分析，查看任务完成情况"><i class="fas fa-chart-bar"></i><span>统计</span></a></li>
-                <li><a href="reminders.html" title="设置提醒事项，避免遗忘重要事件"><i class="fas fa-bell"></i><span>提醒</span></a></li>
-                <li><a href="changelog.html" title="查看系统版本更新历史和新功能"><i class="fas fa-history"></i><span>更新</span></a></li>
-                <li><a href="feedback.html" title="提交问题反馈或功能建议"><i class="fas fa-comment-dots"></i><span>反馈</span></a></li>
+                <li><a href="index.html" class="active" data-i18n-title="navTips.tasks"><i class="fas fa-tasks"></i><span data-i18n="nav.tasks">任务</span></a></li>
+                <li><a href="pomodoro.html" data-i18n-title="navTips.focus"><i class="fas fa-clock"></i><span data-i18n="nav.focus">专注</span></a></li>
+                <li><a href="habits.html" data-i18n-title="navTips.habits"><i class="fas fa-calendar-check"></i><span data-i18n="nav.habits">习惯</span></a></li>
+                <li><a href="statistics.html" data-i18n-title="navTips.statistics"><i class="fas fa-chart-bar"></i><span data-i18n="nav.statistics">统计</span></a></li>
+                <li><a href="reminders.html" data-i18n-title="navTips.reminders"><i class="fas fa-bell"></i><span data-i18n="nav.reminders">提醒</span></a></li>
+                <li><a href="changelog.html" data-i18n-title="navTips.updates"><i class="fas fa-history"></i><span data-i18n="nav.updates">更新</span></a></li>
+                <li><a href="feedback.html" data-i18n-title="navTips.feedback"><i class="fas fa-comment-dots"></i><span data-i18n="nav.feedback">反馈</span></a></li>
             </ul>
             <div class="user-info">
-                <a href="profile.html" class="user-avatar-link" title="个人信息">
+                <a href="profile.html" class="user-avatar-link" data-i18n-title="common.profile">
                     <div class="user-avatar"></div>
                 </a>
                 <span class="user-name"></span>
                 <button class="btn btn-sm btn-outline" onclick="handleLogout()">
-                    <i class="fas fa-sign-out-alt"></i> 退出
+                    <i class="fas fa-sign-out-alt"></i> <span data-i18n="common.logout">退出</span>
                 </button>
             </div>
         </div>
@@ -44,37 +44,37 @@
         <div class="stats-grid">
             <div class="stat-card" style="background: linear-gradient(135deg, #4caf50, #81c784);">
                 <div class="stat-value" id="stat-today">0</div>
-                <div class="stat-label">今日任务</div>
+                <div class="stat-label" data-i18n="tasks.todayTasks">今日任务</div>
             </div>
             <div class="stat-card" style="background: linear-gradient(135deg, #ff9800, #ffb74d);">
                 <div class="stat-value" id="stat-pending">0</div>
-                <div class="stat-label">待完成</div>
+                <div class="stat-label" data-i18n="tasks.pending">待完成</div>
             </div>
             <div class="stat-card" style="background: linear-gradient(135deg, #f44336, #e57373);">
                 <div class="stat-value" id="stat-overdue">0</div>
-                <div class="stat-label">已逾期</div>
+                <div class="stat-label" data-i18n="tasks.overdue">已逾期</div>
             </div>
             <div class="stat-card">
                 <div class="stat-value" id="stat-completed">0</div>
-                <div class="stat-label">已完成</div>
+                <div class="stat-label" data-i18n="tasks.completed">已完成</div>
             </div>
         </div>
 
         <!-- 任务列表 -->
         <div class="card">
             <div class="card-header">
-                <h2 class="card-title"><i class="fas fa-list"></i> 任务列表</h2>
+                <h2 class="card-title"><i class="fas fa-list"></i> <span data-i18n="tasks.title">任务列表</span></h2>
                 <button class="btn btn-primary" id="btn-add-task">
-                    <i class="fas fa-plus"></i> 添加任务
+                    <i class="fas fa-plus"></i> <span data-i18n="tasks.addTask">添加任务</span>
                 </button>
             </div>
             
             <!-- 筛选标签 -->
             <div class="tabs">
-                <button class="tab active" data-status="all">全部</button>
-                <button class="tab" data-status="PENDING">待办</button>
-                <button class="tab" data-status="IN_PROGRESS">进行中</button>
-                <button class="tab" data-status="COMPLETED">已完成</button>
+                <button class="tab active" data-status="all" data-i18n="tasks.filterAll">全部</button>
+                <button class="tab" data-status="PENDING" data-i18n="tasks.filterPending">待办</button>
+                <button class="tab" data-status="IN_PROGRESS" data-i18n="tasks.filterInProgress">进行中</button>
+                <button class="tab" data-status="COMPLETED" data-i18n="tasks.filterCompleted">已完成</button>
             </div>
             
             <div class="task-list" id="task-list">
@@ -83,8 +83,8 @@
             
             <div class="empty-state" id="empty-state" style="display: none;">
                 <i class="fas fa-inbox"></i>
-                <h3>暂无任务</h3>
-                <p>点击上方按钮添加新任务</p>
+                <h3 data-i18n="tasks.emptyTitle">暂无任务</h3>
+                <p data-i18n="tasks.emptySubtitle">点击上方按钮添加新任务</p>
             </div>
         </div>
     </div>
@@ -94,7 +94,7 @@
         <div class="container">
             <div class="free-banner-content">
                 <i class="fas fa-gift"></i>
-                <span><strong>TaskFlow 完全免费</strong> · 无广告 · 无隐藏收费 · 所有功能永久开放</span>
+                <span data-i18n-html="common.freeBanner"><strong>TaskFlow 完全免费</strong> · 无广告 · 无隐藏收费 · 所有功能永久开放</span>
             </div>
         </div>
     </div>
@@ -103,48 +103,54 @@
     <div class="modal" id="task-modal">
         <div class="modal-content">
             <div class="modal-header">
-                <h3 class="modal-title" id="modal-title">添加任务</h3>
+                <h3 class="modal-title" id="modal-title" data-i18n="tasks.addTask">添加任务</h3>
                 <button class="modal-close">&times;</button>
             </div>
             <div class="modal-body">
                 <form id="task-form">
                     <input type="hidden" id="task-id">
                     <div class="form-group">
-                        <label class="form-label">任务标题</label>
-                        <input type="text" class="form-control" id="task-title" required placeholder="输入任务标题...">
+                        <label class="form-label" data-i18n="tasks.taskTitle">任务标题</label>
+                        <input type="text" class="form-control" id="task-title" required data-i18n-placeholder="tasks.taskTitlePlaceholder" placeholder="输入任务标题...">
                     </div>
                     <div class="form-group">
-                        <label class="form-label">任务描述</label>
-                        <textarea class="form-control" id="task-description" rows="3" placeholder="输入任务描述..."></textarea>
+                        <label class="form-label" data-i18n="tasks.taskDesc">任务描述</label>
+                        <textarea class="form-control" id="task-description" rows="3" data-i18n-placeholder="tasks.taskDescPlaceholder" placeholder="输入任务描述..."></textarea>
                     </div>
                     <div class="form-group">
-                        <label class="form-label">优先级</label>
+                        <label class="form-label" data-i18n="tasks.priority">优先级</label>
                         <select class="form-control form-select" id="task-priority">
-                            <option value="LOW">低优先级</option>
-                            <option value="NORMAL" selected>普通</option>
-                            <option value="HIGH">高优先级</option>
-                            <option value="URGENT">紧急</option>
+                            <option value="LOW" data-i18n="tasks.priorityLow">低优先级</option>
+                            <option value="NORMAL" selected data-i18n="tasks.priorityNormal">普通</option>
+                            <option value="HIGH" data-i18n="tasks.priorityHigh">高优先级</option>
+                            <option value="URGENT" data-i18n="tasks.priorityUrgent">紧急</option>
                         </select>
                     </div>
                     <div class="form-group">
-                        <label class="form-label">截止时间</label>
+                        <label class="form-label" data-i18n="tasks.dueDate">截止时间</label>
                         <input type="datetime-local" class="form-control" id="task-due-date">
                     </div>
                 </form>
             </div>
             <div class="modal-footer">
-                <button class="btn btn-outline" id="btn-cancel">取消</button>
-                <button class="btn btn-primary" id="btn-save">保存</button>
+                <button class="btn btn-outline" id="btn-cancel" data-i18n="common.cancel">取消</button>
+                <button class="btn btn-primary" id="btn-save" data-i18n="common.save">保存</button>
             </div>
         </div>
     </div>
 
     <script src="/lib/jquery/jquery.min.js"></script>
-    <script src="/js/app.js?v=1.3.1"></script>
+    <script src="/js/i18n.js?v=1.0"></script>
+    <script src="/js/app.js?v=1.3.2"></script>
     <script>
         const TaskPage = {
             currentFilter: 'all',
             tasks: [],
+            
+            // 获取翻译文本
+            t(key, params) {
+                return typeof I18n !== 'undefined' ? I18n.t(key, params) : key;
+            },
             
             init() {
                 this.loadTasks();
@@ -157,7 +163,7 @@
                     this.tasks = await API.tasks.getAll(UserState.getUserId());
                     this.renderTasks();
                 } catch (e) {
-                    Utils.showToast('加载任务失败', 'error');
+                    Utils.showToast(this.t('tasks.loadFailed'), 'error');
                 }
             },
             
@@ -237,11 +243,11 @@
                     const id = $(e.currentTarget).data('id');
                     try {
                         await API.tasks.complete(id);
-                        Utils.showToast('任务已完成', 'success');
+                        Utils.showToast(this.t('tasks.taskCompleted'), 'success');
                         this.loadTasks();
                         this.loadStats();
                     } catch (err) {
-                        Utils.showToast('操作失败', 'error');
+                        Utils.showToast(this.t('common.error'), 'error');
                     }
                 });
                 
@@ -253,14 +259,14 @@
                     if (action === 'edit') {
                         this.openModal(id);
                     } else if (action === 'delete') {
-                        if (await Utils.confirm('确定删除此任务？')) {
+                        if (await Utils.confirm(this.t('tasks.confirmDelete'))) {
                             try {
                                 await API.tasks.delete(id);
-                                Utils.showToast('任务已删除', 'success');
+                                Utils.showToast(this.t('tasks.taskDeleted'), 'success');
                                 this.loadTasks();
                                 this.loadStats();
                             } catch (err) {
-                                Utils.showToast('删除失败', 'error');
+                                Utils.showToast(this.t('tasks.deleteFailed'), 'error');
                             }
                         }
                     }
@@ -275,7 +281,7 @@
             },
             
             async openModal(id = null) {
-                $('#modal-title').text(id ? '编辑任务' : '添加任务');
+                $('#modal-title').text(id ? this.t('tasks.editTask') : this.t('tasks.addTask'));
                 $('#task-form')[0].reset();
                 $('#task-id').val('');
                 
@@ -310,32 +316,32 @@
                 };
                 
                 if (!task.title) {
-                    Utils.showToast('请输入任务标题', 'error');
+                    Utils.showToast(this.t('tasks.titleRequired'), 'error');
                     return;
                 }
                 
                 try {
                     if (id) {
                         await API.tasks.update(id, task);
-                        Utils.showToast('任务已更新', 'success');
+                        Utils.showToast(this.t('tasks.taskUpdated'), 'success');
                     } else {
                         await API.tasks.create(task);
-                        Utils.showToast('任务已创建', 'success');
+                        Utils.showToast(this.t('tasks.taskCreated'), 'success');
                     }
                     this.closeModal();
                     this.loadTasks();
                     this.loadStats();
                 } catch (e) {
-                    Utils.showToast('保存失败', 'error');
+                    Utils.showToast(this.t('tasks.saveFailed'), 'error');
                 }
             },
             
             getPriorityLabel(priority) {
                 const labels = {
-                    LOW: '低',
-                    NORMAL: '普通',
-                    HIGH: '高',
-                    URGENT: '紧急'
+                    LOW: this.t('tasks.priorityLow'),
+                    NORMAL: this.t('tasks.priorityNormal'),
+                    HIGH: this.t('tasks.priorityHigh'),
+                    URGENT: this.t('tasks.priorityUrgent')
                 };
                 return labels[priority] || priority;
             },

@@ -1983,6 +1983,95 @@ video {
     }
 }
 
+/* ========== 语言切换器 ========== */
+.lang-switcher {
+    display: flex;
+    align-items: center;
+    gap: 4px;
+    margin-left: 12px;
+    padding-left: 12px;
+    border-left: 1px solid var(--border-color);
+}
+
+.lang-btn {
+    padding: 6px 10px;
+    font-size: 0.8rem;
+    font-weight: 500;
+    background: transparent;
+    border: 1px solid var(--border-color);
+    border-radius: 4px;
+    cursor: pointer;
+    color: var(--text-muted);
+    transition: all var(--transition);
+    display: flex;
+    align-items: center;
+    gap: 4px;
+}
+
+.lang-btn:hover {
+    background: var(--bg-secondary);
+    color: var(--text-primary);
+    border-color: var(--primary-light);
+}
+
+.lang-btn.active {
+    background: var(--primary-gradient);
+    color: white;
+    border-color: var(--primary-color);
+}
+
+.lang-btn .lang-flag {
+    font-size: 1rem;
+}
+
+.lang-btn .lang-text {
+    display: none;
+}
+
+@media (min-width: 768px) {
+    .lang-btn .lang-text {
+        display: inline;
+    }
+}
+
+/* 登录页语言切换器 */
+.login-lang-switcher {
+    position: absolute;
+    top: 20px;
+    right: 20px;
+    display: flex;
+    gap: 8px;
+    z-index: 100;
+}
+
+.login-lang-btn {
+    padding: 8px 14px;
+    font-size: 0.85rem;
+    font-weight: 500;
+    background: rgba(255, 255, 255, 0.15);
+    border: 1px solid rgba(255, 255, 255, 0.3);
+    border-radius: 20px;
+    cursor: pointer;
+    color: rgba(255, 255, 255, 0.9);
+    transition: all var(--transition);
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    backdrop-filter: blur(4px);
+}
+
+.login-lang-btn:hover {
+    background: rgba(255, 255, 255, 0.25);
+    border-color: rgba(255, 255, 255, 0.5);
+    color: white;
+}
+
+.login-lang-btn.active {
+    background: rgba(255, 255, 255, 0.95);
+    color: var(--primary-color);
+    border-color: transparent;
+}
+
 /* ========== 页面底部footer ========== */
 .page-footer {
     background: var(--bg-dark);
