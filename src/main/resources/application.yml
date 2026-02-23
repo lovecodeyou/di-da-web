@@ -5,6 +5,11 @@ spring:
   application:
     name: dida-web
   
+  config:
+    import:
+      - optional:classpath:git.properties
+      - optional:classpath:build-info.properties
+  
   datasource:
     url: jdbc:mysql://localhost:3306/dida_web?useUnicode=true&characterEncoding=utf8&useSSL=false&serverTimezone=Asia/Shanghai&allowPublicKeyRetrieval=true
     username: root
