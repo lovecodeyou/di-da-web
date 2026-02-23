@@ -107,6 +107,15 @@ public class PomodoroService {
         return sessionMapper.countCompletedSessionsByUserIdAndDate(userId, new SimpleDateFormat("yyyy-MM-dd").format(new Date()));
     }
     
+    public BigDecimal getFocusMinutesByDate(Long userId, String date) {
+        int seconds = sessionMapper.sumFocusSecondsByUserIdAndDate(userId, date);
+        return BigDecimal.valueOf(seconds).divide(BigDecimal.valueOf(60), 2, RoundingMode.HALF_UP);
+    }
+    
+    public int getCompletedSessionsByDate(Long userId, String date) {
+        return sessionMapper.countCompletedSessionsByUserIdAndDate(userId, date);
+    }
+    
     public int getFocusMinutesInRange(Long userId, String start, String end) {
         List<PomodoroSession> sessions = sessionMapper.findByUserIdAndDateRange(userId, start, end);
         return sessions.stream()

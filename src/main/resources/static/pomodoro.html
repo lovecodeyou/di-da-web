@@ -112,6 +112,7 @@
         <div class="card">
             <div class="card-header">
                 <h3 class="card-title"><i class="fas fa-history"></i> <span data-i18n="pomodoro.todayRecord">今日记录</span></h3>
+                <input type="date" id="record-date">
             </div>
             <div id="session-list">
                 <!-- 将动态插入 -->
@@ -188,13 +189,19 @@
             previewNodes: null,   // 试听用的音频节点
             habitId: null,        // 关联的习惯ID
             lastTaskName: '',     // 上次专注的任务名称
+            selectedDate: Utils.today(), // 选择的日期
             
             init() {
+                this.setDefaultDate();
                 this.checkUrlParams();
                 this.loadSettings();
                 this.loadTodayStats();
                 this.loadTodaySessions();
                 this.bindEvents();
+            },
+            
+            setDefaultDate() {
+                $('#record-date').val(this.selectedDate);
             },
             
             checkUrlParams() {
@@ -224,7 +231,7 @@
             
             async loadTodayStats() {
                 try {
-                    const stats = await API.pomodoro.getTodayStats(UserState.getUserId());
+                    const stats = await API.pomodoro.getStatsByDate(this.selectedDate);
                     // 支持小数显示
                     const focusMins = parseFloat(stats.focusMinutes) || 0;
                     $('#stat-focus').text(focusMins.toFixed(2));
@@ -237,9 +244,18 @@
             
             async loadTodaySessions() {
                 try {
-                    const sessions = await API.pomodoro.getToday(UserState.getUserId());
+                    const sessions = await API.pomodoro.getByDate(this.selectedDate);
+                    const isToday = this.selectedDate === Utils.today();
+                    
+                    // 更新标题显示
+                    const isEnglish = typeof I18n !== 'undefined' && I18n.getLang() === 'en';
+                    const titleText = isToday 
+                        ? (isEnglish ? "Today's Record" : '今日记录')
+                        : (isEnglish ? `Record: ${this.selectedDate}` : `记录: ${this.selectedDate}`);
+                    $('#session-list').closest('.card').find('.card-title span').text(titleText);
+                    
                     if (sessions.length === 0) {
-                        $('#session-list').html('<div class="empty-state"><p>暂无专注记录</p></div>');
+                        $('#session-list').html(`<div class="empty-state"><p>${isEnglish ? 'No focus records' : '暂无专注记录'}</p></div>`);
                         return;
                     }
                     
@@ -265,6 +281,13 @@
             },
             
             bindEvents() {
+                // 日期选择变化
+                $('#record-date').on('change', (e) => {
+                    this.selectedDate = e.target.value;
+                    this.loadTodayStats();
+                    this.loadTodaySessions();
+                });
+                
                 // 开始按钮
                 $('#btn-start').on('click', () => this.openTaskSelectModal());
                 
@@ -465,10 +488,17 @@
                     await API.pomodoro.complete(this.currentSessionId, actualSeconds);
                     this.completedSessions++;
                     
+                    // 重置日期为今天并刷新数据
+                    this.selectedDate = Utils.today();
+                    $('#record-date').val(this.selectedDate);
+                    
                     // 发送通知
                     if ('Notification' in window && Notification.permission === 'granted') {
-                        new Notification('专注完成！', {
-                            body: `太棒了！你完成了 ${Math.round(actualSeconds / 60)} 分钟的专注`,
+                        const isEnglish = typeof I18n !== 'undefined' && I18n.getLang() === 'en';
+                        new Notification(isEnglish ? 'Focus Complete!' : '专注完成！', {
+                            body: isEnglish 
+                                ? `Great! You completed ${Math.round(actualSeconds / 60)} minutes of focus`
+                                : `太棒了！你完成了 ${Math.round(actualSeconds / 60)} 分钟的专注`,
                             icon: '/favicon.ico'
                         });
                     }
@@ -478,7 +508,7 @@
                     this.showCompleteDialog(actualSeconds);
                     
                 } catch (e) {
-                    Utils.showToast('保存失败', 'error');
+                    Utils.showToast(t('pomodoro.saveFailed'), 'error');
                     this.reset();
                 }
                 

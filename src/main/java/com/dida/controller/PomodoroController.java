@@ -36,6 +36,25 @@ public class PomodoroController {
         return ResponseEntity.ok(pomodoroService.findByDate(userId, new SimpleDateFormat("yyyy-MM-dd").format(new Date())));
     }
     
+    @Operation(summary = "获取指定日期专注记录")
+    @GetMapping("/date")
+    public ResponseEntity<List<PomodoroSession>> getSessionsByDate(
+            @RequestParam Long userId,
+            @RequestParam String date) {
+        return ResponseEntity.ok(pomodoroService.findByDate(userId, date));
+    }
+    
+    @Operation(summary = "获取指定日期专注统计")
+    @GetMapping("/stats/date")
+    public ResponseEntity<Map<String, Object>> getStatsByDate(
+            @RequestParam Long userId,
+            @RequestParam String date) {
+        Map<String, Object> stats = new java.util.HashMap<>();
+        stats.put("focusMinutes", pomodoroService.getFocusMinutesByDate(userId, date));
+        stats.put("sessions", pomodoroService.getCompletedSessionsByDate(userId, date));
+        return ResponseEntity.ok(stats);
+    }
+    
     @Operation(summary = "获取单个专注记录")
     @GetMapping("/{id}")
     public ResponseEntity<PomodoroSession> getSession(@PathVariable Long id) {

@@ -33,7 +33,93 @@ public class StatisticsService {
     }
     
     public List<UserStatistics> getStatsInRange(Long userId, String start, String end) {
-        return statisticsMapper.findByUserIdAndDateRange(userId, start, end);
+        List<UserStatistics> existingStats = statisticsMapper.findByUserIdAndDateRange(userId, start, end);
+        
+        // 对于没有统计记录的日期，实时计算数据
+        Map<String, UserStatistics> statsMap = new HashMap<>();
+        for (UserStatistics s : existingStats) {
+            statsMap.put(s.getStatDate(), s);
+        }
+        
+        List<UserStatistics> result = new ArrayList<>();
+        try {
+            SimpleDateFormat sdf = new SimpleDateFormat("yyyy-MM-dd");
+            Date startDate = sdf.parse(start);
+            Date endDate = sdf.parse(end);
+            
+            Calendar cal = Calendar.getInstance();
+            cal.setTime(startDate);
+            
+            while (!cal.getTime().after(endDate)) {
+                String dateStr = sdf.format(cal.getTime());
+                if (statsMap.containsKey(dateStr)) {
+                    result.add(statsMap.get(dateStr));
+                } else {
+                    // 实时计算该日期的统计数据（不保存到数据库）
+                    UserStatistics calculated = calculateStatsForDate(userId, dateStr, false);
+                    result.add(calculated);
+                }
+                cal.add(Calendar.DAY_OF_MONTH, 1);
+            }
+        } catch (Exception e) {
+            // 如果日期解析失败，返回已有数据
+            return existingStats;
+        }
+        
+        return result;
+    }
+    
+    /**
+     * 计算指定日期的统计数据
+     * @param userId 用户ID
+     * @param date 日期字符串
+     * @param saveToDb 是否保存到数据库
+     */
+    public UserStatistics calculateStatsForDate(Long userId, String date, boolean saveToDb) {
+        UserStatistics stats = new UserStatistics();
+        stats.setUserId(userId);
+        stats.setStatDate(date);
+        
+        // 任务统计 - 统计当天截止的任务
+        String dayStart = date + " 00:00:00";
+        String nextDay = DateUtil.offsetDay(DateUtil.parse(date), 1).toString("yyyy-MM-dd");
+        String dayEnd = nextDay + " 00:00:00";
+        List<Task> tasks = taskMapper.findByUserIdAndDueDateBetween(userId, dayStart, dayEnd);
+        stats.setTasksTotal(tasks.size());
+        stats.setTasksCompleted((int) tasks.stream().filter(t -> Task.STATUS_COMPLETED.equals(t.getStatus())).count());
+        
+        // 习惯统计
+        stats.setHabitsTotal((int) habitMapper.countActiveHabits(userId));
+        List<HabitCheckin> checkins = checkinMapper.findByUserIdAndCheckinDate(userId, date);
+        stats.setHabitsChecked(checkins.size());
+        
+        // 专注统计（秒转分钟，保留2位小数）
+        int focusSeconds = pomodoroMapper.sumFocusSecondsByUserIdAndDate(userId, date);
+        stats.setFocusMinutes(BigDecimal.valueOf(focusSeconds).divide(BigDecimal.valueOf(60), 2, RoundingMode.HALF_UP));
+        stats.setFocusSessions(pomodoroMapper.countCompletedSessionsByUserIdAndDate(userId, date));
+        
+        if (saveToDb) {
+            try {
+                statisticsMapper.insert(stats);
+            } catch (Exception e) {
+                // 处理重复键异常
+                Optional<UserStatistics> existing = statisticsMapper.findByUserIdAndStatDate(userId, date);
+                if (existing.isPresent()) {
+                    stats = existing.get();
+                    // 更新统计
+                    stats.setTasksTotal(tasks.size());
+                    stats.setTasksCompleted((int) tasks.stream().filter(t -> Task.STATUS_COMPLETED.equals(t.getStatus())).count());
+                    stats.setHabitsTotal((int) habitMapper.countActiveHabits(userId));
+                    stats.setHabitsChecked(checkins.size());
+                    int retrySeconds = pomodoroMapper.sumFocusSecondsByUserIdAndDate(userId, date);
+                    stats.setFocusMinutes(BigDecimal.valueOf(retrySeconds).divide(BigDecimal.valueOf(60), 2, RoundingMode.HALF_UP));
+                    stats.setFocusSessions(pomodoroMapper.countCompletedSessionsByUserIdAndDate(userId, date));
+                    statisticsMapper.updateById(stats);
+                }
+            }
+        }
+        
+        return stats;
     }
     
     @Transactional

@@ -316,12 +316,14 @@ const API = {
     pomodoro: {
         getAll: () => API.get('/pomodoro', { userId: UserState.getUserId() }),
         getToday: () => API.get('/pomodoro/today', { userId: UserState.getUserId() }),
+        getByDate: (date) => API.get('/pomodoro/date', { userId: UserState.getUserId(), date }),
         getById: (id) => API.get(`/pomodoro/${id}`),
         startFocus: (data) => API.post(`/pomodoro/start/focus?userId=${UserState.getUserId()}`, data),
         startBreak: (longBreak) => API.post(`/pomodoro/start/break?userId=${UserState.getUserId()}&longBreak=${longBreak || false}`),
         complete: (id, actualSeconds) => API.put(`/pomodoro/${id}/complete?actualSeconds=${actualSeconds || ''}`),
         cancel: (id) => API.put(`/pomodoro/${id}/cancel`),
         getTodayStats: () => API.get('/pomodoro/stats/today', { userId: UserState.getUserId() }),
+        getStatsByDate: (date) => API.get('/pomodoro/stats/date', { userId: UserState.getUserId(), date }),
         getSettings: () => API.get('/pomodoro/settings')
     },
     

@@ -66,7 +66,7 @@
         <div class="card">
             <div class="card-header">
                 <h2 class="card-title"><i class="fas fa-sun"></i> <span data-i18n="statistics.todayOverview">今日概览</span></h2>
-                <input type="date" class="form-control" id="overview-date" style="width: auto; max-width: 180px;">
+                <input type="date" id="overview-date">
             </div>
             <div class="stats-grid" style="margin-bottom: 0;">
                 <div class="card" style="text-align: center; padding: 30px;">
@@ -198,8 +198,8 @@
                 try {
                     const date = this.selectedDate;
                     
-                    // 使用 range 接口获取指定日期的数据
-                    const rangeData = await API.statistics.getRange(UserState.getUserId(), date, date);
+                    // 使用 range 接口获取指定日期的数据（正确传参：start, end）
+                    const rangeData = await API.statistics.getRange(date, date);
                     const dayStats = rangeData && rangeData.length > 0 ? rangeData[0] : {};
                     
                     // 获取总览数据（任务相关）
