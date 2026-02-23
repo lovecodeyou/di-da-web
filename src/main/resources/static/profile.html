@@ -465,13 +465,29 @@
                     }
                 });
                 
-                $('#btn-apply-url').on('click', () => {
+                $('#btn-apply-url').on('click', async () => {
                     const url = $('#external-avatar-url').val().trim();
                     if (url) {
                         this.avatarUrl = url;
                         this.updateAvatarPreview();
                         $('#url-modal').removeClass('active');
-                        Utils.showToast('头像已更新，请保存修改', 'success');
+                        try {
+                            await API.users.update(this.user.id, { avatar: this.avatarUrl });
+                            if (this.user) {
+                                this.user.avatar = this.avatarUrl;
+                                localStorage.setItem('user', JSON.stringify(this.user));
+                                const avatarEl = $('.user-avatar');
+                                if (this.user.avatar) {
+                                    const avatarSrc = this.user.avatar + (this.user.avatar.includes('?') ? '&' : '?') + 't=' + Date.now();
+                                    avatarEl.html(`<img src="${avatarSrc}" alt="头像" style="width:100%;height:100%;object-fit:cover;border-radius:50%;" onerror="this.parentElement.innerHTML='${(this.user.nickname || this.user.username).charAt(0).toUpperCase()}'">`);
+                                } else {
+                                    avatarEl.text((this.user.nickname || this.user.username).charAt(0).toUpperCase());
+                                }
+                            }
+                            Utils.showToast('头像已更新并保存', 'success');
+                        } catch (e) {
+                            Utils.showToast('保存失败：' + (e.message || '请稍后重试'), 'error');
+                        }
                     } else {
                         Utils.showToast('请输入有效的图片URL', 'error');
                     }
