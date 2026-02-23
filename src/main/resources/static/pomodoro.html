@@ -42,6 +42,7 @@
             <!-- 番茄钟 -->
             <div class="pomodoro-timer">
                 <div class="pomodoro-progress"></div>
+                <div class="pomodoro-task-name" id="timer-task-name"></div>
                 <div class="pomodoro-time" id="timer-display">25:00</div>
                 <div class="pomodoro-status" id="timer-status">准备专注</div>
             </div>
@@ -350,12 +351,12 @@
                     $('#btn-start').hide();
                     $('#btn-stop').show();
                     $('#timer-status').text('专注中...');
+                    $('#timer-task-name').text(taskName || '');
                     
                     if (this.selectedNoise !== 'none') {
                         this.playWhiteNoise();
                     }
                     
-                    // 请求浏览器通知权限
                     if ('Notification' in window && Notification.permission === 'default') {
                         Notification.requestPermission();
                     }
@@ -601,6 +602,7 @@
                 $('#btn-start').show();
                 $('#btn-stop').hide();
                 $('#timer-status').text('准备专注');
+                $('#timer-task-name').text('');
                 $('#timer-display').text(Utils.formatCountdown(this.totalSeconds));
                 $('.pomodoro-progress').css('transform', 'rotate(0deg)');
             },
