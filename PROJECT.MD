@@ -494,9 +494,9 @@ mvn spring-boot:run
 ```
 
 #### Step 5: 访问应用
-- 登录页面：http://localhost:8080/login.html
-- 应用首页：http://localhost:8080（会自动跳转登录页）
-- API文档：http://localhost:8080/doc.html
+- 登录页面：http://localhost:9090/login.html
+- 应用首页：http://localhost:9090（会自动跳转登录页）
+- API文档：http://localhost:9090/doc.html
 
 ### 6.3 开发规范
 
@@ -581,7 +581,7 @@ java -Dloader.path=lib -jar dida-web-1.0.0.jar
 docker build -t dida-web:latest .
 
 # 运行容器
-docker run -d -p 8080:8080 --name dida-web \
+docker run -d -p 9090:9090 --name dida-web \
   -e MYSQL_HOST=host.docker.internal \
   -e MYSQL_PASSWORD=your_password \
   dida-web:latest
@@ -612,7 +612,7 @@ export FILE_UPLOAD_PATH=/data/uploads
 
 ## 八、API文档
 
-启动项目后访问 Swagger文档：http://localhost:8080/doc.html
+启动项目后访问 Swagger文档：http://localhost:9090/doc.html
 
 ### 主要API端点
 

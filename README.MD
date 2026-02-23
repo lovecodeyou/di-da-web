@@ -208,9 +208,9 @@ mvn spring-boot:run
 
 5. **访问应用**
 
-- 登录页面：http://localhost:8080/login.html
-- 应用首页：http://localhost:8080
-- API文档：http://localhost:8080/doc.html
+- 登录页面：http://localhost:9090/login.html
+- 应用首页：http://localhost:9090
+- API文档：http://localhost:9090/doc.html
 
 ---
 
@@ -293,7 +293,7 @@ chore: 构建/工具相关
 ## 📚 相关文档
 
 - [PROJECT.MD](./PROJECT.MD) - 详细的项目文档和开发指南
-- [API文档](http://localhost:8080/doc.html) - 启动项目后访问
+- [API文档](http://localhost:9090/doc.html) - 启动项目后访问
 
 ---
 
