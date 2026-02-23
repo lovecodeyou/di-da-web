@@ -1,0 +1,34 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<databaseChangeLog
+    xmlns="http://www.liquibase.org/xml/ns/dbchangelog"
+    xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+    xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog
+    http://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-4.24.xsd">
+    
+    <changeSet id="013-1" author="dida">
+        <insert tableName="version_history">
+            <column name="version" value="1.4.0"/>
+            <column name="release_date" value="2026-02-23"/>
+            <column name="title" value="国际化与安全增强版本"/>
+            <column name="content" value="新增：国际化支持（i18n模块）
+支持中文/英文双语切换
+语言设置持久化存储
+所有页面添加语言切换按钮
+翻译覆盖：登录、任务、习惯、番茄钟、统计、提醒、个人信息等模块
+新增：安全增强功能
+用户名格式验证（3-20位字母数字下划线）
+密码强度验证（至少6位）
+登录失败次数限制（5次失败锁定10分钟）
+任务CRUD操作添加完整权限验证
+数据字段长度验证和安全控制
+优化：登录页面添加语言切换器
+优化：统一各页面导航栏国际化支持"/>
+            <column name="type" value="1"/>
+            <column name="status" value="1"/>
+            <column name="created_at" value="2026-02-23 00:00:00"/>
+            <column name="updated_at" value="2026-02-23 00:00:00"/>
+            <column name="deleted" value="0"/>
+        </insert>
+    </changeSet>
+    
+</databaseChangeLog>
