@@ -66,12 +66,14 @@ const Utils = {
     
     // 显示提示
     showToast(message, type = 'info') {
+        const safeMessage = message && String(message).trim() ? String(message) : '操作成功';
         const toast = $(`
             <div class="toast toast-${type}">
                 <i class="fas fa-${type === 'success' ? 'check-circle' : type === 'error' ? 'exclamation-circle' : 'info-circle'}"></i>
-                <span>${message}</span>
+                <span style="color:#333;font-size:0.95rem;"></span>
             </div>
         `);
+        toast.find('span').text(safeMessage);
         
         if (!$('#toast-container').length) {
             $('body').append('<div id="toast-container"></div>');
@@ -544,18 +546,29 @@ $(document).ready(function() {
     $(`.nav-menu a[href="${currentPage}"]`).addClass('active');
     
     // 更新用户信息显示
+    const updateNavUser = (currentUser) => {
+        if (!currentUser) {
+            return;
+        }
+        $('.user-name').text(currentUser.nickname || currentUser.username);
+        const avatarEl = $('.user-avatar');
+        if (currentUser.avatar) {
+            const avatarSrc = currentUser.avatar + (currentUser.avatar.includes('?') ? '&' : '?') + 't=' + Date.now();
+            avatarEl.html(`<img src="${avatarSrc}" alt="头像" style="width:100%;height:100%;object-fit:cover;border-radius:50%;" onerror="this.parentElement.innerHTML='${(currentUser.nickname || currentUser.username).charAt(0).toUpperCase()}'">`);
+        } else {
+            avatarEl.text((currentUser.nickname || currentUser.username).charAt(0).toUpperCase());
+        }
+    };
+    
     const user = Auth.getUser();
     if (user) {
-        // 更新导航栏用户名
-        $('.user-name').text(user.nickname || user.username);
-        
-        // 更新用户头像
-        const avatarEl = $('.user-avatar');
-        if (user.avatar) {
-            avatarEl.html(`<img src="${user.avatar}" alt="头像" style="width:100%;height:100%;object-fit:cover;border-radius:50%;" onerror="this.parentElement.innerHTML='${(user.nickname || user.username).charAt(0).toUpperCase()}'">`);
-        } else {
-            avatarEl.text((user.nickname || user.username).charAt(0).toUpperCase());
-        }
+        updateNavUser(user);
+        API.users.getMe()
+            .then((freshUser) => {
+                Auth.setAuth(Auth.getToken(), freshUser);
+                updateNavUser(freshUser);
+            })
+            .catch(() => {});
     }
     
     // 添加Toast样式

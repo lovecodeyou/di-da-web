@@ -1,7 +1,10 @@
 package com.dida.controller;
 
+import com.dida.entity.User;
+import com.dida.mapper.UserMapper;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.tags.Tag;
+import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.http.ResponseEntity;
@@ -22,6 +25,7 @@ import java.util.UUID;
 @Tag(name = "文件上传", description = "文件上传相关接口")
 @RestController
 @RequestMapping("/api/upload")
+@RequiredArgsConstructor
 public class FileUploadController {
     
     @Value("${file.upload.path:./uploads}")
@@ -31,6 +35,8 @@ public class FileUploadController {
     
     @Value("${file.upload.max-size:5242880}")
     private long maxFileSize;
+
+    private final UserMapper userMapper;
     
     private static final String[] ALLOWED_IMAGE_TYPES = {"image/jpeg", "image/png", "image/gif", "image/webp"};
     
@@ -83,6 +89,13 @@ public class FileUploadController {
             file.transferTo(filePath.toAbsolutePath().toFile());
             
             String avatarUrl = "/uploads/avatars/" + newFilename;
+
+            User user = userMapper.selectById(userId);
+            if (user == null) {
+                return ResponseEntity.notFound().build();
+            }
+            user.setAvatar(avatarUrl);
+            userMapper.updateById(user);
             
             log.info("用户 {} 上传头像成功: {}", userId, avatarUrl);
             
