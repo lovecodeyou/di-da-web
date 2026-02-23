@@ -22,10 +22,18 @@ if not exist "lib" (
     exit /b 1
 )
 
+if not exist "config" (
+    echo [警告] 找不到 config 目录，将使用内置配置
+    set CONFIG_OPT=
+) else (
+    echo [信息] 使用 config 目录下的外部配置文件
+    set CONFIG_OPT=--spring.config.location=classpath:/,file:./config/
+)
+
 echo [信息] 正在启动应用...
 echo [信息] Java参数: %JAVA_OPTS%
 echo.
 
-java %JAVA_OPTS% -Dloader.path=lib -jar %APP_NAME%
+java %JAVA_OPTS% -Dloader.path=lib -jar %APP_NAME% %CONFIG_OPT%
 
 pause
