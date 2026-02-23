@@ -108,7 +108,7 @@
         <div class="container">
             <div class="free-banner-content">
                 <i class="fas fa-gift"></i>
-                <span><strong>TaskFlow 完全免费</strong> · 无广告 · 无隐藏收费 · 所有功能永久开放</span>
+                <span data-i18n-html="common.freeBanner"><strong>TaskFlow 完全免费</strong> · 无广告 · 无隐藏收费 · 所有功能永久开放</span>
             </div>
         </div>
     </div>
@@ -220,7 +220,7 @@
                     this.reminders = await API.reminders.getAll(UserState.getUserId());
                     this.renderReminders();
                 } catch (e) {
-                    Utils.showToast('加载提醒失败', 'error');
+                    Utils.showToast(t('reminders.loadFailed'), 'error');
                 }
             },
             
@@ -239,10 +239,15 @@
                 
                 $('#empty-state').hide();
                 
+                const isEnglish = typeof I18n !== 'undefined' && I18n.getLang() === 'en';
+                const notSetText = isEnglish ? 'Not set' : '未设置';
+                
                 const html = filtered.map(reminder => {
                     const iconClass = this.getTypeIcon(reminder.reminderType);
                     const typeName = this.getTypeName(reminder.reminderType);
-                    const timeStr = reminder.reminderTime ? Utils.formatDate(reminder.reminderTime, 'MM-DD HH:mm') : '未设置';
+                    const timeStr = reminder.reminderTime ? Utils.formatDate(reminder.reminderTime, 'MM-DD HH:mm') : notSetText;
+                    const persistentText = isEnglish ? 'Persistent' : '持续';
+                    const reviewText = isEnglish ? `Review #${reminder.ebbinghausStage + 1}` : `第${reminder.ebbinghausStage + 1}次复习`;
                     
                     return `
                         <div class="reminder-item" data-id="${reminder.id}">
@@ -253,8 +258,8 @@
                                 <div class="reminder-title">${typeName}</div>
                                 <div class="reminder-time">
                                     <i class="fas fa-clock"></i> ${timeStr}
-                                    ${reminder.persistent ? '<span style="color: var(--danger-color);"><i class="fas fa-volume-up"></i> 持续</span>' : ''}
-                                    ${reminder.reminderType === 'EBBINGHAUS' ? `<span>第${reminder.ebbinghausStage + 1}次复习</span>` : ''}
+                                    ${reminder.persistent ? `<span style="color: var(--danger-color);"><i class="fas fa-volume-up"></i> ${persistentText}</span>` : ''}
+                                    ${reminder.reminderType === 'EBBINGHAUS' ? `<span>${reviewText}</span>` : ''}
                                     ${reminder.reminderType === 'LOCATION' ? `<span><i class="fas fa-map-marker-alt"></i> ${reminder.locationName}</span>` : ''}
                                 </div>
                             </div>
@@ -284,13 +289,19 @@
             },
             
             getTypeName(type) {
-                const names = {
+                const isEnglish = typeof I18n !== 'undefined' && I18n.getLang() === 'en';
+                const names = isEnglish ? {
+                    ONCE: 'One-time',
+                    REPEAT: 'Recurring',
+                    EBBINGHAUS: 'Ebbinghaus',
+                    LOCATION: 'Location'
+                } : {
                     ONCE: '单次提醒',
                     REPEAT: '重复提醒',
                     EBBINGHAUS: '艾宾浩斯提醒',
                     LOCATION: '位置提醒'
                 };
-                return names[type] || '提醒';
+                return names[type] || (isEnglish ? 'Reminder' : '提醒');
             },
             
             getTypeColor(type) {
@@ -351,13 +362,13 @@
                     if (action === 'edit') {
                         this.openModal(id);
                     } else if (action === 'delete') {
-                        if (await Utils.confirm('确定删除此提醒？')) {
+                        if (await Utils.confirm(t('reminders.confirmDelete'))) {
                             try {
                                 await API.reminders.delete(id);
-                                Utils.showToast('提醒已删除', 'success');
+                                Utils.showToast(t('reminders.reminderDeleted'), 'success');
                                 this.loadReminders();
                             } catch (err) {
-                                Utils.showToast('删除失败', 'error');
+                                Utils.showToast(t('reminders.deleteFailed'), 'error');
                             }
                         }
                     }
@@ -428,15 +439,15 @@
                 try {
                     if (id) {
                         await API.reminders.update(id, reminder);
-                        Utils.showToast('提醒已更新', 'success');
+                        Utils.showToast(t('reminders.reminderUpdated'), 'success');
                     } else {
                         await API.reminders.create(reminder);
-                        Utils.showToast('提醒已创建', 'success');
+                        Utils.showToast(t('reminders.reminderCreated'), 'success');
                     }
                     $('#reminder-modal').removeClass('active');
                     this.loadReminders();
                 } catch (e) {
-                    Utils.showToast('保存失败', 'error');
+                    Utils.showToast(t('reminders.saveFailed'), 'error');
                 }
             }
         };

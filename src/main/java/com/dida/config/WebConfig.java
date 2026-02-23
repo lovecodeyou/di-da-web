@@ -1,10 +1,13 @@
 package com.dida.config;
 
 import org.springframework.context.annotation.Configuration;
+import org.springframework.http.CacheControl;
 import org.springframework.web.servlet.config.annotation.CorsRegistry;
 import org.springframework.web.servlet.config.annotation.ResourceHandlerRegistry;
 import org.springframework.web.servlet.config.annotation.ViewControllerRegistry;
 import org.springframework.web.servlet.config.annotation.WebMvcConfigurer;
+
+import java.util.concurrent.TimeUnit;
 
 /**
  * Web配置
@@ -23,8 +26,16 @@ public class WebConfig implements WebMvcConfigurer {
     
     @Override
     public void addResourceHandlers(ResourceHandlerRegistry registry) {
+        // 静态资源 - 添加长期缓存
         registry.addResourceHandler("/**")
-            .addResourceLocations("classpath:/static/");
+            .addResourceLocations("classpath:/static/")
+            .setCacheControl(CacheControl.maxAge(7, TimeUnit.DAYS).cachePublic());
+        
+        // 上传的文件（头像等）- 添加缓存但时间较短，方便更新
+        registry.addResourceHandler("/uploads/**")
+            .addResourceLocations("file:./uploads/")
+            .setCacheControl(CacheControl.maxAge(1, TimeUnit.DAYS).cachePublic());
+        
         // Knife4j静态资源
         registry.addResourceHandler("doc.html")
             .addResourceLocations("classpath:/META-INF/resources/");

@@ -66,7 +66,7 @@
         <div class="card">
             <div class="card-header">
                 <h2 class="card-title"><i class="fas fa-sun"></i> <span data-i18n="statistics.todayOverview">今日概览</span></h2>
-                <span class="text-muted" id="today-date"></span>
+                <input type="date" class="form-control" id="overview-date" style="width: auto; max-width: 180px;">
             </div>
             <div class="stats-grid" style="margin-bottom: 0;">
                 <div class="card" style="text-align: center; padding: 30px;">
@@ -131,7 +131,7 @@
         <div class="container">
             <div class="free-banner-content">
                 <i class="fas fa-gift"></i>
-                <span><strong>TaskFlow 完全免费</strong> · 无广告 · 无隐藏收费 · 所有功能永久开放</span>
+                <span data-i18n-html="common.freeBanner"><strong>TaskFlow 完全免费</strong> · 无广告 · 无隐藏收费 · 所有功能永久开放</span>
             </div>
         </div>
     </div>
@@ -168,19 +168,20 @@
             overview: {},
             weeklyTrend: [],
             exportType: null,
+            selectedDate: Utils.today(),
+            weeklyChart: null,
+            focusChart: null,
             
             init() {
+                this.setDefaultDate();
                 this.loadOverview();
                 this.loadWeeklyTrend();
                 this.bindEvents();
-                this.setTodayDate();
                 this.setDefaultExportDates();
             },
             
-            setTodayDate() {
-                const today = new Date();
-                const options = { year: 'numeric', month: 'long', day: 'numeric', weekday: 'long' };
-                $('#today-date').text(today.toLocaleDateString('zh-CN', options));
+            setDefaultDate() {
+                $('#overview-date').val(this.selectedDate);
             },
             
             setDefaultExportDates() {
@@ -195,63 +196,94 @@
             
             async loadOverview() {
                 try {
+                    const date = this.selectedDate;
+                    
+                    // 使用 range 接口获取指定日期的数据
+                    const rangeData = await API.statistics.getRange(UserState.getUserId(), date, date);
+                    const dayStats = rangeData && rangeData.length > 0 ? rangeData[0] : {};
+                    
+                    // 获取总览数据（任务相关）
                     this.overview = await API.statistics.getOverview(UserState.getUserId());
                     
                     $('#stat-total-tasks').text(this.overview.totalTasks || 0);
                     $('#stat-completed-tasks').text(this.overview.completedTasks || 0);
-                    // 支持小数显示
                     const weekFocus = parseFloat(this.overview.weekFocusMinutes) || 0;
                     $('#stat-focus-minutes').text(weekFocus.toFixed(2));
                     $('#stat-completion-rate').text(Math.round(this.overview.taskCompletionRate || 0) + '%');
                     
-                    // 今日专注分钟支持小数
-                    const todayFocus = parseFloat(this.overview.todayFocusMinutes) || 0;
-                    $('#today-focus').text(todayFocus.toFixed(2));
-                    $('#today-habits').text(this.overview.todayHabitsChecked || 0);
-                    $('#today-tasks').text(this.overview.todayTasksCompleted || 0);
+                    // 指定日期的专注、打卡、任务数据
+                    const focusMinutes = parseFloat(dayStats.focusMinutes) || 0;
+                    $('#today-focus').text(focusMinutes.toFixed(2));
+                    $('#today-habits').text(dayStats.habitsChecked || 0);
+                    $('#today-tasks').text(dayStats.tasksCompleted || 0);
                 } catch (e) {
-                    Utils.showToast('加载统计数据失败', 'error');
+                    console.error('加载统计数据失败', e);
+                    Utils.showToast(t('statistics.loadFailed'), 'error');
                 }
             },
             
             async loadWeeklyTrend() {
                 try {
                     this.weeklyTrend = await API.statistics.getWeeklyTrend(UserState.getUserId());
-                    this.renderWeeklyChart();
-                    this.renderFocusChart();
+                    console.log('Weekly trend data:', this.weeklyTrend);
+                    
+                    if (this.weeklyTrend && this.weeklyTrend.length > 0) {
+                        this.renderWeeklyChart();
+                        this.renderFocusChart();
+                    } else {
+                        // 显示空状态
+                        const isEnglish = typeof I18n !== 'undefined' && I18n.getLang() === 'en';
+                        const noDataText = isEnglish ? 'No data this week' : '暂无本周数据';
+                        const noFocusText = isEnglish ? 'No focus data' : '暂无专注数据';
+                        $('#weekly-chart').parent().html(`<div class="empty-state" style="padding: 40px; text-align: center; color: var(--text-muted);"><i class="fas fa-chart-bar" style="font-size: 48px; margin-bottom: 10px;"></i><p>${noDataText}</p></div>`);
+                        $('#focus-chart').parent().html(`<div class="empty-state" style="padding: 40px; text-align: center; color: var(--text-muted);"><i class="fas fa-chart-line" style="font-size: 48px; margin-bottom: 10px;"></i><p>${noFocusText}</p></div>`);
+                    }
                 } catch (e) {
                     console.error('加载趋势数据失败', e);
                 }
             },
             
             renderWeeklyChart() {
-                const ctx = document.getElementById('weekly-chart').getContext('2d');
+                const ctx = document.getElementById('weekly-chart');
+                if (!ctx) return;
+                
+                // 销毁旧图表
+                if (this.weeklyChart) {
+                    this.weeklyChart.destroy();
+                }
+                
+                const isEnglish = typeof I18n !== 'undefined' && I18n.getLang() === 'en';
+                const locale = isEnglish ? 'en-US' : 'zh-CN';
                 
                 const labels = this.weeklyTrend.map(d => {
                     const date = new Date(d.date);
-                    return date.toLocaleDateString('zh-CN', { month: 'short', day: 'numeric' });
+                    return date.toLocaleDateString(locale, { month: 'short', day: 'numeric' });
                 });
                 
-                new Chart(ctx, {
+                const focusLabel = isEnglish ? 'Focus Minutes' : '专注分钟';
+                const tasksLabel = isEnglish ? 'Completed Tasks' : '完成任务';
+                const habitsLabel = isEnglish ? 'Habit Check-ins' : '习惯打卡';
+                
+                this.weeklyChart = new Chart(ctx.getContext('2d'), {
                     type: 'bar',
                     data: {
                         labels: labels,
                         datasets: [
                             {
-                                label: '专注分钟',
-                                data: this.weeklyTrend.map(d => d.focusMinutes),
+                                label: focusLabel,
+                                data: this.weeklyTrend.map(d => d.focusMinutes || 0),
                                 backgroundColor: 'rgba(30, 136, 229, 0.7)',
                                 borderRadius: 8
                             },
                             {
-                                label: '完成任务',
-                                data: this.weeklyTrend.map(d => d.tasksCompleted),
+                                label: tasksLabel,
+                                data: this.weeklyTrend.map(d => d.tasksCompleted || 0),
                                 backgroundColor: 'rgba(76, 175, 80, 0.7)',
                                 borderRadius: 8
                             },
                             {
-                                label: '习惯打卡',
-                                data: this.weeklyTrend.map(d => d.habitsChecked),
+                                label: habitsLabel,
+                                data: this.weeklyTrend.map(d => d.habitsChecked || 0),
                                 backgroundColor: 'rgba(255, 152, 0, 0.7)',
                                 borderRadius: 8
                             }
@@ -284,20 +316,31 @@
             },
             
             renderFocusChart() {
-                const ctx = document.getElementById('focus-chart').getContext('2d');
+                const ctx = document.getElementById('focus-chart');
+                if (!ctx) return;
+                
+                // 销毁旧图表
+                if (this.focusChart) {
+                    this.focusChart.destroy();
+                }
+                
+                const isEnglish = typeof I18n !== 'undefined' && I18n.getLang() === 'en';
+                const locale = isEnglish ? 'en-US' : 'zh-CN';
                 
                 const labels = this.weeklyTrend.map(d => {
                     const date = new Date(d.date);
-                    return date.toLocaleDateString('zh-CN', { weekday: 'short' });
+                    return date.toLocaleDateString(locale, { weekday: 'short' });
                 });
                 
-                new Chart(ctx, {
+                const focusLabel = isEnglish ? 'Focus Duration (min)' : '专注时长 (分钟)';
+                
+                this.focusChart = new Chart(ctx.getContext('2d'), {
                     type: 'line',
                     data: {
                         labels: labels,
                         datasets: [{
-                            label: '专注时长 (分钟)',
-                            data: this.weeklyTrend.map(d => d.focusMinutes),
+                            label: focusLabel,
+                            data: this.weeklyTrend.map(d => d.focusMinutes || 0),
                             borderColor: 'rgb(30, 136, 229)',
                             backgroundColor: 'rgba(30, 136, 229, 0.1)',
                             fill: true,
@@ -332,6 +375,12 @@
             },
             
             bindEvents() {
+                // 日期选择变化
+                $('#overview-date').on('change', (e) => {
+                    this.selectedDate = e.target.value;
+                    this.loadOverview();
+                });
+                
                 // 导出按钮
                 $('#export-habits').on('click', () => {
                     API.export.habits(UserState.getUserId());
@@ -362,7 +411,7 @@
                     const end = $('#export-end').val();
                     
                     if (!start || !end) {
-                        Utils.showToast('请选择日期范围', 'error');
+                        Utils.showToast(t('statistics.selectDateRange'), 'error');
                         return;
                     }
                     
@@ -375,7 +424,7 @@
                     }
                     
                     $('#export-modal').removeClass('active');
-                    Utils.showToast('正在导出...', 'info');
+                    Utils.showToast(t('statistics.exporting'), 'info');
                 });
                 
                 // 点击模态框外部关闭

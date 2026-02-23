@@ -151,7 +151,7 @@
         <div class="container">
             <div class="free-banner-content">
                 <i class="fas fa-gift"></i>
-                <span><strong>TaskFlow 完全免费</strong> · 无广告 · 无隐藏收费 · 所有功能永久开放</span>
+                <span data-i18n-html="common.freeBanner"><strong>TaskFlow 完全免费</strong> · 无广告 · 无隐藏收费 · 所有功能永久开放</span>
             </div>
         </div>
     </div>
@@ -757,7 +757,7 @@
                     this.renderHabits();
                     this.updateStats();
                 } catch (e) {
-                    Utils.showToast('加载习惯失败', 'error');
+                    Utils.showToast(t('habits.loadFailed'), 'error');
                 }
             },
             
@@ -811,7 +811,7 @@
                             </div>
                             <div class="habit-name">${this.escapeHtml(habit.name)}</div>
                             <div class="habit-streak">
-                                ${isChecked ? '已打卡' : `连续 ${habit.currentStreak || 0} 天`}
+                                ${isChecked ? t('habits.checked') : t('habits.consecutiveDays', { days: habit.currentStreak || 0 })}
                             </div>
                             <button class="habit-checkin-btn ${isChecked ? 'checked' : ''}" data-id="${habit.id}">
                                 <i class="fas fa-check"></i>
@@ -830,7 +830,14 @@
                 const year = this.currentYear;
                 const month = this.currentMonth;
                 
-                $('#calendar-title').text(`${year}年${month}月`);
+                // 日历标题使用国际化
+                const isEnglish = typeof I18n !== 'undefined' && I18n.getLang() === 'en';
+                if (isEnglish) {
+                    const monthNames = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+                    $('#calendar-title').text(`${monthNames[month - 1]} ${year}`);
+                } else {
+                    $('#calendar-title').text(`${year}年${month}月`);
+                }
                 
                 const firstDay = new Date(year, month - 1, 1);
                 const lastDay = new Date(year, month, 0);
@@ -838,8 +845,10 @@
                 
                 let html = '';
                 
-                // 星期标题
-                const weekDays = ['一', '二', '三', '四', '五', '六', '日'];
+                // 星期标题 - 使用国际化
+                const weekDays = isEnglish 
+                    ? ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun']
+                    : ['一', '二', '三', '四', '五', '六', '日'];
                 weekDays.forEach(day => {
                     html += `<div class="calendar-day-header">${day}</div>`;
                 });
@@ -975,7 +984,7 @@
                         // 获取习惯信息
                         const habit = this.habits.find(h => h.id === this.selectedHabitId);
                         if (!habit) {
-                            $('#checkin-log-content').html('<p class="empty-log">习惯信息不存在</p>');
+                            $('#checkin-log-content').html(`<p class="empty-log">${t('habits.habitNotFound')}</p>`);
                             return;
                         }
                         
@@ -987,7 +996,7 @@
                         console.log('获取习惯打卡日志:', this.selectedHabitId, checkins);
                         
                         if (checkins.length === 0) {
-                            $('#checkin-log-content').html('<p class="empty-log">本月暂无打卡记录</p>');
+                            $('#checkin-log-content').html(`<p class="empty-log">${t('habits.noCheckinRecords')}</p>`);
                             return;
                         }
                         
@@ -1003,19 +1012,19 @@
                             let moodIcon = '';
                             switch (c.mood) {
                                 case 'great':
-                                    moodIcon = '😊 很棒';
+                                    moodIcon = t('habits.moodGreat');
                                     break;
                                 case 'good':
-                                    moodIcon = '🙂 还行';
+                                    moodIcon = t('habits.moodGood');
                                     break;
                                 case 'normal':
-                                    moodIcon = '😐 一般';
+                                    moodIcon = t('habits.moodNormal');
                                     break;
                                 case 'tired':
-                                    moodIcon = '😫 累了';
+                                    moodIcon = t('habits.moodTired');
                                     break;
                                 default:
-                                    moodIcon = '😐 一般';
+                                    moodIcon = t('habits.moodNormal');
                             }
                             
                             return `
@@ -1037,33 +1046,33 @@
                             console.log('获取日期打卡记录:', this.selectedDate, checkins);
                             
                             if (checkins.length === 0) {
-                                $('#checkin-log-content').html(`<p class="empty-log">${this.selectedDate} 暂无打卡记录</p>`);
+                                $('#checkin-log-content').html(`<p class="empty-log">${this.selectedDate} ${t('habits.noCheckinRecords')}</p>`);
                                 return;
                             }
                             
                             // 渲染打卡日志
                             const html = checkins.map(c => {
                                 const habit = this.habits.find(h => h.id === c.habitId);
-                                const habitName = habit ? habit.name : '未知习惯';
+                                const habitName = habit ? habit.name : 'Unknown';
                                 const checkinTime = c.checkinTime || '';
                                 
                                 // 心情图标
                                 let moodIcon = '';
                                 switch (c.mood) {
                                     case 'great':
-                                        moodIcon = '😊 很棒';
+                                        moodIcon = t('habits.moodGreat');
                                         break;
                                     case 'good':
-                                        moodIcon = '🙂 还行';
+                                        moodIcon = t('habits.moodGood');
                                         break;
                                     case 'normal':
-                                        moodIcon = '😐 一般';
+                                        moodIcon = t('habits.moodNormal');
                                         break;
                                     case 'tired':
-                                        moodIcon = '😫 累了';
+                                        moodIcon = t('habits.moodTired');
                                         break;
                                     default:
-                                        moodIcon = '😐 一般';
+                                        moodIcon = t('habits.moodNormal');
                                 }
                                 
                                 return `
@@ -1080,17 +1089,17 @@
                                 `;
                             }).join('');
                             
-                            $('#checkin-log-content').html(`<h4 style="margin-bottom: 15px; color: #1e88e5;">${this.selectedDate} 的打卡记录</h4>` + html);
+                            $('#checkin-log-content').html(`<h4 style="margin-bottom: 15px; color: #1e88e5;">${this.selectedDate}</h4>` + html);
                         } catch (error) {
                             console.error('获取日期打卡记录失败:', error);
-                            $('#checkin-log-content').html('<p class="empty-log">加载打卡记录失败</p>');
+                            $('#checkin-log-content').html(`<p class="empty-log">${t('habits.loadCheckinFailed')}</p>`);
                         }
                     } else {
-                        $('#checkin-log-content').html('<p class="empty-log">请选择一个习惯或点击日历中的日期查看打卡日志</p>');
+                        $('#checkin-log-content').html(`<p class="empty-log">${t('habits.selectHabitOrDate')}</p>`);
                     }
                 } catch (e) {
                     console.error('加载打卡日志失败:', e);
-                    $('#checkin-log-content').html('<p class="empty-log">加载打卡日志失败</p>');
+                    $('#checkin-log-content').html(`<p class="empty-log">${t('habits.loadCheckinFailed')}</p>`);
                 }
             },
             
@@ -1187,13 +1196,15 @@
                     
                     try {
                         await API.habits.checkin(this.currentCheckinHabitId, note, mood);
-                        Utils.showToast('打卡成功！', 'success');
+                        Utils.showToast(t('habits.checkinSuccess'), 'success');
                         $('#checkin-modal').removeClass('active');
                         this.loadHabits();
                         this.loadTodayCheckins();
                         this.loadCalendarData();
+                        // 自动刷新打卡日志
+                        this.loadCheckinLog();
                     } catch (e) {
-                        Utils.showToast('打卡失败', 'error');
+                        Utils.showToast(t('habits.checkinFailed'), 'error');
                     }
                 });
                 
@@ -1202,11 +1213,11 @@
                     const id = $(e.currentTarget).data('id');
                     try {
                         await API.habits.createFromTemplate(id, UserState.getUserId());
-                        Utils.showToast('习惯已添加', 'success');
+                        Utils.showToast(t('habits.habitAdded'), 'success');
                         $('#template-modal').removeClass('active');
                         this.loadHabits();
                     } catch (err) {
-                        Utils.showToast('添加失败', 'error');
+                        Utils.showToast(t('habits.addFailed'), 'error');
                     }
                 });
                 
@@ -1255,14 +1266,14 @@
                     const id = $(e.currentTarget).data('id');
                     const habitName = $(e.currentTarget).closest('.habit-card').find('.habit-name').text();
                     
-                    if (await Utils.confirm(`确定要删除习惯 "${habitName}" 吗？`)) {
+                    if (await Utils.confirm(t('habits.confirmDeleteHabit', { name: habitName }))) {
                         try {
                             await API.habits.delete(id);
-                            Utils.showToast('习惯已删除', 'success');
+                            Utils.showToast(t('habits.habitDeleted'), 'success');
                             this.loadHabits();
                             this.loadTodayCheckins();
                         } catch (err) {
-                            Utils.showToast('删除失败', 'error');
+                            Utils.showToast(t('habits.deleteFailed'), 'error');
                         }
                     }
                 });
@@ -1317,14 +1328,14 @@
                             this.editHabit(habit);
                             break;
                         case 'delete':
-                            if (await Utils.confirm(`确定要删除习惯 "${habit.name}" 吗？`)) {
+                            if (await Utils.confirm(t('habits.confirmDeleteHabit', { name: habit.name }))) {
                                 try {
                                     await API.habits.delete(habitId);
-                                    Utils.showToast('习惯已删除', 'success');
+                                    Utils.showToast(t('habits.habitDeleted'), 'success');
                                     this.loadHabits();
                                     this.loadTodayCheckins();
                                 } catch (err) {
-                                    Utils.showToast('删除失败', 'error');
+                                    Utils.showToast(t('habits.deleteFailed'), 'error');
                                 }
                             }
                             break;
@@ -1333,7 +1344,7 @@
             },
             
             editHabit(habit) {
-                $('#modal-title').text('编辑习惯');
+                $('#modal-title').text(t('habits.editHabit'));
                 $('#habit-id').val(habit.id);
                 $('#habit-name').val(habit.name);
                 $('#habit-description').val(habit.description || '');
@@ -1351,7 +1362,7 @@
             },
             
             openModal() {
-                $('#modal-title').text('添加习惯');
+                $('#modal-title').text(t('habits.addHabit'));
                 $('#habit-form')[0].reset();
                 $('#habit-id').val('');
                 this.selectedIcon = 'fas fa-star';
@@ -1390,22 +1401,22 @@
                 };
                 
                 if (!habit.name) {
-                    Utils.showToast('请输入习惯名称', 'error');
+                    Utils.showToast(t('habits.nameRequired'), 'error');
                     return;
                 }
                 
                 try {
                     if (id) {
                         await API.habits.update(id, habit);
-                        Utils.showToast('习惯已更新', 'success');
+                        Utils.showToast(t('habits.habitUpdated'), 'success');
                     } else {
                         await API.habits.create(habit);
-                        Utils.showToast('习惯已创建', 'success');
+                        Utils.showToast(t('habits.habitCreated'), 'success');
                     }
                     $('#habit-modal').removeClass('active');
                     this.loadHabits();
                 } catch (e) {
-                    Utils.showToast('保存失败', 'error');
+                    Utils.showToast(t('habits.saveFailed'), 'error');
                 }
             },
             

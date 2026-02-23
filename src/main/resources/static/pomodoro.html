@@ -54,6 +54,12 @@
                 <button class="btn btn-primary btn-lg" id="btn-start">
                     <i class="fas fa-play"></i> <span data-i18n="pomodoro.startFocus">开始专注</span>
                 </button>
+                <button class="btn btn-warning btn-lg" id="btn-pause" style="display: none;">
+                    <i class="fas fa-pause"></i> <span data-i18n="pomodoro.pause">暂停</span>
+                </button>
+                <button class="btn btn-primary btn-lg" id="btn-resume" style="display: none;">
+                    <i class="fas fa-play"></i> <span data-i18n="pomodoro.resume">继续</span>
+                </button>
                 <button class="btn btn-danger btn-lg" id="btn-stop" style="display: none;">
                     <i class="fas fa-stop"></i> <span data-i18n="pomodoro.stop">结束</span>
                 </button>
@@ -167,6 +173,7 @@
             totalSeconds: 25 * 60,
             remainingSeconds: 25 * 60,
             isRunning: false,
+            isPaused: false,
             isFocus: true,
             currentSessionId: null,
             settings: { focusDuration: 25, breakDuration: 5, longBreakDuration: 15 },
@@ -180,6 +187,7 @@
             previewContext: null, // 试听用的音频上下文
             previewNodes: null,   // 试听用的音频节点
             habitId: null,        // 关联的习惯ID
+            lastTaskName: '',     // 上次专注的任务名称
             
             init() {
                 this.checkUrlParams();
@@ -260,6 +268,12 @@
                 // 开始按钮
                 $('#btn-start').on('click', () => this.openTaskSelectModal());
                 
+                // 暂停按钮
+                $('#btn-pause').on('click', () => this.pauseTimer());
+                
+                // 继续按钮
+                $('#btn-resume').on('click', () => this.resumeTimer());
+                
                 // 停止按钮
                 $('#btn-stop').on('click', () => this.stopTimer());
                 
@@ -320,10 +334,47 @@
             },
             
             openTaskSelectModal() {
-                $('#focus-task-name').val('');
+                // 如果有上次任务名称，默认填充
+                if (this.lastTaskName) {
+                    $('#focus-task-name').val(this.lastTaskName);
+                } else {
+                    $('#focus-task-name').val('');
+                }
                 $('#focus-duration').val(this.settings.focusDuration);
                 $('#custom-duration-group').hide();
                 $('#task-select-modal').addClass('active');
+            },
+            
+            pauseTimer() {
+                if (!this.isRunning || this.isPaused) return;
+                
+                clearInterval(this.timer);
+                this.isPaused = true;
+                
+                // 停止白噪音
+                this.stopWhiteNoise();
+                
+                // 更新按钮状态
+                $('#btn-pause').hide();
+                $('#btn-resume').show();
+                $('#timer-status').text('已暂停');
+            },
+            
+            resumeTimer() {
+                if (!this.isRunning || !this.isPaused) return;
+                
+                this.isPaused = false;
+                this.startTicking();
+                
+                // 恢复白噪音
+                if (this.selectedNoise !== 'none') {
+                    this.playWhiteNoise();
+                }
+                
+                // 更新按钮状态
+                $('#btn-resume').hide();
+                $('#btn-pause').show();
+                $('#timer-status').text('专注中...');
             },
             
             async startFocus() {
@@ -345,9 +396,13 @@
                     duration = parseInt(selectedDuration);
                 }
                 
+                // 保存任务名称供下次使用
+                this.lastTaskName = taskName;
+                
                 this.totalSeconds = duration * 60;
                 this.remainingSeconds = this.totalSeconds;
                 this.isFocus = true;
+                this.isPaused = false;
                 
                 try {
                     const session = await API.pomodoro.startFocus({
@@ -362,6 +417,8 @@
                     this.startTicking();
                     
                     $('#btn-start').hide();
+                    $('#btn-pause').show();
+                    $('#btn-resume').hide();
                     $('#btn-stop').show();
                     $('#timer-status').text('专注中...');
                     $('#timer-task-name').text(taskName || '');
@@ -587,6 +644,7 @@
             async stopTimer() {
                 clearInterval(this.timer);
                 this.isRunning = false;
+                this.isPaused = false;
                 this.stopWhiteNoise();
                 this.stopAlarmLoop();
                 
@@ -610,9 +668,12 @@
                 this.totalSeconds = this.settings.focusDuration * 60;
                 this.remainingSeconds = this.totalSeconds;
                 this.isFocus = true;
+                this.isPaused = false;
                 this.currentSessionId = null;
                 
                 $('#btn-start').show();
+                $('#btn-pause').hide();
+                $('#btn-resume').hide();
                 $('#btn-stop').hide();
                 $('#timer-status').text('准备专注');
                 $('#timer-task-name').text('');
