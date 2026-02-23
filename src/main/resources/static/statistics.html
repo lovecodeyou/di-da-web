@@ -46,40 +46,40 @@
         <div class="stats-grid">
             <div class="stat-card">
                 <div class="stat-value" id="stat-total-tasks">0</div>
-                <div class="stat-label">总任务数</div>
+                <div class="stat-label" data-i18n="statistics.totalTasks">总任务数</div>
             </div>
             <div class="stat-card" style="background: linear-gradient(135deg, #4caf50, #81c784);">
                 <div class="stat-value" id="stat-completed-tasks">0</div>
-                <div class="stat-label">已完成</div>
+                <div class="stat-label" data-i18n="statistics.completed">已完成</div>
             </div>
             <div class="stat-card" style="background: linear-gradient(135deg, #ff9800, #ffb74d);">
                 <div class="stat-value" id="stat-focus-minutes">0</div>
-                <div class="stat-label">本周专注(分钟)</div>
+                <div class="stat-label" data-i18n="statistics.weekFocus">本周专注(分钟)</div>
             </div>
             <div class="stat-card" style="background: linear-gradient(135deg, #9c27b0, #ba68c8);">
                 <div class="stat-value" id="stat-completion-rate">0%</div>
-                <div class="stat-label">完成率</div>
+                <div class="stat-label" data-i18n="statistics.completionRate">完成率</div>
             </div>
         </div>
 
         <!-- 今日概览 -->
         <div class="card">
             <div class="card-header">
-                <h2 class="card-title"><i class="fas fa-sun"></i> 今日概览</h2>
+                <h2 class="card-title"><i class="fas fa-sun"></i> <span data-i18n="statistics.todayOverview">今日概览</span></h2>
                 <span class="text-muted" id="today-date"></span>
             </div>
             <div class="stats-grid" style="margin-bottom: 0;">
                 <div class="card" style="text-align: center; padding: 30px;">
                     <div style="font-size: 3rem; color: var(--primary-color);" id="today-focus">0</div>
-                    <div class="text-muted">专注分钟</div>
+                    <div class="text-muted" data-i18n="statistics.focusMinutes">专注分钟</div>
                 </div>
                 <div class="card" style="text-align: center; padding: 30px;">
                     <div style="font-size: 3rem; color: var(--success-color);" id="today-habits">0</div>
-                    <div class="text-muted">习惯打卡</div>
+                    <div class="text-muted" data-i18n="statistics.habitCheckins">习惯打卡</div>
                 </div>
                 <div class="card" style="text-align: center; padding: 30px;">
                     <div style="font-size: 3rem; color: var(--warning-color);" id="today-tasks">0</div>
-                    <div class="text-muted">完成任务</div>
+                    <div class="text-muted" data-i18n="statistics.completedTasks">完成任务</div>
                 </div>
             </div>
         </div>
@@ -87,7 +87,7 @@
         <!-- 本周趋势 -->
         <div class="card">
             <div class="card-header">
-                <h2 class="card-title"><i class="fas fa-chart-line"></i> 本周趋势</h2>
+                <h2 class="card-title"><i class="fas fa-chart-line"></i> <span data-i18n="statistics.weeklyTrend">本周趋势</span></h2>
             </div>
             <div class="chart-container">
                 <canvas id="weekly-chart"></canvas>
@@ -97,7 +97,7 @@
         <!-- 专注分布 -->
         <div class="card">
             <div class="card-header">
-                <h2 class="card-title"><i class="fas fa-clock"></i> 专注时间分布</h2>
+                <h2 class="card-title"><i class="fas fa-clock"></i> <span data-i18n="statistics.focusDistribution">专注时间分布</span></h2>
             </div>
             <div class="chart-container">
                 <canvas id="focus-chart"></canvas>
@@ -107,20 +107,20 @@
         <!-- 数据导出 -->
         <div class="card">
             <div class="card-header">
-                <h2 class="card-title"><i class="fas fa-download"></i> 数据导出</h2>
+                <h2 class="card-title"><i class="fas fa-download"></i> <span data-i18n="statistics.dataExport">数据导出</span></h2>
             </div>
             <div class="flex gap-10" style="flex-wrap: wrap;">
                 <button class="btn btn-outline" id="export-habits">
-                    <i class="fas fa-calendar-check"></i> 导出习惯
+                    <i class="fas fa-calendar-check"></i> <span data-i18n="statistics.exportHabits">导出习惯</span>
                 </button>
                 <button class="btn btn-outline" id="export-checkins">
-                    <i class="fas fa-check"></i> 导出打卡记录
+                    <i class="fas fa-check"></i> <span data-i18n="statistics.exportCheckins">导出打卡记录</span>
                 </button>
                 <button class="btn btn-outline" id="export-pomodoro">
-                    <i class="fas fa-clock"></i> 导出专注记录
+                    <i class="fas fa-clock"></i> <span data-i18n="statistics.exportPomodoro">导出专注记录</span>
                 </button>
                 <button class="btn btn-outline" id="export-tasks">
-                    <i class="fas fa-tasks"></i> 导出任务
+                    <i class="fas fa-tasks"></i> <span data-i18n="statistics.exportTasks">导出任务</span>
                 </button>
             </div>
         </div>
