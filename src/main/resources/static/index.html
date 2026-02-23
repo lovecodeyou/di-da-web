@@ -353,7 +353,11 @@
             }
         };
         
-        $(document).ready(() => TaskPage.init());
+        $(document).ready(() => {
+            TaskPage.init();
+            // 初始化顶部栏切换功能
+            initMenuToggle();
+        });
     </script>
 </body>
 </html>

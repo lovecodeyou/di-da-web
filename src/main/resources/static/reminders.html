@@ -452,7 +452,11 @@
             }
         };
         
-        $(document).ready(() => RemindersPage.init());
+        $(document).ready(() => {
+            RemindersPage.init();
+            // 初始化顶部栏切换功能
+            initMenuToggle();
+        });
     </script>
 </body>
 </html>

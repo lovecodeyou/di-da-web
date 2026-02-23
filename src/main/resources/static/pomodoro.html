@@ -642,6 +642,10 @@
                 modal.find('#btn-cancel').on('click', () => {
                     this.stopAlarmLoop();
                     modal.remove();
+                    // 取消时恢复顶部栏显示
+                    if (typeof NavbarToggle !== 'undefined') {
+                        NavbarToggle.show();
+                    }
                     this.reset();
                 });
                 
@@ -650,6 +654,10 @@
                     if (e.target.id === 'complete-modal') {
                         this.stopAlarmLoop();
                         modal.remove();
+                        // 点击背景关闭时恢复顶部栏显示
+                        if (typeof NavbarToggle !== 'undefined') {
+                            NavbarToggle.show();
+                        }
                         this.reset();
                     }
                 });
@@ -1324,7 +1332,11 @@
             }
         };
         
-        $(document).ready(() => PomodoroPage.init());
+        $(document).ready(() => {
+            PomodoroPage.init();
+            // 初始化顶部栏切换功能
+            initMenuToggle();
+        });
     </script>
 </body>
 </html>
