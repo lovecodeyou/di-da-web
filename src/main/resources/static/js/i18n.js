@@ -29,7 +29,12 @@ const I18n = {
                 logout: '退出',
                 profile: '个人信息',
                 freeBadge: '免费版',
-                freeBanner: '<strong>TaskFlow 完全免费</strong> · 无广告 · 无隐藏收费 · 所有功能永久开放'
+                freeBanner: '<strong>TaskFlow 完全免费</strong> · 无广告 · 无隐藏收费 · 所有功能永久开放',
+                forceRefresh: '强制刷新缓存',
+                forceRefreshConfirm: '确定要强制刷新页面缓存吗？这将重新加载所有资源。',
+                forceRefreshSuccess: '缓存已清除，页面即将刷新...',
+                viewProfile: '查看个人信息',
+                refreshCache: '刷新缓存'
             },
             
             // 导航
@@ -448,7 +453,12 @@ const I18n = {
                 logout: 'Logout',
                 profile: 'Profile',
                 freeBadge: 'Free',
-                freeBanner: '<strong>TaskFlow is Free Forever</strong> · No Ads · No Hidden Fees · All Features Available'
+                freeBanner: '<strong>TaskFlow is Free Forever</strong> · No Ads · No Hidden Fees · All Features Available',
+                forceRefresh: 'Force Refresh Cache',
+                forceRefreshConfirm: 'Are you sure you want to force refresh the page cache? This will reload all resources.',
+                forceRefreshSuccess: 'Cache cleared, page will refresh...',
+                viewProfile: 'View Profile',
+                refreshCache: 'Refresh Cache'
             },
             
             // Navigation

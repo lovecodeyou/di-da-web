@@ -49,6 +49,170 @@ const LangSwitcher = {
     }
 };
 
+// 头像右键菜单组件
+const AvatarContextMenu = {
+    create() {
+        const isEnglish = typeof I18n !== 'undefined' && I18n.getLang() === 'en';
+        return `
+            <div class="avatar-context-menu" id="avatar-context-menu">
+                <div class="context-menu-item" data-action="profile">
+                    <i class="fas fa-user"></i>
+                    <span>${isEnglish ? 'View Profile' : '查看个人信息'}</span>
+                </div>
+                <div class="context-menu-divider"></div>
+                <div class="context-menu-item context-menu-danger" data-action="refresh">
+                    <i class="fas fa-sync-alt"></i>
+                    <span>${isEnglish ? 'Force Refresh Cache' : '强制刷新缓存'}</span>
+                </div>
+            </div>
+        `;
+    },
+    
+    bindEvents() {
+        // 右键头像显示菜单
+        $(document).on('contextmenu', '.user-avatar-link, .user-avatar', (e) => {
+            e.preventDefault();
+            e.stopPropagation();
+            
+            const $menu = $('#avatar-context-menu');
+            
+            // 更新菜单位置
+            const menuWidth = $menu.outerWidth();
+            const menuHeight = $menu.outerHeight();
+            
+            let left = e.pageX;
+            let top = e.pageY;
+            
+            // 确保菜单不超出屏幕
+            if (left + menuWidth > $(window).width()) {
+                left = $(window).width() - menuWidth - 10;
+            }
+            if (top + menuHeight > $(window).height()) {
+                top = $(window).height() - menuHeight - 10;
+            }
+            
+            $menu.css({ left, top }).addClass('show');
+        });
+        
+        // 点击其他地方关闭菜单
+        $(document).on('click', (e) => {
+            if (!$(e.target).closest('#avatar-context-menu').length) {
+                $('#avatar-context-menu').removeClass('show');
+            }
+        });
+        
+        // 菜单项点击
+        $(document).on('click', '#avatar-context-menu .context-menu-item', async (e) => {
+            const action = $(e.currentTarget).data('action');
+            $('#avatar-context-menu').removeClass('show');
+            
+            switch (action) {
+                case 'profile':
+                    window.location.href = 'profile.html';
+                    break;
+                case 'refresh':
+                    await this.forceRefreshCache();
+                    break;
+            }
+        });
+    },
+    
+    async forceRefreshCache() {
+        const isEnglish = typeof I18n !== 'undefined' && I18n.getLang() === 'en';
+        const confirmMsg = isEnglish 
+            ? 'Are you sure you want to force refresh the page cache? This will reload all resources.'
+            : '确定要强制刷新页面缓存吗？这将重新加载所有资源。';
+        
+        if (await Utils.confirm(confirmMsg)) {
+            const successMsg = isEnglish 
+                ? 'Cache cleared, page will refresh...'
+                : '缓存已清除，页面即将刷新...';
+            Utils.showToast(successMsg, 'success');
+            
+            setTimeout(() => {
+                // 清除 Service Worker 缓存
+                if ('caches' in window) {
+                    caches.keys().then(names => {
+                        names.forEach(name => caches.delete(name));
+                    });
+                }
+                
+                // 强制刷新页面（等同于 Ctrl+F5）
+                window.location.reload(true);
+            }, 800);
+        }
+    },
+    
+    init() {
+        // 添加菜单样式
+        if (!$('#avatar-context-menu-styles').length) {
+            $('head').append(`
+                <style id="avatar-context-menu-styles">
+                    .avatar-context-menu {
+                        position: fixed;
+                        background: var(--bg-white, #ffffff);
+                        border-radius: var(--radius-sm, 6px);
+                        box-shadow: 0 8px 24px rgba(26, 54, 93, 0.15);
+                        padding: 8px 0;
+                        min-width: 180px;
+                        z-index: 10000;
+                        opacity: 0;
+                        visibility: hidden;
+                        transform: scale(0.95) translateY(-5px);
+                        transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
+                        pointer-events: none;
+                    }
+                    .avatar-context-menu.show {
+                        opacity: 1;
+                        visibility: visible;
+                        transform: scale(1) translateY(0);
+                        pointer-events: auto;
+                    }
+                    .context-menu-item {
+                        display: flex;
+                        align-items: center;
+                        gap: 10px;
+                        padding: 10px 16px;
+                        cursor: pointer;
+                        transition: background 0.15s ease;
+                        font-size: 0.9rem;
+                        color: var(--text-primary, #1a202c);
+                    }
+                    .context-menu-item:hover {
+                        background: var(--bg-secondary, #edf2f7);
+                    }
+                    .context-menu-item i {
+                        width: 16px;
+                        text-align: center;
+                        color: var(--text-secondary, #4a5568);
+                    }
+                    .context-menu-item.context-menu-danger {
+                        color: var(--danger-color, #e53e3e);
+                    }
+                    .context-menu-item.context-menu-danger i {
+                        color: var(--danger-color, #e53e3e);
+                    }
+                    .context-menu-item.context-menu-danger:hover {
+                        background: rgba(229, 62, 62, 0.08);
+                    }
+                    .context-menu-divider {
+                        height: 1px;
+                        background: var(--border-color, #e2e8f0);
+                        margin: 6px 0;
+                    }
+                </style>
+            `);
+        }
+        
+        // 立即创建菜单DOM（而不是在第一次点击时创建）
+        if (!$('#avatar-context-menu').length) {
+            $('body').append(this.create());
+        }
+        
+        this.bindEvents();
+    }
+};
+
 // 工具函数
 const Utils = {
     // 格式化日期
@@ -602,6 +766,9 @@ $(document).ready(function() {
         if (typeof LangSwitcher !== 'undefined') {
             LangSwitcher.init();
         }
+        
+        // 初始化头像右键菜单
+        AvatarContextMenu.init();
         
         // 更新页面翻译
         if (typeof I18n !== 'undefined') {
