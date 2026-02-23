@@ -727,12 +727,14 @@
                 return holidays;
             },
             
-            init() {
-                this.loadHabits();
+            async init() {
+                this.selectedDate = Utils.today();
+                await this.loadHabits();
                 this.loadTemplates();
                 this.loadTodayCheckins();
                 this.updateSelects();
                 this.renderCalendar();
+                this.loadCheckinLog();
                 this.bindEvents();
             },
             
@@ -837,10 +839,13 @@
                 
                 // 本月日期
                 const today = new Date();
+                const todayStr = Utils.today();
                 for (let day = 1; day <= lastDay.getDate(); day++) {
-                    const isToday = today.getFullYear() === year && today.getMonth() + 1 === month && today.getDate() === day;
+                    const dateStr = `${year}-${String(month).padStart(2, '0')}-${String(day).padStart(2, '0')}`;
+                    const isToday = dateStr === todayStr;
+                    const isSelected = dateStr === this.selectedDate;
                     html += `
-                        <div class="calendar-day ${isToday ? 'today' : ''}" data-date="${year}-${String(month).padStart(2, '0')}-${String(day).padStart(2, '0')}">
+                        <div class="calendar-day ${isToday ? 'today' : ''} ${isSelected ? 'selected-date' : ''}" data-date="${dateStr}">
                             <div class="calendar-date">${day}</div>
                             <div class="calendar-checkins" id="checkins-${year}-${month}-${day}"></div>
                         </div>
