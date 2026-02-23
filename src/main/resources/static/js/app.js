@@ -753,6 +753,102 @@ const UserState = {
     }
 };
 
+// 导航栏切换组件
+const NavbarToggle = {
+    $navbar: null,
+    $toggleBtn: null,
+    $floatingBtn: null,
+    storageKey: 'navbarHidden',
+    initialized: false,
+    
+    init() {
+        this.$navbar = $('.navbar');
+        this.$toggleBtn = $('#menuToggle');
+        
+        if (this.$navbar.length === 0) return;
+        
+        this.createFloatingBtn();
+        
+        const isHidden = localStorage.getItem(this.storageKey) === 'true';
+        if (isHidden) {
+            this.hide();
+        }
+        
+        this.bindEvents();
+        this.initialized = true;
+    },
+    
+    createFloatingBtn() {
+        if ($('#navbarFloatingBtn').length > 0) {
+            this.$floatingBtn = $('#navbarFloatingBtn');
+            return;
+        }
+        
+        $('body').append(`
+            <button class="navbar-toggle-btn" id="navbarFloatingBtn" title="显示导航栏">
+                <i class="fas fa-chevron-down"></i>
+            </button>
+        `);
+        this.$floatingBtn = $('#navbarFloatingBtn');
+    },
+    
+    bindEvents() {
+        const self = this;
+        
+        if (this.$toggleBtn.length > 0) {
+            this.$toggleBtn.on('click', function() {
+                self.toggle();
+            });
+        }
+        
+        if (this.$floatingBtn && this.$floatingBtn.length > 0) {
+            this.$floatingBtn.on('click', function() {
+                self.show();
+            });
+        }
+    },
+    
+    toggle() {
+        if (this.$navbar.hasClass('navbar-hidden')) {
+            this.show();
+        } else {
+            this.hide();
+        }
+    },
+    
+    show() {
+        if (!this.$navbar || this.$navbar.length === 0) return;
+        this.$navbar.removeClass('navbar-hidden');
+        if (this.$floatingBtn && this.$floatingBtn.length > 0) {
+            this.$floatingBtn.removeClass('visible');
+        }
+        if (this.$toggleBtn && this.$toggleBtn.length > 0) {
+            this.$toggleBtn.removeClass('active');
+        }
+        localStorage.setItem(this.storageKey, 'false');
+    },
+    
+    hide() {
+        if (!this.$navbar || this.$navbar.length === 0) return;
+        this.$navbar.addClass('navbar-hidden');
+        if (this.$floatingBtn && this.$floatingBtn.length > 0) {
+            this.$floatingBtn.addClass('visible');
+        }
+        if (this.$toggleBtn && this.$toggleBtn.length > 0) {
+            this.$toggleBtn.addClass('active');
+        }
+        localStorage.setItem(this.storageKey, 'true');
+    },
+    
+    isHidden() {
+        return this.$navbar && this.$navbar.hasClass('navbar-hidden');
+    }
+};
+
+function initMenuToggle() {
+    NavbarToggle.init();
+}
+
 // 页面初始化
 $(document).ready(function() {
     // 检查登录状态（登录页面除外）

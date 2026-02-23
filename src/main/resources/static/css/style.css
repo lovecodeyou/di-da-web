@@ -152,6 +152,41 @@ body {
     letter-spacing: -0.02em;
 }
 
+.navbar-left {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+}
+
+.menu-toggle {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 36px;
+    height: 36px;
+    border: none;
+    background: var(--bg-secondary);
+    border-radius: var(--radius-sm);
+    color: var(--text-secondary);
+    cursor: pointer;
+    transition: all var(--transition);
+}
+
+.menu-toggle:hover {
+    background: var(--primary-color);
+    color: white;
+    transform: scale(1.05);
+}
+
+.menu-toggle i {
+    font-size: 1rem;
+    transition: transform var(--transition);
+}
+
+.menu-toggle.active i {
+    transform: rotate(90deg);
+}
+
 .navbar-brand:hover {
     transform: scale(1.02);
     color: var(--primary-dark);
@@ -239,6 +274,60 @@ body {
 .nav-menu a:hover,
 .nav-menu a.active {
     color: var(--primary-color);
+}
+
+.navbar-toggle-btn {
+    position: fixed;
+    top: 10px;
+    left: 50%;
+    transform: translateX(-50%) translateY(-100px);
+    z-index: 1001;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 40px;
+    height: 40px;
+    border: none;
+    background: var(--bg-white);
+    border-radius: 50%;
+    color: var(--text-secondary);
+    cursor: pointer;
+    box-shadow: var(--shadow);
+    transition: all var(--transition);
+    opacity: 0;
+    visibility: hidden;
+}
+
+.navbar-toggle-btn.visible {
+    transform: translateX(-50%) translateY(0);
+    opacity: 1;
+    visibility: visible;
+}
+
+.navbar-toggle-btn:hover {
+    background: var(--primary-color);
+    color: white;
+    transform: translateX(-50%) scale(1.1);
+}
+
+.navbar-toggle-btn i {
+    font-size: 1rem;
+    transition: transform var(--transition);
+}
+
+.navbar.navbar-hidden {
+    transform: translateY(-100%);
+    opacity: 0;
+    pointer-events: none;
+}
+
+.navbar {
+    transition: transform 0.3s ease, opacity 0.3s ease;
+}
+
+.navbar-hidden + .container {
+    padding-top: 10px;
+    margin-top: -50px;
 }
 
 @media (max-width: 768px) {

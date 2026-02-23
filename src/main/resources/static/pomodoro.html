@@ -446,6 +446,10 @@
                     $('#timer-status').text('专注中...');
                     $('#timer-task-name').text(taskName || '');
                     
+                    if (typeof NavbarToggle !== 'undefined') {
+                        NavbarToggle.hide();
+                    }
+                    
                     if (this.selectedNoise !== 'none') {
                         this.playWhiteNoise();
                     }
@@ -482,17 +486,19 @@
                 this.isRunning = false;
                 this.stopWhiteNoise();
                 
+                if (typeof NavbarToggle !== 'undefined') {
+                    NavbarToggle.show();
+                }
+                
                 const actualSeconds = this.totalSeconds - this.remainingSeconds;
                 
                 try {
                     await API.pomodoro.complete(this.currentSessionId, actualSeconds);
                     this.completedSessions++;
                     
-                    // 重置日期为今天并刷新数据
                     this.selectedDate = Utils.today();
                     $('#record-date').val(this.selectedDate);
                     
-                    // 发送通知
                     if ('Notification' in window && Notification.permission === 'granted') {
                         const isEnglish = typeof I18n !== 'undefined' && I18n.getLang() === 'en';
                         new Notification(isEnglish ? 'Focus Complete!' : '专注完成！', {
@@ -503,7 +509,6 @@
                         });
                     }
                     
-                    // 持续播放提示音直到用户确认
                     this.startAlarmLoop();
                     this.showCompleteDialog(actualSeconds);
                     
@@ -666,6 +671,10 @@
                     $('#timer-status').text(isLong ? '长休息' : '短休息');
                     $('#timer-display').css('color', '#4caf50');
                     
+                    if (typeof NavbarToggle !== 'undefined') {
+                        NavbarToggle.hide();
+                    }
+                    
                 } catch (e) {
                     console.error('启动休息失败', e);
                 }
@@ -678,7 +687,6 @@
                 this.stopWhiteNoise();
                 this.stopAlarmLoop();
                 
-                // 移除完成对话框
                 $('#complete-modal').remove();
                 
                 if (this.currentSessionId) {
@@ -687,6 +695,10 @@
                     } catch (e) {
                         console.error('取消失败', e);
                     }
+                }
+                
+                if (typeof NavbarToggle !== 'undefined') {
+                    NavbarToggle.show();
                 }
                 
                 this.reset();
@@ -709,6 +721,10 @@
                 $('#timer-task-name').text('');
                 $('#timer-display').text(Utils.formatCountdown(this.totalSeconds));
                 $('.pomodoro-progress').css('transform', 'rotate(0deg)');
+                
+                if (typeof NavbarToggle !== 'undefined') {
+                    NavbarToggle.show();
+                }
             },
             
             playWhiteNoise() {
