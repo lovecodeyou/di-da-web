@@ -1,0 +1,28 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<databaseChangeLog
+    xmlns="http://www.liquibase.org/xml/ns/dbchangelog"
+    xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+    xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog
+    http://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-4.24.xsd">
+    
+    <changeSet id="012-1" author="dida">
+        <insert tableName="version_history">
+            <column name="version" value="1.3.2"/>
+            <column name="release_date" value="2026-02-23"/>
+            <column name="title" value="构建信息与习惯专注联动版本"/>
+            <column name="content" value="新增：构建信息功能（打包记录Git提交信息、启动打印、API查询）
+新增：习惯与专注联动（右键习惯开始专注、自动填充任务名称）
+新增：专注页面显示任务名称
+新增：打卡日历默认选中当天
+优化：Maven打包配置（资源过滤、二进制文件排除）
+优化：外部配置文件支持config目录
+修复：主类名称错误问题"/>
+            <column name="type" value="1"/>
+            <column name="status" value="1"/>
+            <column name="created_at" value="2026-02-23 00:00:00"/>
+            <column name="updated_at" value="2026-02-23 00:00:00"/>
+            <column name="deleted" value="0"/>
+        </insert>
+    </changeSet>
+    
+</databaseChangeLog>

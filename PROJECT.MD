@@ -90,6 +90,7 @@ DiDaWeb/
 │   │   │   ├── UserStatistics.java  # 用户统计
 │   │   │   ├── VersionHistory.java  # 版本历史实体
 │   │   │   └── UserFeedback.java    # 用户反馈实体
+│   │   │   └── BuildInfo.java        # 构建信息实体
     │   │   │
     │   │   ├── mapper/                  # MyBatis Mapper接口
     │   │   │   ├── UserMapper.java
@@ -115,6 +116,7 @@ DiDaWeb/
 │   │   │   ├── ExportService.java   # 数据导出
 │   │   │   ├── VersionHistoryService.java # 版本历史服务
 │   │   │   └── UserFeedbackService.java   # 用户反馈服务
+│   │   │   └── BuildInfoService.java      # 构建信息服务
     │   │   │
     │   │   ├── controller/              # 控制器层（REST API）
     │   │   │   ├── UserController.java      # 用户管理API
@@ -127,7 +129,8 @@ DiDaWeb/
 │   │   │   ├── ExportController.java    # 数据导出API
 │   │   │   ├── FileUploadController.java    # 文件上传API
 │   │   │   ├── VersionHistoryController.java # 版本历史API
-│   │   │   └── UserFeedbackController.java   # 用户反馈API
+│   │   │   ├── UserFeedbackController.java   # 用户反馈API
+│   │   │   └── BuildInfoController.java      # 构建信息API
     │   │   │
     │   │   ├── util/                    # 工具类
     │   │   │   └── JwtUtil.java         # JWT工具类
@@ -353,6 +356,33 @@ DiDaWeb/
 - `POST /api/feedback` - 提交反馈
 - `GET /api/feedback/{id}` - 获取反馈详情
 - 需要认证访问
+
+### 4.9 构建信息模块
+
+#### 4.9.1 构建信息功能
+- 打包时自动记录Git提交信息（分支、提交ID、作者、时间、消息）
+- 记录构建环境信息（主机名、IP、操作系统、用户）
+- 启动时在控制台打印完整构建信息
+- 提供外部API查询构建信息
+
+#### 4.9.2 构建信息API
+- **API端点**：`/api/build/*`
+- `GET /api/build/info` - 获取构建信息（对象格式）
+- `GET /api/build/info/map` - 获取构建信息（Map格式）
+- 无需认证，公开访问
+
+### 4.10 习惯与专注联动模块
+
+#### 4.10.1 联动功能
+- 习惯卡片支持右键菜单
+- 右键菜单选项：开始专注、编辑习惯、删除习惯
+- 点击"开始专注"跳转专注页面，自动填充任务名称
+- 用户可确认或修改专注时长后开始
+
+#### 4.10.2 专注页面增强
+- 专注时显示任务名称
+- 支持从URL参数获取习惯ID和名称
+- 打卡日历默认选中当天
 
 ---
 
@@ -599,6 +629,7 @@ export FILE_UPLOAD_PATH=/data/uploads
 | 导出 | `/api/export` | 数据导出Excel | ✅ 需要认证 |
 | 版本历史 | `/api/versions` | 版本更新记录 | ❌ 无需认证 |
 | 用户反馈 | `/api/feedback` | 用户问题反馈 | ✅ 需要认证 |
+| 构建信息 | `/api/build` | 构建信息查询 | ❌ 无需认证 |
 
 ### 认证接口详情
 
