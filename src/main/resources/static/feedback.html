@@ -352,75 +352,75 @@
         <main class="main-content">
             <div class="feedback-container">
                 <div class="feedback-header">
-                    <h1><i class="fas fa-comment-dots"></i> 问题反馈</h1>
-                    <p>遇到问题或有建议？请告诉我们，我们会尽快处理</p>
+                    <h1><i class="fas fa-comment-dots"></i> <span data-i18n="feedback.title">问题反馈</span></h1>
+                    <p data-i18n="feedback.subtitle">遇到问题或有建议？请告诉我们，我们会尽快处理</p>
                 </div>
                 
                 <div class="feedback-layout">
                     <div class="feedback-form-card">
-                        <h2><i class="fas fa-edit"></i> 提交反馈</h2>
+                        <h2><i class="fas fa-edit"></i> <span data-i18n="feedback.submitFeedback">提交反馈</span></h2>
                         <form id="feedback-form">
                             <div class="form-group">
-                                <label>反馈类型 <span class="required">*</span></label>
+                                <label data-i18n="feedback.feedbackType">反馈类型 <span class="required">*</span></label>
                                 <div class="type-options">
                                     <div class="type-option active" data-type="1">
-                                        <i class="fas fa-bug"></i> Bug反馈
+                                        <i class="fas fa-bug"></i> <span data-i18n="feedback.typeBug">Bug反馈</span>
                                     </div>
                                     <div class="type-option" data-type="2">
-                                        <i class="fas fa-lightbulb"></i> 功能建议
+                                        <i class="fas fa-lightbulb"></i> <span data-i18n="feedback.typeFeature">功能建议</span>
                                     </div>
                                     <div class="type-option" data-type="3">
-                                        <i class="fas fa-question-circle"></i> 使用问题
+                                        <i class="fas fa-question-circle"></i> <span data-i18n="feedback.typeQuestion">使用问题</span>
                                     </div>
                                     <div class="type-option" data-type="4">
-                                        <i class="fas fa-comments"></i> 其他
+                                        <i class="fas fa-comments"></i> <span data-i18n="feedback.typeOther">其他</span>
                                     </div>
                                 </div>
                                 <input type="hidden" id="feedback-type" value="1">
                             </div>
                             
                             <div class="form-group">
-                                <label for="feedback-title">标题 <span class="required">*</span></label>
+                                <label for="feedback-title" data-i18n="feedback.title">标题 <span class="required">*</span></label>
                                 <input type="text" class="form-control" id="feedback-title" 
-                                       placeholder="请简要描述您的问题或建议" maxlength="100" required>
+                                       data-i18n-placeholder="feedback.titlePlaceholder" placeholder="请简要描述您的问题或建议" maxlength="100" required>
                             </div>
                             
                             <div class="form-group">
-                                <label for="feedback-content">详细描述 <span class="required">*</span></label>
+                                <label for="feedback-content" data-i18n="feedback.content">详细描述 <span class="required">*</span></label>
                                 <textarea class="form-control" id="feedback-content" 
-                                          placeholder="请详细描述您遇到的问题或建议，包括操作步骤、预期结果等" 
+                                          data-i18n-placeholder="feedback.contentPlaceholder" placeholder="请详细描述您遇到的问题或建议，包括操作步骤、预期结果等" 
                                           maxlength="1000" required></textarea>
                                 <div class="char-count"><span id="char-count">0</span>/1000</div>
                             </div>
                             
                             <div class="form-row">
                                 <div class="form-group">
-                                    <label for="feedback-priority">优先级</label>
+                                    <label for="feedback-priority" data-i18n="feedback.priority">优先级</label>
                                     <select class="form-control" id="feedback-priority">
-                                        <option value="1">一般</option>
-                                        <option value="2">重要</option>
-                                        <option value="3">紧急</option>
+                                        <option value="1" data-i18n="feedback.priorityNormal">一般</option>
+                                        <option value="2" data-i18n="feedback.priorityHigh">重要</option>
+                                        <option value="3" data-i18n="feedback.priorityUrgent">紧急</option>
                                     </select>
                                 </div>
                                 <div class="form-group">
-                                    <label for="feedback-contact">联系方式（可选）</label>
+                                    <label for="feedback-contact" data-i18n="feedback.contact">联系方式（可选）</label>
                                     <input type="text" class="form-control" id="feedback-contact" 
-                                           placeholder="邮箱或手机号" maxlength="100">
+                                           data-i18n-placeholder="feedback.contactPlaceholder" placeholder="邮箱或手机号" maxlength="100">
                                 </div>
                             </div>
                             
                             <button type="submit" class="btn btn-primary btn-submit">
-                                <i class="fas fa-paper-plane"></i> 提交反馈
+                                <i class="fas fa-paper-plane"></i> <span data-i18n="feedback.submit">提交反馈</span>
                             </button>
                         </form>
                     </div>
                     
                     <div class="feedback-list-card">
-                        <h2><i class="fas fa-history"></i> 我的反馈</h2>
+                        <h2><i class="fas fa-history"></i> <span data-i18n="feedback.myFeedback">我的反馈</span></h2>
                         <div id="feedback-list" class="feedback-list">
                             <div class="loading-state">
                                 <div class="spinner"></div>
-                                <p>加载中...</p>
+                                <p data-i18n="common.loading">加载中...</p>
                             </div>
                         </div>
                     </div>

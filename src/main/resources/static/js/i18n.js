@@ -159,6 +159,8 @@ const I18n = {
                 selectTemplate: '选择习惯模板',
                 startFocus: '开始专注',
                 confirmDeleteHabit: '确定要删除习惯 "{name}" 吗？',
+                loadCheckinFailed: '加载打卡日志失败',
+                habitNotFound: '习惯信息不存在',
                 habitCreated: '习惯已创建',
                 habitUpdated: '习惯已更新',
                 habitDeleted: '习惯已删除',
@@ -345,31 +347,50 @@ const I18n = {
             // 反馈页
             feedback: {
                 title: '用户反馈',
+                subtitle: '遇到问题或有建议？请告诉我们，我们会尽快处理',
                 submitFeedback: '提交反馈',
                 feedbackType: '反馈类型',
                 typeBug: '问题反馈',
                 typeFeature: '功能建议',
+                typeQuestion: '使用问题',
                 typeOther: '其他',
                 content: '反馈内容',
                 contentPlaceholder: '请描述您的问题或建议...',
+                titlePlaceholder: '请简要描述您的问题或建议',
                 contact: '联系方式（可选）',
                 contactPlaceholder: '邮箱或手机号',
+                priority: '优先级',
+                priorityNormal: '一般',
+                priorityHigh: '重要',
+                priorityUrgent: '紧急',
+                myFeedback: '我的反馈',
                 submit: '提交',
                 emptyTitle: '暂无反馈记录',
                 emptySubtitle: '提交您的建议，帮助我们改进',
                 submitSuccess: '反馈已提交，感谢您的建议！',
                 submitFailed: '提交失败',
-                contentRequired: '请输入反馈内容'
+                contentRequired: '请输入反馈内容',
+                titleRequired: '请输入标题',
+                loadFailed: '加载失败，请稍后重试',
+                expandMore: '展开更多',
+                collapse: '收起',
+                officialReply: '官方回复',
+                statusPending: '待处理',
+                statusReplied: '已回复'
             },
             
             // 更新日志页
             changelog: {
                 title: '更新日志',
+                subtitle: '查看系统的版本更新记录和新功能介绍',
                 version: '版本',
                 releaseDate: '发布日期',
                 features: '新功能',
                 fixes: '修复',
-                improvements: '改进'
+                improvements: '改进',
+                loadFailed: '加载失败，请稍后重试',
+                noVersions: '暂无更新记录',
+                noVersionsDesc: '系统暂未发布任何版本'
             },
             
             // 时间相关
@@ -547,13 +568,15 @@ const I18n = {
                 exportData: 'Export Data',
                 checkinLog: 'Check-in Log',
                 refresh: 'Refresh',
-                selectHabitOrDate: 'Select a habit or click a date to view check-in log',
+                selectHabitOrDate: 'Please select a habit or click a date in the calendar to view check-in log',
                 noCheckinRecords: 'No check-in records this month',
                 emptyTitle: 'No Habits Yet',
                 emptySubtitle: 'Choose from templates or create custom habits to start your journey',
                 selectTemplate: 'Select Habit Template',
                 startFocus: 'Start Focus',
-                confirmDeleteHabit: 'Delete habit "{name}"?',
+                confirmDeleteHabit: 'Are you sure you want to delete habit "{name}"?',
+                loadCheckinFailed: 'Failed to load check-in log',
+                habitNotFound: 'Habit not found',
                 habitCreated: 'Habit created',
                 habitUpdated: 'Habit updated',
                 habitDeleted: 'Habit deleted',
@@ -740,31 +763,50 @@ const I18n = {
             // Feedback page
             feedback: {
                 title: 'User Feedback',
+                subtitle: 'Have a problem or suggestion? Let us know and we will handle it as soon as possible',
                 submitFeedback: 'Submit Feedback',
                 feedbackType: 'Feedback Type',
                 typeBug: 'Bug Report',
                 typeFeature: 'Feature Request',
+                typeQuestion: 'Usage Question',
                 typeOther: 'Other',
                 content: 'Content',
                 contentPlaceholder: 'Please describe your issue or suggestion...',
+                titlePlaceholder: 'Please briefly describe your issue or suggestion',
                 contact: 'Contact (Optional)',
                 contactPlaceholder: 'Email or phone',
+                priority: 'Priority',
+                priorityNormal: 'Normal',
+                priorityHigh: 'High',
+                priorityUrgent: 'Urgent',
+                myFeedback: 'My Feedback',
                 submit: 'Submit',
                 emptyTitle: 'No Feedback Records',
                 emptySubtitle: 'Submit your suggestions to help us improve',
                 submitSuccess: 'Feedback submitted, thank you!',
                 submitFailed: 'Submission failed',
-                contentRequired: 'Please enter feedback content'
+                contentRequired: 'Please enter feedback content',
+                titleRequired: 'Please enter title',
+                loadFailed: 'Failed to load, please try again later',
+                expandMore: 'Show more',
+                collapse: 'Collapse',
+                officialReply: 'Official Reply',
+                statusPending: 'Pending',
+                statusReplied: 'Replied'
             },
             
             // Changelog page
             changelog: {
                 title: 'Changelog',
+                subtitle: 'View system version history and new feature introductions',
                 version: 'Version',
                 releaseDate: 'Release Date',
                 features: 'New Features',
                 fixes: 'Bug Fixes',
-                improvements: 'Improvements'
+                improvements: 'Improvements',
+                loadFailed: 'Failed to load, please try again later',
+                noVersions: 'No update records yet',
+                noVersionsDesc: 'No versions have been released yet'
             },
             
             // Time related

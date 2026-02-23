@@ -19,21 +19,21 @@
                 <span class="brand-badge">免费版</span>
             </a>
             <ul class="nav-menu">
-                <li><a href="index.html" title="管理待办任务，设置优先级和截止日期"><i class="fas fa-tasks"></i><span>任务</span></a></li>
-                <li><a href="pomodoro.html" title="番茄工作法专注计时，提升工作效率"><i class="fas fa-clock"></i><span>专注</span></a></li>
-                <li><a href="habits.html" title="养成好习惯，每日打卡记录进度"><i class="fas fa-calendar-check"></i><span>习惯</span></a></li>
-                <li><a href="statistics.html" title="数据可视化分析，查看任务完成情况"><i class="fas fa-chart-bar"></i><span>统计</span></a></li>
-                <li><a href="reminders.html" class="active" title="设置提醒事项，避免遗忘重要事件"><i class="fas fa-bell"></i><span>提醒</span></a></li>
-                <li><a href="changelog.html" title="查看系统版本更新历史和新功能"><i class="fas fa-history"></i><span>更新</span></a></li>
-                <li><a href="feedback.html" title="提交问题反馈或功能建议"><i class="fas fa-comment-dots"></i><span>反馈</span></a></li>
+                <li><a href="index.html" data-i18n-title="navTips.tasks"><i class="fas fa-tasks"></i><span data-i18n="nav.tasks">任务</span></a></li>
+                <li><a href="pomodoro.html" data-i18n-title="navTips.focus"><i class="fas fa-clock"></i><span data-i18n="nav.focus">专注</span></a></li>
+                <li><a href="habits.html" data-i18n-title="navTips.habits"><i class="fas fa-calendar-check"></i><span data-i18n="nav.habits">习惯</span></a></li>
+                <li><a href="statistics.html" data-i18n-title="navTips.statistics"><i class="fas fa-chart-bar"></i><span data-i18n="nav.statistics">统计</span></a></li>
+                <li><a href="reminders.html" class="active" data-i18n-title="navTips.reminders"><i class="fas fa-bell"></i><span data-i18n="nav.reminders">提醒</span></a></li>
+                <li><a href="changelog.html" data-i18n-title="navTips.updates"><i class="fas fa-history"></i><span data-i18n="nav.updates">更新</span></a></li>
+                <li><a href="feedback.html" data-i18n-title="navTips.feedback"><i class="fas fa-comment-dots"></i><span data-i18n="nav.feedback">反馈</span></a></li>
             </ul>
             <div class="user-info">
-                <a href="profile.html" class="user-avatar-link" title="个人信息">
+                <a href="profile.html" class="user-avatar-link" data-i18n-title="common.profile">
                     <div class="user-avatar"></div>
                 </a>
                 <span class="user-name"></span>
                 <button class="btn btn-sm btn-outline" onclick="handleLogout()">
-                    <i class="fas fa-sign-out-alt"></i> 退出
+                    <i class="fas fa-sign-out-alt"></i> <span data-i18n="common.logout">退出</span>
                 </button>
             </div>
         </div>
@@ -42,34 +42,34 @@
     <div class="container">
         <!-- 艾宾浩斯记忆曲线说明 -->
         <div class="ebbinghaus-info">
-            <h3 style="margin-bottom: 10px;"><i class="fas fa-brain"></i> 艾宾浩斯记忆曲线</h3>
-            <p style="color: var(--text-secondary); margin-bottom: 15px;">
+            <h3 style="margin-bottom: 10px;"><i class="fas fa-brain"></i> <span data-i18n="reminders.ebbinghausTitle">艾宾浩斯记忆曲线</span></h3>
+            <p style="color: var(--text-secondary); margin-bottom: 15px;" data-i18n="reminders.ebbinghausDesc">
                 基于艾宾浩斯遗忘曲线，在最佳时间点提醒复习，帮助长期记忆。
             </p>
             <div class="ebbinghaus-intervals">
                 <div class="ebbinghaus-interval">
-                    <div class="ebbinghaus-day">1天</div>
-                    <div class="ebbinghaus-label">第一次复习</div>
+                    <div class="ebbinghaus-day" data-i18n="reminders.day1">1天</div>
+                    <div class="ebbinghaus-label" data-i18n="reminders.review1">第一次复习</div>
                 </div>
                 <div class="ebbinghaus-interval">
-                    <div class="ebbinghaus-day">2天</div>
-                    <div class="ebbinghaus-label">第二次复习</div>
+                    <div class="ebbinghaus-day" data-i18n="reminders.day2">2天</div>
+                    <div class="ebbinghaus-label" data-i18n="reminders.review2">第二次复习</div>
                 </div>
                 <div class="ebbinghaus-interval">
-                    <div class="ebbinghaus-day">4天</div>
-                    <div class="ebbinghaus-label">第三次复习</div>
+                    <div class="ebbinghaus-day" data-i18n="reminders.day4">4天</div>
+                    <div class="ebbinghaus-label" data-i18n="reminders.review3">第三次复习</div>
                 </div>
                 <div class="ebbinghaus-interval">
-                    <div class="ebbinghaus-day">7天</div>
-                    <div class="ebbinghaus-label">第四次复习</div>
+                    <div class="ebbinghaus-day" data-i18n="reminders.day7">7天</div>
+                    <div class="ebbinghaus-label" data-i18n="reminders.review4">第四次复习</div>
                 </div>
                 <div class="ebbinghaus-interval">
-                    <div class="ebbinghaus-day">15天</div>
-                    <div class="ebbinghaus-label">第五次复习</div>
+                    <div class="ebbinghaus-day" data-i18n="reminders.day15">15天</div>
+                    <div class="ebbinghaus-label" data-i18n="reminders.review5">第五次复习</div>
                 </div>
                 <div class="ebbinghaus-interval">
-                    <div class="ebbinghaus-day">30天</div>
-                    <div class="ebbinghaus-label">第六次复习</div>
+                    <div class="ebbinghaus-day" data-i18n="reminders.day30">30天</div>
+                    <div class="ebbinghaus-label" data-i18n="reminders.review6">第六次复习</div>
                 </div>
             </div>
         </div>
@@ -84,11 +84,11 @@
             </div>
             
             <div class="tabs">
-                <button class="tab active" data-type="all">全部</button>
-                <button class="tab" data-type="ONCE">普通提醒</button>
-                <button class="tab" data-type="REPEAT">重复提醒</button>
-                <button class="tab" data-type="EBBINGHAUS">艾宾浩斯</button>
-                <button class="tab" data-type="LOCATION">位置提醒</button>
+                <button class="tab active" data-type="all" data-i18n="reminders.filterAll">全部</button>
+                <button class="tab" data-type="ONCE" data-i18n="reminders.filterOnce">普通提醒</button>
+                <button class="tab" data-type="REPEAT" data-i18n="reminders.filterRepeat">重复提醒</button>
+                <button class="tab" data-type="EBBINGHAUS" data-i18n="reminders.filterEbbinghaus">艾宾浩斯</button>
+                <button class="tab" data-type="LOCATION" data-i18n="reminders.filterLocation">位置提醒</button>
             </div>
             
             <div id="reminder-list">
@@ -97,8 +97,8 @@
             
             <div class="empty-state" id="empty-state" style="display: none;">
                 <i class="fas fa-bell-slash"></i>
-                <h3>暂无提醒</h3>
-                <p>创建提醒，不错过重要事项</p>
+                <h3 data-i18n="reminders.emptyTitle">暂无提醒</h3>
+                <p data-i18n="reminders.emptySubtitle">创建提醒，不错过重要事项</p>
             </div>
         </div>
     </div>
@@ -125,77 +125,77 @@
                     <input type="hidden" id="reminder-id">
                     
                     <div class="form-group">
-                        <label class="form-label">提醒类型</label>
+                        <label class="form-label" data-i18n="reminders.reminderType">提醒类型</label>
                         <select class="form-control form-select" id="reminder-type">
-                            <option value="ONCE">单次提醒</option>
-                            <option value="REPEAT">重复提醒</option>
-                            <option value="EBBINGHAUS">艾宾浩斯提醒</option>
-                            <option value="LOCATION">位置提醒</option>
+                            <option value="ONCE" data-i18n="reminders.typeOnce">单次提醒</option>
+                            <option value="REPEAT" data-i18n="reminders.typeRepeat">重复提醒</option>
+                            <option value="EBBINGHAUS" data-i18n="reminders.typeEbbinghaus">艾宾浩斯提醒</option>
+                            <option value="LOCATION" data-i18n="reminders.typeLocation">位置提醒</option>
                         </select>
                     </div>
                     
                     <div class="form-group">
-                        <label class="form-label">关联类型</label>
+                        <label class="form-label" data-i18n="reminders.relatedType">关联类型</label>
                         <select class="form-control form-select" id="related-type">
-                            <option value="TASK">任务</option>
-                            <option value="HABIT">习惯</option>
-                            <option value="POMODORO">专注</option>
+                            <option value="TASK" data-i18n="reminders.relatedTask">任务</option>
+                            <option value="HABIT" data-i18n="reminders.relatedHabit">习惯</option>
+                            <option value="POMODORO" data-i18n="reminders.relatedPomodoro">专注</option>
                         </select>
                     </div>
                     
                     <div class="form-group">
-                        <label class="form-label">提醒时间</label>
+                        <label class="form-label" data-i18n="reminders.reminderTime">提醒时间</label>
                         <input type="datetime-local" class="form-control" id="reminder-time">
                     </div>
                     
                     <div class="form-group" id="advance-group">
-                        <label class="form-label">提前提醒</label>
+                        <label class="form-label" data-i18n="reminders.advanceReminder">提前提醒</label>
                         <select class="form-control form-select" id="advance-minutes">
-                            <option value="">不提前</option>
-                            <option value="5">提前5分钟</option>
-                            <option value="15">提前15分钟</option>
-                            <option value="30">提前30分钟</option>
-                            <option value="60">提前1小时</option>
-                            <option value="1440">提前1天</option>
+                            <option value="" data-i18n="reminders.noAdvance">不提前</option>
+                            <option value="5" data-i18n="reminders.advance5min">提前5分钟</option>
+                            <option value="15" data-i18n="reminders.advance15min">提前15分钟</option>
+                            <option value="30" data-i18n="reminders.advance30min">提前30分钟</option>
+                            <option value="60" data-i18n="reminders.advance1hour">提前1小时</option>
+                            <option value="1440" data-i18n="reminders.advance1day">提前1天</option>
                         </select>
                     </div>
                     
                     <div class="form-group" id="ebbinghaus-group" style="display: none;">
-                        <label class="form-label">基准日期</label>
+                        <label class="form-label" data-i18n="reminders.baseDate">基准日期</label>
                         <input type="date" class="form-control" id="ebbinghaus-base-date">
-                        <p style="font-size: 0.85rem; color: var(--text-muted); margin-top: 5px;">
+                        <p style="font-size: 0.85rem; color: var(--text-muted); margin-top: 5px;" data-i18n="reminders.baseDateTip">
                             系统将根据艾宾浩斯曲线自动设置复习提醒
                         </p>
                     </div>
                     
                     <div class="form-group" id="location-group" style="display: none;">
-                        <label class="form-label">位置名称</label>
-                        <input type="text" class="form-control" id="location-name" placeholder="例如：公司、家">
-                        <p style="font-size: 0.85rem; color: var(--text-muted); margin-top: 5px;">
+                        <label class="form-label" data-i18n="reminders.locationName">位置名称</label>
+                        <input type="text" class="form-control" id="location-name" data-i18n-placeholder="reminders.locationPlaceholder" placeholder="例如：公司、家">
+                        <p style="font-size: 0.85rem; color: var(--text-muted); margin-top: 5px;" data-i18n="reminders.locationTip">
                             到达该位置时触发提醒（需要移动端支持）
                         </p>
                     </div>
                     
                     <div class="form-group">
-                        <label class="form-label">提醒方式</label>
+                        <label class="form-label" data-i18n="reminders.reminderMethod">提醒方式</label>
                         <select class="form-control form-select" id="reminder-method">
-                            <option value="NOTIFICATION">应用通知</option>
-                            <option value="PERSISTENT">持续提醒</option>
-                            <option value="EMAIL">邮件提醒</option>
+                            <option value="NOTIFICATION" data-i18n="reminders.methodNotification">应用通知</option>
+                            <option value="PERSISTENT" data-i18n="reminders.methodPersistent">持续提醒</option>
+                            <option value="EMAIL" data-i18n="reminders.methodEmail">邮件提醒</option>
                         </select>
                     </div>
                     
                     <div class="form-group">
                         <label style="display: flex; align-items: center; gap: 10px; cursor: pointer;">
                             <input type="checkbox" id="persistent-reminder">
-                            <span>持续提醒（响铃直到处理）</span>
+                            <span data-i18n="reminders.persistentReminder">持续提醒（响铃直到处理）</span>
                         </label>
                     </div>
                 </form>
             </div>
             <div class="modal-footer">
-                <button class="btn btn-outline" id="btn-cancel">取消</button>
-                <button class="btn btn-primary" id="btn-save">保存</button>
+                <button class="btn btn-outline" id="btn-cancel" data-i18n="common.cancel">取消</button>
+                <button class="btn btn-primary" id="btn-save" data-i18n="common.save">保存</button>
             </div>
         </div>
     </div>

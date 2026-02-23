@@ -80,8 +80,8 @@
             
             <div class="empty-state" id="empty-state" style="display: none;">
                 <i class="fas fa-seedling"></i>
-                <h3>还没有习惯</h3>
-                <p>从模板选择或创建自定义习惯开始你的成长之旅</p>
+                <h3 data-i18n="habits.emptyTitle">还没有习惯</h3>
+                <p data-i18n="habits.emptySubtitle">从模板选择或创建自定义习惯开始你的成长之旅</p>
             </div>
         </div>
         
@@ -91,7 +91,7 @@
                 <h2 class="card-title"><i class="fas fa-calendar-alt"></i> <span data-i18n="habits.calendar">打卡日历</span></h2>
                 <div class="flex gap-10">
                     <button class="btn btn-sm btn-outline" id="btn-export">
-                        <i class="fas fa-download"></i> 导出数据
+                        <i class="fas fa-download"></i> <span data-i18n="habits.exportData">导出数据</span>
                     </button>
                 </div>
             </div>
@@ -133,15 +133,15 @@
         <!-- 打卡日志 -->
         <div class="card">
             <div class="card-header">
-                <h2 class="card-title"><i class="fas fa-history"></i> 打卡日志</h2>
+                <h2 class="card-title"><i class="fas fa-history"></i> <span data-i18n="habits.checkinLog">打卡日志</span></h2>
                 <div class="flex gap-10">
                     <button class="btn btn-sm btn-outline" id="btn-refresh-log">
-                        <i class="fas fa-sync-alt"></i> 刷新
+                        <i class="fas fa-sync-alt"></i> <span data-i18n="habits.refresh">刷新</span>
                     </button>
                 </div>
             </div>
             <div class="checkin-log-content" id="checkin-log-content">
-                <p class="empty-log">请选择一个习惯查看打卡日志</p>
+                <p class="empty-log" data-i18n="habits.selectHabitOrDate">请选择一个习惯查看打卡日志</p>
             </div>
         </div>
     </div>
@@ -160,18 +160,18 @@
     <div class="modal" id="habit-modal">
         <div class="modal-content">
             <div class="modal-header">
-                <h3 class="modal-title" id="modal-title">添加习惯</h3>
+                <h3 class="modal-title" id="modal-title" data-i18n="habits.addHabit">添加习惯</h3>
                 <button class="modal-close">&times;</button>
             </div>
             <div class="modal-body">
                 <form id="habit-form">
                     <input type="hidden" id="habit-id">
                     <div class="form-group">
-                        <label class="form-label">习惯名称</label>
-                        <input type="text" class="form-control" id="habit-name" required placeholder="输入习惯名称...">
+                        <label class="form-label" data-i18n="habits.habitName">习惯名称</label>
+                        <input type="text" class="form-control" id="habit-name" required data-i18n-placeholder="habits.habitNamePlaceholder" placeholder="输入习惯名称...">
                     </div>
                     <div class="form-group">
-                        <label class="form-label">图标</label>
+                        <label class="form-label" data-i18n="habits.icon">图标</label>
                         <div class="icon-selector" id="icon-selector">
                             <span class="icon-option active" data-icon="fas fa-star"><i class="fas fa-star"></i></span>
                             <span class="icon-option" data-icon="fas fa-heart"><i class="fas fa-heart"></i></span>
@@ -201,26 +201,26 @@
                         </div>
                     </div>
                     <div class="form-group">
-                        <label class="form-label">描述</label>
-                        <textarea class="form-control" id="habit-description" rows="2" placeholder="习惯描述..."></textarea>
+                        <label class="form-label" data-i18n="habits.description">描述</label>
+                        <textarea class="form-control" id="habit-description" rows="2" data-i18n-placeholder="habits.descriptionPlaceholder" placeholder="习惯描述..."></textarea>
                     </div>
                     <div class="form-group">
-                        <label class="form-label">频率</label>
+                        <label class="form-label" data-i18n="habits.frequency">频率</label>
                         <select class="form-control form-select" id="habit-frequency">
-                            <option value="DAILY">每天</option>
-                            <option value="WEEKLY">每周</option>
-                            <option value="MONTHLY">每月</option>
+                            <option value="DAILY" data-i18n="habits.frequencyDaily">每天</option>
+                            <option value="WEEKLY" data-i18n="habits.frequencyWeekly">每周</option>
+                            <option value="MONTHLY" data-i18n="habits.frequencyMonthly">每月</option>
                         </select>
                     </div>
                     <div class="form-group">
-                        <label class="form-label">目标天数</label>
+                        <label class="form-label" data-i18n="habits.targetDays">目标天数</label>
                         <input type="number" class="form-control" id="habit-target" value="21" min="1">
                     </div>
                 </form>
             </div>
             <div class="modal-footer">
-                <button class="btn btn-outline" id="btn-cancel">取消</button>
-                <button class="btn btn-primary" id="btn-save">保存</button>
+                <button class="btn btn-outline" id="btn-cancel" data-i18n="common.cancel">取消</button>
+                <button class="btn btn-primary" id="btn-save" data-i18n="common.save">保存</button>
             </div>
         </div>
     </div>
@@ -229,7 +229,7 @@
     <div class="modal" id="template-modal">
         <div class="modal-content" style="max-width: 700px;">
             <div class="modal-header">
-                <h3 class="modal-title">选择习惯模板</h3>
+                <h3 class="modal-title" data-i18n="habits.selectTemplate">选择习惯模板</h3>
                 <button class="modal-close">&times;</button>
             </div>
             <div class="modal-body">
@@ -244,26 +244,26 @@
     <div class="modal" id="checkin-modal">
         <div class="modal-content" style="max-width: 400px;">
             <div class="modal-header">
-                <h3 class="modal-title">打卡成功！</h3>
+                <h3 class="modal-title" data-i18n="habits.checkinSuccess">打卡成功！</h3>
                 <button class="modal-close">&times;</button>
             </div>
             <div class="modal-body">
                 <div class="form-group">
-                    <label class="form-label">今天的心情</label>
+                    <label class="form-label" data-i18n="habits.todayMood">今天的心情</label>
                     <div class="mood-selector">
-                        <span class="mood-option" data-mood="great">😊 很棒</span>
-                        <span class="mood-option" data-mood="good">🙂 还行</span>
-                        <span class="mood-option" data-mood="normal">😐 一般</span>
-                        <span class="mood-option" data-mood="tired">😫 累了</span>
+                        <span class="mood-option" data-mood="great" data-i18n="habits.moodGreat">😊 很棒</span>
+                        <span class="mood-option" data-mood="good" data-i18n="habits.moodGood">🙂 还行</span>
+                        <span class="mood-option" data-mood="normal" data-i18n="habits.moodNormal">😐 一般</span>
+                        <span class="mood-option" data-mood="tired" data-i18n="habits.moodTired">😫 累了</span>
                     </div>
                 </div>
                 <div class="form-group">
-                    <label class="form-label">备注（可选）</label>
-                    <textarea class="form-control" id="checkin-note" rows="2" placeholder="记录一下..."></textarea>
+                    <label class="form-label" data-i18n="habits.noteOptional">备注（可选）</label>
+                    <textarea class="form-control" id="checkin-note" rows="2" data-i18n-placeholder="habits.notePlaceholder" placeholder="记录一下..."></textarea>
                 </div>
             </div>
             <div class="modal-footer">
-                <button class="btn btn-primary btn-block" id="btn-checkin-done">完成</button>
+                <button class="btn btn-primary btn-block" id="btn-checkin-done" data-i18n="habits.done">完成</button>
             </div>
         </div>
     </div>
@@ -271,14 +271,14 @@
     <!-- 右键菜单 -->
     <div class="context-menu" id="habit-context-menu">
         <div class="context-menu-item" data-action="focus">
-            <i class="fas fa-clock"></i> 开始专注
+            <i class="fas fa-clock"></i> <span data-i18n="habits.startFocus">开始专注</span>
         </div>
         <div class="context-menu-item" data-action="edit">
-            <i class="fas fa-edit"></i> 编辑习惯
+            <i class="fas fa-edit"></i> <span data-i18n="habits.editHabit">编辑习惯</span>
         </div>
         <div class="context-menu-divider"></div>
         <div class="context-menu-item danger" data-action="delete">
-            <i class="fas fa-trash-alt"></i> 删除习惯
+            <i class="fas fa-trash-alt"></i> <span data-i18n="common.delete">删除习惯</span>
         </div>
     </div>
 
