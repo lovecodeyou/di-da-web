@@ -46,7 +46,9 @@ public class AuthInterceptor implements HandlerInterceptor {
         }
         
         // 将用户信息存入请求属性
-        request.setAttribute("userId", jwtUtil.getUserId(token));
+        Long userId = jwtUtil.getUserId(token);
+        request.setAttribute("userId", userId);
+        request.setAttribute("currentUserId", userId);  // 兼容不同控制器的命名习惯
         request.setAttribute("username", jwtUtil.getUsername(token));
         
         return true;
