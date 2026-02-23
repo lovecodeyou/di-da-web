@@ -46,11 +46,12 @@ public class PomodoroService {
     }
     
     @Transactional
-    public PomodoroSession startFocus(Long userId, String taskName, Long taskId, Integer durationMinutes, String whiteNoise) {
+    public PomodoroSession startFocus(Long userId, String taskName, Long taskId, Long habitId, Integer durationMinutes, String whiteNoise) {
         PomodoroSession session = new PomodoroSession();
         session.setUserId(userId);
         session.setTaskName(taskName);
         session.setTaskId(taskId);
+        session.setHabitId(habitId);
         session.setSessionType(PomodoroSession.TYPE_FOCUS);
         session.setDurationMinutes(durationMinutes != null ? durationMinutes : defaultFocusDuration);
         session.setStartTime(new SimpleDateFormat("yyyy-MM-dd HH:mm:ss").format(new Date()));

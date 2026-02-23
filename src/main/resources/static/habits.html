@@ -256,6 +256,20 @@
         </div>
     </div>
 
+    <!-- 右键菜单 -->
+    <div class="context-menu" id="habit-context-menu">
+        <div class="context-menu-item" data-action="focus">
+            <i class="fas fa-clock"></i> 开始专注
+        </div>
+        <div class="context-menu-item" data-action="edit">
+            <i class="fas fa-edit"></i> 编辑习惯
+        </div>
+        <div class="context-menu-divider"></div>
+        <div class="context-menu-item danger" data-action="delete">
+            <i class="fas fa-trash-alt"></i> 删除习惯
+        </div>
+    </div>
+
     <style>
         .icon-selector, .color-selector {
             display: flex;
@@ -588,6 +602,63 @@
             display: flex;
             justify-content: space-between;
             margin-top: 5px;
+        }
+        
+        /* 右键菜单样式 */
+        .context-menu {
+            position: fixed;
+            background: white;
+            border-radius: var(--radius-sm);
+            box-shadow: 0 4px 20px rgba(0, 0, 0, 0.15);
+            min-width: 160px;
+            z-index: 10000;
+            display: none;
+            padding: 8px 0;
+            animation: contextMenuFadeIn 0.15s ease;
+        }
+        
+        @keyframes contextMenuFadeIn {
+            from {
+                opacity: 0;
+                transform: scale(0.95);
+            }
+            to {
+                opacity: 1;
+                transform: scale(1);
+            }
+        }
+        
+        .context-menu.show {
+            display: block;
+        }
+        
+        .context-menu-item {
+            padding: 10px 16px;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            font-size: 14px;
+            color: var(--text-primary);
+            transition: all 0.2s;
+        }
+        
+        .context-menu-item:hover {
+            background: var(--bg-primary);
+        }
+        
+        .context-menu-item.danger {
+            color: var(--danger-color);
+        }
+        
+        .context-menu-item.danger:hover {
+            background: rgba(244, 67, 54, 0.1);
+        }
+        
+        .context-menu-divider {
+            height: 1px;
+            background: var(--border-color);
+            margin: 6px 0;
         }
     </style>
 
@@ -1162,7 +1233,7 @@
                 
                 // 删除习惯
                 $(document).on('click', '.habit-delete-btn', async (e) => {
-                    e.stopPropagation(); // 阻止事件冒泡，避免触发打卡
+                    e.stopPropagation();
                     const id = $(e.currentTarget).data('id');
                     const habitName = $(e.currentTarget).closest('.habit-card').find('.habit-name').text();
                     
@@ -1177,6 +1248,88 @@
                         }
                     }
                 });
+                
+                // 右键菜单 - 显示
+                $(document).on('contextmenu', '.habit-card', (e) => {
+                    e.preventDefault();
+                    e.stopPropagation();
+                    
+                    const id = $(e.currentTarget).data('id');
+                    this.contextMenuHabitId = id;
+                    
+                    const $menu = $('#habit-context-menu');
+                    const menuWidth = $menu.outerWidth();
+                    const menuHeight = $menu.outerHeight();
+                    
+                    let left = e.pageX;
+                    let top = e.pageY;
+                    
+                    if (left + menuWidth > $(window).width()) {
+                        left = $(window).width() - menuWidth - 10;
+                    }
+                    if (top + menuHeight > $(window).height()) {
+                        top = $(window).height() - menuHeight - 10;
+                    }
+                    
+                    $menu.css({ left: left, top: top }).addClass('show');
+                });
+                
+                // 右键菜单 - 点击其他地方关闭
+                $(document).on('click', (e) => {
+                    if (!$(e.target).closest('#habit-context-menu').length) {
+                        $('#habit-context-menu').removeClass('show');
+                    }
+                });
+                
+                // 右键菜单 - 菜单项点击
+                $(document).on('click', '#habit-context-menu .context-menu-item', async (e) => {
+                    const action = $(e.currentTarget).data('action');
+                    const habitId = this.contextMenuHabitId;
+                    const habit = this.habits.find(h => h.id === habitId);
+                    
+                    $('#habit-context-menu').removeClass('show');
+                    
+                    if (!habit) return;
+                    
+                    switch (action) {
+                        case 'focus':
+                            window.location.href = `pomodoro.html?habitId=${habitId}&habitName=${encodeURIComponent(habit.name)}`;
+                            break;
+                        case 'edit':
+                            this.editHabit(habit);
+                            break;
+                        case 'delete':
+                            if (await Utils.confirm(`确定要删除习惯 "${habit.name}" 吗？`)) {
+                                try {
+                                    await API.habits.delete(habitId);
+                                    Utils.showToast('习惯已删除', 'success');
+                                    this.loadHabits();
+                                    this.loadTodayCheckins();
+                                } catch (err) {
+                                    Utils.showToast('删除失败', 'error');
+                                }
+                            }
+                            break;
+                    }
+                });
+            },
+            
+            editHabit(habit) {
+                $('#modal-title').text('编辑习惯');
+                $('#habit-id').val(habit.id);
+                $('#habit-name').val(habit.name);
+                $('#habit-description').val(habit.description || '');
+                $('#habit-frequency').val(habit.frequencyType || 'DAILY');
+                $('#habit-target').val(habit.targetDays || 21);
+                
+                this.selectedIcon = habit.icon || 'fas fa-star';
+                this.selectedColor = habit.color || '#1e88e5';
+                
+                $('.icon-option, .color-option').removeClass('active');
+                $(`.icon-option[data-icon="${this.selectedIcon}"]`).addClass('active');
+                $(`.color-option[data-color="${this.selectedColor}"]`).addClass('active');
+                
+                $('#habit-modal').addClass('active');
             },
             
             openModal() {

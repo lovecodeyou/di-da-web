@@ -55,6 +55,14 @@ public class PomodoroSession {
     private Long taskId;
     
     /**
+     * 关联习惯ID
+     * <p>关联habit表的主键ID，可选</p>
+     * <p>专注可以关联习惯，实现习惯与专注的联动</p>
+     */
+    @TableField("habit_id")
+    private Long habitId;
+    
+    /**
      * 任务名称
      * <p>专注时输入的任务名称，不一定要关联已有任务</p>
      * <p>长度限制：255字符</p>

@@ -165,12 +165,28 @@
             isPreviewing: false,  // 是否正在试听
             previewContext: null, // 试听用的音频上下文
             previewNodes: null,   // 试听用的音频节点
+            habitId: null,        // 关联的习惯ID
             
             init() {
+                this.checkUrlParams();
                 this.loadSettings();
                 this.loadTodayStats();
                 this.loadTodaySessions();
                 this.bindEvents();
+            },
+            
+            checkUrlParams() {
+                const params = new URLSearchParams(window.location.search);
+                this.habitId = params.get('habitId');
+                const habitName = params.get('habitName');
+                
+                if (habitName) {
+                    const decodedName = decodeURIComponent(habitName);
+                    setTimeout(() => {
+                        $('#focus-task-name').val(decodedName);
+                        $('#task-select-modal').addClass('active');
+                    }, 100);
+                }
             },
             
             async loadSettings() {
@@ -297,7 +313,6 @@
             },
             
             async startFocus() {
-                // 停止试听
                 if (this.isPreviewing) {
                     this.stopPreview();
                 }
@@ -324,7 +339,8 @@
                     const session = await API.pomodoro.startFocus({
                         taskName: taskName || null,
                         duration: duration,
-                        whiteNoise: this.selectedNoise
+                        whiteNoise: this.selectedNoise,
+                        habitId: this.habitId
                     });
                     this.currentSessionId = session.id;
                     

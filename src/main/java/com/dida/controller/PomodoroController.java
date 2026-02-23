@@ -51,9 +51,10 @@ public class PomodoroController {
             @RequestBody(required = false) Map<String, Object> body) {
         String taskName = body != null ? (String) body.get("taskName") : null;
         Long taskId = body != null && body.get("taskId") != null ? Long.valueOf(body.get("taskId").toString()) : null;
+        Long habitId = body != null && body.get("habitId") != null ? Long.valueOf(body.get("habitId").toString()) : null;
         Integer duration = body != null && body.get("duration") != null ? ((Number) body.get("duration")).intValue() : null;
         String whiteNoise = body != null ? (String) body.get("whiteNoise") : null;
-        return ResponseEntity.ok(pomodoroService.startFocus(userId, taskName, taskId, duration, whiteNoise));
+        return ResponseEntity.ok(pomodoroService.startFocus(userId, taskName, taskId, habitId, duration, whiteNoise));
     }
     
     @Operation(summary = "开始休息")
