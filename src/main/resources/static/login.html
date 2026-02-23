@@ -3,14 +3,17 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>登录 - 滴答清单</title>
+    <meta name="description" content="TaskFlow 专业任务管理平台 - 完全免费、无广告、永久免费的企业级效率工具">
+    <title>登录 - TaskFlow 专业任务管理平台</title>
     <link rel="icon" type="image/svg+xml" href="/favicon.svg">
     <link href="/lib/bootstrap/css/bootstrap.min.css" rel="stylesheet">
     <link href="/lib/bootstrap-icons/bootstrap-icons.css" rel="stylesheet">
     <style>
         :root {
-            --primary-color: #4a90d9;
-            --primary-hover: #357abd;
+            --primary-color: #1a365d;
+            --primary-light: #2c5282;
+            --primary-dark: #0f2744;
+            --success-color: #38a169;
         }
         
         * {
@@ -19,49 +22,82 @@
         
         body {
             min-height: 100vh;
-            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            background: linear-gradient(135deg, #1a365d 0%, #2c5282 50%, #1a365d 100%);
             display: flex;
             align-items: center;
             justify-content: center;
-            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'PingFang SC', 'Microsoft YaHei', sans-serif;
             margin: 0;
-            padding: 0;
+            padding: 20px;
         }
         
         .login-container {
             width: 100%;
-            max-width: 400px;
-            padding: 20px;
+            max-width: 440px;
         }
         
         .login-card {
             background: white;
             border-radius: 16px;
-            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+            box-shadow: 0 24px 80px rgba(0, 0, 0, 0.25);
             overflow: hidden;
         }
         
         .login-header {
-            background: linear-gradient(135deg, #4a90d9 0%, #67b8e3 100%);
-            padding: 40px 30px;
+            background: linear-gradient(135deg, var(--primary-color) 0%, var(--primary-light) 100%);
+            padding: 48px 32px;
             text-align: center;
             color: white;
+            position: relative;
+        }
+        
+        .login-header::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: url("data:image/svg+xml,%3Csvg width='60' height='60' viewBox='0 0 60 60' xmlns='http://www.w3.org/2000/svg'%3E%3Cg fill='none' fill-rule='evenodd'%3E%3Cg fill='%23ffffff' fill-opacity='0.03'%3E%3Cpath d='M36 34v-4h-2v4h-4v2h4v4h2v-4h4v-2h-4zm0-30V0h-2v4h-4v2h4v4h2V6h4V4h-4zM6 34v-4H4v4H0v2h4v4h2v-4h4v-2H6zM6 4V0H4v4H0v2h4v4h2V6h4V4H6z'/%3E%3C/g%3E%3C/g%3E%3C/svg%3E");
         }
         
         .login-header h1 {
-            font-size: 28px;
-            font-weight: 600;
+            font-size: 32px;
+            font-weight: 700;
             margin: 0 0 8px 0;
+            position: relative;
+            letter-spacing: -0.02em;
         }
         
         .login-header p {
             opacity: 0.9;
-            font-size: 14px;
+            font-size: 15px;
             margin: 0;
+            position: relative;
+        }
+        
+        .free-badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            background: var(--success-color);
+            color: white;
+            padding: 6px 14px;
+            border-radius: 20px;
+            font-size: 12px;
+            font-weight: 600;
+            margin-top: 16px;
+            position: relative;
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+        }
+        
+        .free-badge i {
+            font-size: 14px;
         }
         
         .login-body {
-            padding: 30px;
+            padding: 36px 32px;
         }
         
         .form-group {
@@ -74,7 +110,7 @@
             left: 16px;
             top: 50%;
             transform: translateY(-50%);
-            color: #adb5bd;
+            color: #a0aec0;
             font-size: 18px;
             z-index: 5;
             pointer-events: none;
@@ -84,40 +120,40 @@
             width: 100%;
             height: 52px;
             padding: 10px 16px 10px 48px;
-            border: 2px solid #e9ecef;
+            border: 2px solid #e2e8f0;
             border-radius: 10px;
             font-size: 15px;
-            transition: all 0.3s;
+            transition: all 0.25s;
             background: white;
         }
         
         .form-group input:focus {
             outline: none;
             border-color: var(--primary-color);
-            box-shadow: 0 0 0 0.2rem rgba(74, 144, 217, 0.15);
+            box-shadow: 0 0 0 4px rgba(26, 54, 93, 0.1);
         }
         
         .form-group input::placeholder {
-            color: #adb5bd;
+            color: #a0aec0;
         }
         
         .btn-login {
             width: 100%;
-            height: 50px;
-            background: linear-gradient(135deg, #4a90d9 0%, #67b8e3 100%);
+            height: 52px;
+            background: linear-gradient(135deg, var(--primary-color) 0%, var(--primary-light) 100%);
             border: none;
             border-radius: 10px;
             font-size: 16px;
             font-weight: 600;
             color: white;
-            transition: all 0.3s ease;
+            transition: all 0.25s ease;
             cursor: pointer;
+            letter-spacing: -0.01em;
         }
         
         .btn-login:hover {
-            background: linear-gradient(135deg, #357abd 0%, #4a90d9 100%);
             transform: translateY(-2px);
-            box-shadow: 0 5px 20px rgba(74, 144, 217, 0.4);
+            box-shadow: 0 8px 24px rgba(26, 54, 93, 0.35);
         }
         
         .btn-login:active {
@@ -133,8 +169,8 @@
         .divider {
             display: flex;
             align-items: center;
-            margin: 25px 0;
-            color: #adb5bd;
+            margin: 28px 0;
+            color: #a0aec0;
         }
         
         .divider::before,
@@ -142,25 +178,25 @@
             content: '';
             flex: 1;
             height: 1px;
-            background: #e9ecef;
+            background: #e2e8f0;
         }
         
         .divider span {
-            padding: 0 15px;
+            padding: 0 16px;
             font-size: 13px;
         }
         
         .toggle-mode {
             text-align: center;
             margin-top: 20px;
-            color: #6c757d;
+            color: #718096;
             font-size: 14px;
         }
         
         .toggle-mode a {
             color: var(--primary-color);
             text-decoration: none;
-            font-weight: 500;
+            font-weight: 600;
         }
         
         .toggle-mode a:hover {
@@ -178,7 +214,7 @@
             display: flex;
             align-items: center;
             justify-content: space-between;
-            margin-bottom: 25px;
+            margin-bottom: 28px;
         }
         
         .remember-me .form-check {
@@ -196,7 +232,7 @@
         
         .remember-me label {
             font-size: 14px;
-            color: #6c757d;
+            color: #718096;
             cursor: pointer;
         }
         
@@ -215,17 +251,49 @@
             display: none;
         }
         
+        /* 企业信任标识 */
+        .trust-badges {
+            display: flex;
+            justify-content: center;
+            gap: 24px;
+            margin-top: 24px;
+            padding-top: 24px;
+            border-top: 1px solid #e2e8f0;
+        }
+        
+        .trust-badge {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 4px;
+            color: #718096;
+            font-size: 12px;
+        }
+        
+        .trust-badge i {
+            font-size: 20px;
+            color: var(--primary-color);
+        }
+        
         @media (max-width: 480px) {
             .login-container {
-                padding: 10px;
+                padding: 0;
             }
             
             .login-header {
-                padding: 30px 20px;
+                padding: 36px 24px;
+            }
+            
+            .login-header h1 {
+                font-size: 26px;
             }
             
             .login-body {
-                padding: 20px;
+                padding: 28px 24px;
+            }
+            
+            .trust-badges {
+                gap: 16px;
             }
         }
     </style>
@@ -234,8 +302,12 @@
     <div class="login-container">
         <div class="login-card">
             <div class="login-header">
-                <h1><i class="bi bi-check2-square me-2"></i>滴答清单</h1>
-                <p>效率工具，让生活更有条理</p>
+                <h1><i class="bi bi-cube me-2"></i>TaskFlow</h1>
+                <p>专业任务管理平台，让工作更高效</p>
+                <div class="free-badge">
+                    <i class="bi bi-shield-check"></i>
+                    完全免费 · 无广告 · 永久免费
+                </div>
             </div>
             
             <!-- 登录表单 -->
@@ -273,6 +345,22 @@
                 
                 <div class="toggle-mode">
                     <a href="#" onclick="toggleForm('register')">立即注册</a>
+                </div>
+                
+                <!-- 信任标识 -->
+                <div class="trust-badges">
+                    <div class="trust-badge">
+                        <i class="bi bi-shield-lock"></i>
+                        <span>安全加密</span>
+                    </div>
+                    <div class="trust-badge">
+                        <i class="bi bi-cloud-check"></i>
+                        <span>云端同步</span>
+                    </div>
+                    <div class="trust-badge">
+                        <i class="bi bi-phone"></i>
+                        <span>多端支持</span>
+                    </div>
                 </div>
             </div>
             
