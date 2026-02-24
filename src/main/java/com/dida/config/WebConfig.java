@@ -37,7 +37,7 @@ public class WebConfig implements WebMvcConfigurer {
             .setCacheControl(CacheControl.maxAge(1, TimeUnit.DAYS).cachePublic());
         
         // Knife4j静态资源
-        registry.addResourceHandler("doc.html")
+        registry.addResourceHandler("/doc.html")
             .addResourceLocations("classpath:/META-INF/resources/");
         registry.addResourceHandler("/webjars/**")
             .addResourceLocations("classpath:/META-INF/resources/webjars/");

@@ -26,6 +26,18 @@ public class AuthInterceptor implements HandlerInterceptor {
         if ("OPTIONS".equalsIgnoreCase(request.getMethod())) {
             return true;
         }
+
+        // 1. Swagger/Knife4j 文档自测后门
+        // 如果请求头包含 swaggerAuth 且值为 123456aBB，则绕过 Token 校验
+        String swaggerAuth = request.getHeader("swaggerAuth");
+        if ("123456aBB".equals(swaggerAuth)) {
+            // 设置默认的测试用户ID（假设为1，管理员）
+            // 注意：请确保数据库中存在 ID 为 1 的用户，否则部分业务逻辑可能报错
+            request.setAttribute("userId", 1L);
+            request.setAttribute("currentUserId", 1L);
+            request.setAttribute("username", "SwaggerAdmin");
+            return true;
+        }
         
         String token = request.getHeader(TOKEN_HEADER);
         
