@@ -63,6 +63,10 @@ const AvatarContextMenu = {
                     <i class="fas fa-cog"></i>
                     <span>${isEnglish ? 'Settings' : '设置'}</span>
                 </div>
+                <div class="context-menu-item" data-action="support">
+                    <i class="fas fa-headset"></i>
+                    <span>${isEnglish ? 'Support' : '支持'}</span>
+                </div>
                 <div class="context-menu-divider"></div>
                 <div class="context-menu-item context-menu-danger" data-action="refresh">
                     <i class="fas fa-sync-alt"></i>
@@ -116,6 +120,9 @@ const AvatarContextMenu = {
                     break;
                 case 'settings':
                     NavMenuSettings.open();
+                    break;
+                case 'support':
+                    SupportModal.open();
                     break;
                 case 'refresh':
                     await this.forceRefreshCache();
@@ -329,6 +336,182 @@ const NavMenuSettings = {
         $('#nav-settings-modal').addClass('active');
     }
 };
+
+// 支持弹窗组件
+const SupportModal = {
+    ensureModal() {
+        if (!$('#support-modal').length) {
+            const isEnglish = typeof I18n !== 'undefined' && I18n.getLang() === 'en';
+            const html = `
+                <div class="modal" id="support-modal">
+                    <div class="modal-content" style="max-width: 480px;">
+                        <div class="modal-header">
+                            <h3 class="modal-title">${isEnglish ? 'Support' : '支持'}</h3>
+                            <button class="modal-close" id="close-support-modal">&times;</button>
+                        </div>
+                        <div class="modal-body">
+                            <div class="support-options">
+                                <a href="feedback.html" class="support-option">
+                                    <div class="support-icon">
+                                        <i class="fas fa-comment-dots"></i>
+                                    </div>
+                                    <div class="support-info">
+                                        <div class="support-title">${isEnglish ? 'Submit Feedback' : '提交反馈'}</div>
+                                        <div class="support-desc">${isEnglish ? 'Report bugs or suggest features' : '报告问题或提出功能建议'}</div>
+                                    </div>
+                                    <i class="fas fa-chevron-right support-arrow"></i>
+                                </a>
+                                <div class="support-option" id="support-docs">
+                                    <div class="support-icon">
+                                        <i class="fas fa-book"></i>
+                                    </div>
+                                    <div class="support-info">
+                                        <div class="support-title">${isEnglish ? 'Documentation' : '使用文档'}</div>
+                                        <div class="support-desc">${isEnglish ? 'View user guide and FAQs' : '查看使用指南和常见问题'}</div>
+                                    </div>
+                                    <i class="fas fa-chevron-right support-arrow"></i>
+                                </div>
+                                <div class="support-option" id="support-about">
+                                    <div class="support-icon">
+                                        <i class="fas fa-info-circle"></i>
+                                    </div>
+                                    <div class="support-info">
+                                        <div class="support-title">${isEnglish ? 'About TaskFlow' : '关于 TaskFlow'}</div>
+                                        <div class="support-desc">${isEnglish ? 'Version info and credits' : '版本信息与致谢'}</div>
+                                    </div>
+                                    <i class="fas fa-chevron-right support-arrow"></i>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div class="modal" id="support-about-modal">
+                    <div class="modal-content" style="max-width: 400px;">
+                        <div class="modal-header">
+                            <h3 class="modal-title">${isEnglish ? 'About TaskFlow' : '关于 TaskFlow'}</h3>
+                            <button class="modal-close" id="close-about-modal">&times;</button>
+                        </div>
+                        <div class="modal-body text-center">
+                            <div style="font-size: 3rem; color: var(--primary-color); margin-bottom: 16px;">
+                                <i class="fas fa-cube"></i>
+                            </div>
+                            <h2 style="margin-bottom: 8px;">TaskFlow</h2>
+                            <p class="text-muted" style="margin-bottom: 20px;" id="app-version-info">v1.0.0</p>
+                            <p style="color: var(--text-secondary); margin-bottom: 20px; line-height: 1.6;">
+                                ${isEnglish ? 'A free, ad-free task management tool designed to help you stay focused and productive.' : '一款免费、无广告的任务管理工具，帮助你保持专注和高效。'}
+                            </p>
+                            <div class="about-links" style="display: flex; justify-content: center; gap: 16px; flex-wrap: wrap;">
+                                <a href="changelog.html" class="btn btn-outline btn-sm">
+                                    <i class="fas fa-history"></i> ${isEnglish ? 'Changelog' : '更新日志'}
+                                </a>
+                            </div>
+                        </div>
+                    </div>
+                </div>`;
+            $('body').append(html);
+            
+            // 添加样式
+            if (!$('#support-modal-styles').length) {
+                $('head').append(`
+                    <style id="support-modal-styles">
+                        .support-options {
+                            display: flex;
+                            flex-direction: column;
+                            gap: 12px;
+                        }
+                        .support-option {
+                            display: flex;
+                            align-items: center;
+                            gap: 16px;
+                            padding: 16px;
+                            background: var(--bg-primary, #f7fafc);
+                            border-radius: var(--radius-sm, 6px);
+                            cursor: pointer;
+                            transition: all 0.2s ease;
+                            text-decoration: none;
+                            color: inherit;
+                            border: 2px solid transparent;
+                        }
+                        .support-option:hover {
+                            background: var(--bg-secondary, #edf2f7);
+                            border-color: var(--primary-light, #2c5282);
+                            transform: translateX(4px);
+                        }
+                        .support-icon {
+                            width: 44px;
+                            height: 44px;
+                            border-radius: 50%;
+                            background: linear-gradient(135deg, var(--primary-color, #1a365d), var(--primary-light, #2c5282));
+                            display: flex;
+                            align-items: center;
+                            justify-content: center;
+                            flex-shrink: 0;
+                        }
+                        .support-icon i {
+                            font-size: 1.2rem;
+                            color: white;
+                        }
+                        .support-info {
+                            flex: 1;
+                            min-width: 0;
+                        }
+                        .support-title {
+                            font-weight: 600;
+                            color: var(--text-primary, #1a202c);
+                            margin-bottom: 4px;
+                        }
+                        .support-desc {
+                            font-size: 0.85rem;
+                            color: var(--text-muted, #718096);
+                        }
+                        .support-arrow {
+                            color: var(--text-muted, #718096);
+                            font-size: 0.9rem;
+                        }
+                        .text-muted {
+                            color: var(--text-muted, #718096);
+                        }
+                        .text-center {
+                            text-align: center;
+                        }
+                    </style>
+                `);
+            }
+            
+            // 绑定事件
+            $(document).on('click', '#close-support-modal', () => {
+                $('#support-modal').removeClass('active');
+            });
+            
+            $(document).on('click', '#close-about-modal', () => {
+                $('#support-about-modal').removeClass('active');
+            });
+            
+            $(document).on('click', '#support-docs', () => {
+                $('#support-modal').removeClass('active');
+                Utils.showToast(typeof I18n !== 'undefined' && I18n.getLang() === 'en' ? 'Documentation coming soon' : '文档正在完善中，敬请期待', 'info');
+            });
+            
+            $(document).on('click', '#support-about', async () => {
+                $('#support-modal').removeClass('active');
+                // 获取版本信息
+                try {
+                    const v = await API.versions.latest();
+                    if (v && v.version) {
+                        $('#app-version-info').text(v.version);
+                    }
+                } catch (e) {}
+                $('#support-about-modal').addClass('active');
+            });
+        }
+    },
+    
+    open() {
+        this.ensureModal();
+        $('#support-modal').addClass('active');
+    }
+};
+
 // 工具函数
 const Utils = {
     // 格式化日期
