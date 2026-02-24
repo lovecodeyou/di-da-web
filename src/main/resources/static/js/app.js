@@ -72,6 +72,11 @@ const AvatarContextMenu = {
                     <i class="fas fa-sync-alt"></i>
                     <span>${isEnglish ? 'Force Refresh Cache' : '强制刷新缓存'}</span>
                 </div>
+                <div class="context-menu-divider"></div>
+                <div class="context-menu-item context-menu-danger" data-action="logout">
+                    <i class="fas fa-sign-out-alt"></i>
+                    <span>${isEnglish ? 'Logout' : '退出登录'}</span>
+                </div>
             </div>
         `;
     },
@@ -126,6 +131,9 @@ const AvatarContextMenu = {
                     break;
                 case 'refresh':
                     await this.forceRefreshCache();
+                    break;
+                case 'logout':
+                    handleLogout();
                     break;
             }
         });
@@ -1391,13 +1399,16 @@ $(document).ready(function() {
         if (!currentUser) {
             return;
         }
-        $('.user-name').text(currentUser.nickname || currentUser.username);
+        const fullName = currentUser.nickname || currentUser.username;
+        $('.user-name').text(fullName.length > 8 ? fullName.substring(0, 8) + '...' : fullName);
+        $('.user-name').attr('title', fullName.length > 8 ? fullName : '');
+        
         const avatarEl = $('.user-avatar');
         if (currentUser.avatar) {
             const avatarSrc = currentUser.avatar + (currentUser.avatar.includes('?') ? '&' : '?') + 't=' + Date.now();
-            avatarEl.html(`<img src="${avatarSrc}" alt="头像" style="width:100%;height:100%;object-fit:cover;border-radius:50%;" onerror="this.parentElement.innerHTML='${(currentUser.nickname || currentUser.username).charAt(0).toUpperCase()}'">`);
+            avatarEl.html(`<img src="${avatarSrc}" alt="头像" style="width:100%;height:100%;object-fit:cover;border-radius:50%;" onerror="this.parentElement.innerHTML='${fullName.charAt(0).toUpperCase()}'">`);
         } else {
-            avatarEl.text((currentUser.nickname || currentUser.username).charAt(0).toUpperCase());
+            avatarEl.text(fullName.charAt(0).toUpperCase());
         }
     };
     
