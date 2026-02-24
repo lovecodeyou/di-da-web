@@ -206,7 +206,7 @@ public class StatisticsService {
         String weekStart = new SimpleDateFormat("yyyy-MM-dd").format(calendar.getTime());
         calendar.add(Calendar.DAY_OF_MONTH, 6);
         String weekEnd = new SimpleDateFormat("yyyy-MM-dd").format(calendar.getTime());
-        List<UserStatistics> weekStats = statisticsMapper.findByUserIdAndDateRange(userId, weekStart, weekEnd);
+        List<UserStatistics> weekStats = getStatsInRange(userId, weekStart, weekEnd);
         BigDecimal weekFocusMinutes = weekStats.stream()
             .map(s -> s.getFocusMinutes() != null ? s.getFocusMinutes() : BigDecimal.ZERO)
             .reduce(BigDecimal.ZERO, BigDecimal::add);
@@ -219,28 +219,22 @@ public class StatisticsService {
     
     public List<Map<String, Object>> getWeeklyTrend(Long userId) {
         List<Map<String, Object>> trend = new ArrayList<>();
-        Date today = new Date();
         
-        for (int i = 6; i >= 0; i--) {
-            Date date = new Date(today.getTime() - i * 24 * 60 * 60 * 1000);
-            String dateStr = new SimpleDateFormat("yyyy-MM-dd").format(date);
+        Calendar cal = Calendar.getInstance();
+        String endStr = new SimpleDateFormat("yyyy-MM-dd").format(cal.getTime());
+        
+        cal.add(Calendar.DAY_OF_MONTH, -6);
+        String startStr = new SimpleDateFormat("yyyy-MM-dd").format(cal.getTime());
+        
+        List<UserStatistics> statsList = getStatsInRange(userId, startStr, endStr);
+        
+        for (UserStatistics s : statsList) {
             Map<String, Object> dayData = new HashMap<>();
-            dayData.put("date", dateStr);
-            
-            Optional<UserStatistics> stats = statisticsMapper.findByUserIdAndStatDate(userId, dateStr);
-            if (stats.isPresent()) {
-                UserStatistics s = stats.get();
-                dayData.put("focusMinutes", s.getFocusMinutes() != null ? s.getFocusMinutes() : 0);
-                dayData.put("focusSessions", s.getFocusSessions() != null ? s.getFocusSessions() : 0);
-                dayData.put("tasksCompleted", s.getTasksCompleted() != null ? s.getTasksCompleted() : 0);
-                dayData.put("habitsChecked", s.getHabitsChecked() != null ? s.getHabitsChecked() : 0);
-            } else {
-                dayData.put("focusMinutes", 0);
-                dayData.put("focusSessions", 0);
-                dayData.put("tasksCompleted", 0);
-                dayData.put("habitsChecked", 0);
-            }
-            
+            dayData.put("date", s.getStatDate());
+            dayData.put("focusMinutes", s.getFocusMinutes() != null ? s.getFocusMinutes() : 0);
+            dayData.put("focusSessions", s.getFocusSessions() != null ? s.getFocusSessions() : 0);
+            dayData.put("tasksCompleted", s.getTasksCompleted() != null ? s.getTasksCompleted() : 0);
+            dayData.put("habitsChecked", s.getHabitsChecked() != null ? s.getHabitsChecked() : 0);
             trend.add(dayData);
         }
         
