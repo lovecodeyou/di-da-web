@@ -74,6 +74,9 @@ public class User {
      */
     private String phone;
     
+    @TableField("nav_menu")
+    private String navMenu;
+    
     /**
      * 微信OpenID
      * <p>微信开放平台唯一标识，用于微信登录</p>

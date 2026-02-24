@@ -164,6 +164,7 @@ public class UserController {
         existing.setAvatar(user.getAvatar());
         existing.setEmail(user.getEmail());
         existing.setPhone(user.getPhone());
+        existing.setNavMenu(user.getNavMenu());
         
         userMapper.updateById(existing);
         existing.setPassword(null);

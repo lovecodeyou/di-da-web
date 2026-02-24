@@ -59,6 +59,10 @@ const AvatarContextMenu = {
                     <i class="fas fa-user"></i>
                     <span>${isEnglish ? 'View Profile' : '查看个人信息'}</span>
                 </div>
+                <div class="context-menu-item" data-action="settings">
+                    <i class="fas fa-cog"></i>
+                    <span>${isEnglish ? 'Settings' : '设置'}</span>
+                </div>
                 <div class="context-menu-divider"></div>
                 <div class="context-menu-item context-menu-danger" data-action="refresh">
                     <i class="fas fa-sync-alt"></i>
@@ -109,6 +113,9 @@ const AvatarContextMenu = {
             switch (action) {
                 case 'profile':
                     window.location.href = 'profile.html';
+                    break;
+                case 'settings':
+                    NavMenuSettings.open();
                     break;
                 case 'refresh':
                     await this.forceRefreshCache();
@@ -213,6 +220,114 @@ const AvatarContextMenu = {
     }
 };
 
+function applyNavMenuPreferences(currentUser) {
+    try {
+        let prefs = null;
+        if (currentUser && currentUser.navMenu) {
+            prefs = JSON.parse(currentUser.navMenu);
+        }
+        if (!prefs) {
+            const localUser = Auth.getUser();
+            if (localUser && localUser.navMenu) {
+                prefs = JSON.parse(localUser.navMenu);
+            }
+        }
+        if (!prefs || !prefs.menu) return;
+        const m = prefs.menu;
+        const toggle = (selector, show) => {
+            const $a = $(selector);
+            if ($a.length) {
+                const $li = $a.closest('li');
+                if (show) {
+                    $li.show();
+                } else {
+                    $li.hide();
+                }
+            }
+        };
+        toggle('a[href="index.html"]', m.tasks !== false);
+        toggle('a[href="pomodoro.html"]', m.focus !== false);
+        toggle('a[href="habits.html"]', m.habits !== false);
+        toggle('a[href="statistics.html"]', m.statistics !== false);
+        toggle('a[href="reminders.html"]', m.reminders !== false);
+        toggle('a[href="changelog.html"]', m.updates !== false);
+        toggle('a[href="feedback.html"]', m.feedback !== false);
+    } catch (e) {}
+}
+
+const NavMenuSettings = {
+    ensureModal() {
+        if (!$('#nav-settings-modal').length) {
+            const isEnglish = typeof I18n !== 'undefined' && I18n.getLang() === 'en';
+            const html = `
+                <div class="modal" id="nav-settings-modal">
+                    <div class="modal-content">
+                        <div class="modal-header">
+                            <h3 class="modal-title">${isEnglish ? 'Navigation Settings' : '导航菜单设置'}</h3>
+                            <button class="modal-close" id="close-nav-settings">&times;</button>
+                        </div>
+                        <div class="modal-body">
+                            <div class="form-group">
+                                <label class="form-label">${isEnglish ? 'Show Menus' : '显示的菜单'}</label>
+                                <div class="flex items-center gap-10" id="nav-settings-checkboxes">
+                                    <label><input type="checkbox" data-key="focus"> ${isEnglish ? 'Focus' : '专注'}</label>
+                                    <label><input type="checkbox" data-key="habits"> ${isEnglish ? 'Habits' : '习惯'}</label>
+                                    <label><input type="checkbox" data-key="statistics"> ${isEnglish ? 'Statistics' : '统计'}</label>
+                                    <label><input type="checkbox" data-key="tasks"> ${isEnglish ? 'Tasks' : '任务'}</label>
+                                    <label><input type="checkbox" data-key="reminders"> ${isEnglish ? 'Reminders' : '提醒'}</label>
+                                    <label><input type="checkbox" data-key="updates"> ${isEnglish ? 'Updates' : '更新'}</label>
+                                    <label><input type="checkbox" data-key="feedback"> ${isEnglish ? 'Feedback' : '反馈'}</label>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="modal-footer">
+                            <button class="btn btn-outline" id="btn-nav-settings-cancel">${isEnglish ? 'Cancel' : '取消'}</button>
+                            <button class="btn btn-primary" id="btn-nav-settings-save">${isEnglish ? 'Save' : '保存'}</button>
+                        </div>
+                    </div>
+                </div>`;
+            $('body').append(html);
+            $(document).on('click', '#close-nav-settings, #btn-nav-settings-cancel', () => {
+                $('#nav-settings-modal').removeClass('active');
+            });
+            $(document).on('click', '#btn-nav-settings-save', async () => {
+                const user = Auth.getUser();
+                if (!user) return;
+                const menu = {};
+                $('#nav-settings-checkboxes input[type="checkbox"]').each(function() {
+                    const k = $(this).data('key');
+                    menu[k] = $(this).is(':checked');
+                });
+                const prefs = { menu };
+                try {
+                    const res = await API.users.update(user.id, { navMenu: JSON.stringify(prefs) });
+                    const updated = Object.assign({}, user, { navMenu: JSON.stringify(prefs) });
+                    Auth.setAuth(Auth.getToken(), updated);
+                    applyNavMenuPreferences(updated);
+                    Utils.showToast('已保存', 'success');
+                } catch (e) {
+                    Utils.showToast('保存失败', 'error');
+                }
+                $('#nav-settings-modal').removeClass('active');
+            });
+        }
+    },
+    open() {
+        this.ensureModal();
+        const user = Auth.getUser();
+        let prefs = null;
+        try {
+            if (user && user.navMenu) prefs = JSON.parse(user.navMenu);
+        } catch {}
+        const defaults = { focus:true, habits:true, statistics:true, tasks:true, reminders:true, updates:true, feedback:true };
+        const menu = prefs && prefs.menu ? Object.assign(defaults, prefs.menu) : defaults;
+        $('#nav-settings-checkboxes input[type="checkbox"]').each(function() {
+            const k = $(this).data('key');
+            $(this).prop('checked', !!menu[k]);
+        });
+        $('#nav-settings-modal').addClass('active');
+    }
+};
 // 工具函数
 const Utils = {
     // 格式化日期
@@ -894,10 +1009,12 @@ $(document).ready(function() {
     const user = Auth.getUser();
     if (user) {
         updateNavUser(user);
+        applyNavMenuPreferences(user);
         API.users.getMe()
             .then((freshUser) => {
                 Auth.setAuth(Auth.getToken(), freshUser);
                 updateNavUser(freshUser);
+                applyNavMenuPreferences(freshUser);
             })
             .catch(() => {});
     }
