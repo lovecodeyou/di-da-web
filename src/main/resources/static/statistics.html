@@ -66,7 +66,10 @@
         <div class="card">
             <div class="card-header">
                 <h2 class="card-title"><i class="fas fa-sun"></i> <span data-i18n="statistics.todayOverview">今日概览</span></h2>
-                <input type="date" id="overview-date">
+                <div style="display:flex;gap:10px;align-items:center;">
+                    <input type="date" id="overview-date">
+                    <button class="btn btn-primary btn-sm" id="btn-refresh-stats"><i class="fas fa-sync"></i> 刷新统计</button>
+                </div>
             </div>
             <div class="stats-grid" style="margin-bottom: 0;">
                 <div class="card" style="text-align: center; padding: 30px;">
@@ -379,6 +382,19 @@
                 $('#overview-date').on('change', (e) => {
                     this.selectedDate = e.target.value;
                     this.loadOverview();
+                });
+                
+                $('#btn-refresh-stats').on('click', async () => {
+                    try {
+                        const date = $('#overview-date').val() || Utils.today();
+                        await API.statistics.refresh(date);
+                        Utils.showToast('统计已刷新', 'success');
+                        this.selectedDate = date;
+                        this.loadOverview();
+                        this.loadWeeklyTrend();
+                    } catch (e) {
+                        Utils.showToast('刷新失败', 'error');
+                    }
                 });
                 
                 // 导出按钮

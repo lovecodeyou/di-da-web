@@ -512,7 +512,7 @@ const API = {
         getOverview: () => API.get('/statistics/overview', { userId: UserState.getUserId() }),
         getWeeklyTrend: () => API.get('/statistics/trend/weekly', { userId: UserState.getUserId() }),
         getHabitCalendar: (year, month) => API.get('/statistics/habit-calendar', { userId: UserState.getUserId(), year, month }),
-        refresh: () => API.post(`/statistics/refresh?userId=${UserState.getUserId()}`)
+        refresh: (date) => API.post(`/statistics/refresh?userId=${UserState.getUserId()}${date ? `&date=${date}` : ''}`)
     },
     
     // 导出相关

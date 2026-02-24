@@ -58,9 +58,18 @@ public class StatisticsController {
         return ResponseEntity.ok(statisticsService.getHabitCalendar(userId, year, month));
     }
     
-    @Operation(summary = "刷新今日统计")
+    @Operation(summary = "刷新统计（不传date为今天，传入则刷新指定日期）")
     @PostMapping("/refresh")
-    public ResponseEntity<UserStatistics> refreshTodayStats(@RequestParam Long userId) {
-        return ResponseEntity.ok(statisticsService.calculateTodayStats(userId));
+    public ResponseEntity<UserStatistics> refreshStats(
+            @RequestParam Long userId,
+            @RequestParam(required = false) String date,
+            @RequestAttribute Long currentUserId) {
+        if (!userId.equals(currentUserId)) {
+            return ResponseEntity.status(403).build();
+        }
+        if (date == null || date.trim().isEmpty()) {
+            return ResponseEntity.ok(statisticsService.calculateTodayStats(userId));
+        }
+        return ResponseEntity.ok(statisticsService.calculateStatsForDate(userId, date.trim(), true));
     }
 }
