@@ -74,10 +74,10 @@
                     </button>
                 </div>
                 <div class="white-noise-options" id="noise-options">
-                    <div class="noise-option" data-noise="none">
+                    <div class="noise-option active" data-noise="none">
                         <i class="fas fa-ban"></i> <span data-i18n="pomodoro.noiseNone">无</span>
                     </div>
-                    <div class="noise-option active" data-noise="rain">
+                    <div class="noise-option" data-noise="rain">
                         <i class="fas fa-cloud-rain"></i> <span data-i18n="pomodoro.noiseRain">雨声</span>
                     </div>
                     <div class="noise-option" data-noise="forest">
@@ -198,6 +198,17 @@
                 this.loadTodayStats();
                 this.loadTodaySessions();
                 this.bindEvents();
+                const storedNoise = localStorage.getItem('pomodoro.whiteNoise');
+                const allowed = ['none','rain','forest','ocean','fire','cafe'];
+                if (storedNoise && allowed.includes(storedNoise)) {
+                    this.selectedNoise = storedNoise;
+                    $('.noise-option').removeClass('active');
+                    $(`.noise-option[data-noise="${this.selectedNoise}"]`).addClass('active');
+                } else {
+                    this.selectedNoise = 'none';
+                    $('.noise-option').removeClass('active');
+                    $(`.noise-option[data-noise="none"]`).addClass('active');
+                }
             },
             
             setDefaultDate() {
@@ -325,6 +336,7 @@
                     $('.noise-option').removeClass('active');
                     $(e.currentTarget).addClass('active');
                     this.selectedNoise = $(e.currentTarget).data('noise');
+                    try { localStorage.setItem('pomodoro.whiteNoise', this.selectedNoise); } catch (err) {}
                     
                     // 如果正在试听，切换到新选择的音效
                     if (this.isPreviewing) {
