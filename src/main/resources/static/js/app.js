@@ -93,8 +93,9 @@ const AvatarContextMenu = {
             const menuWidth = $menu.outerWidth();
             const menuHeight = $menu.outerHeight();
             
-            let left = e.pageX;
-            let top = e.pageY;
+            // 使用相对于视口的位置，而不是文档位置
+            let left = e.clientX;
+            let top = e.clientY;
             
             // 确保菜单不超出屏幕
             if (left + menuWidth > $(window).width()) {
