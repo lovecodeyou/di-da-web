@@ -111,7 +111,7 @@
             flex-wrap: wrap;
         }
         
-        .version-badge {
+        .timeline-version-badge {
             display: inline-flex;
             align-items: center;
             gap: 6px;
@@ -123,11 +123,11 @@
             font-size: 0.9rem;
         }
         
-        .version-badge.latest {
+        .timeline-version-badge.latest {
             background: linear-gradient(135deg, var(--success-color), #66bb6a);
         }
         
-        .version-item:nth-child(even) .version-badge:not(.latest) {
+        .version-item:nth-child(even) .timeline-version-badge:not(.latest) {
             background: linear-gradient(135deg, var(--accent-color), #ff8a8a);
         }
         
@@ -341,7 +341,7 @@
                         <div class="version-item" style="animation-delay: ${index * 0.1}s">
                             <div class="version-card">
                                 <div class="version-header">
-                                    <span class="version-badge ${isLatest ? 'latest' : ''}">
+                                    <span class="timeline-version-badge ${isLatest ? 'latest' : ''}">
                                         ${isLatest ? '<i class="fas fa-star"></i>' : '<i class="fas fa-tag"></i>'}
                                         v${version.version}
                                     </span>

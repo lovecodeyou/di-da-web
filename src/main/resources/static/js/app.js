@@ -135,6 +135,7 @@ const AvatarContextMenu = {
                 ? 'Cache cleared, page will refresh...'
                 : '缓存已清除，页面即将刷新...';
             Utils.showToast(successMsg, 'success');
+            Storage.set('globalCacheBust', { active: true, expire: Date.now() + 60000 });
             
             setTimeout(() => {
                 // 清除 Service Worker 缓存
@@ -823,6 +824,11 @@ const API = {
     }
 };
 
+// 版本信息
+API.versions = {
+    latest: () => API.get('/versions/latest')
+};
+
 // 本地存储
 const Storage = {
     get(key) {
@@ -980,6 +986,36 @@ $(document).ready(function() {
         
         // 初始化头像右键菜单
         AvatarContextMenu.init();
+        
+        // 加载最新版本号徽标（统一插入在品牌文字后，确保各页面一致）
+        (async () => {
+            try {
+                const v = await API.versions.latest();
+                if (v && v.version) {
+                    const $brand = $('.navbar-brand');
+                    if ($brand.length) {
+                        const $brandText = $brand.find('span').first();
+                        if (!$brand.find('.version-badge').length) {
+                            const $badge = $(`<span class="version-badge" title="${v.title || ''}"></span>`);
+                            $brandText.after($badge);
+                        }
+                        // 统一位置：放在品牌文字后面
+                        $brand.find('.version-badge').insertAfter($brandText).text(v.version);
+                    }
+                }
+            } catch (e) {}
+        })();
+        
+        const bust = Storage.get('globalCacheBust');
+        if (bust && bust.active && Date.now() < bust.expire) {
+            if ('caches' in window) {
+                caches.keys().then(names => {
+                    names.forEach(name => caches.delete(name));
+                });
+            }
+        } else if (bust && Date.now() >= bust.expire) {
+            Storage.remove('globalCacheBust');
+        }
         
         // 更新页面翻译
         if (typeof I18n !== 'undefined') {
