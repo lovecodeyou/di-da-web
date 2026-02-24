@@ -701,18 +701,9 @@ const SupportModal = {
                 $('#support-about-modal').removeClass('active');
             });
             
-            $(document).on('click', '#support-docs', async () => {
+            $(document).on('click', '#support-docs', () => {
                 $('#support-modal').removeClass('active');
-                try {
-                    const config = await API.config.get('docsUrl');
-                    const docsUrl = config?.value || 'https://gitee.com/changenen/di-da-web';
-                    window.open(docsUrl, '_blank');
-                } catch (e) {
-                    Utils.showToast(typeof I18n !== 'undefined' && I18n.getLang() === 'en' 
-                        ? 'Failed to get docs URL, using default' 
-                        : '获取文档链接失败，使用默认地址', 'warning');
-                    window.open('https://gitee.com/changenen/di-da-web', '_blank');
-                }
+                window.open('https://gitee.com/changenen/di-da-web', '_blank');
             });
             
             $(document).on('click', '#support-about', async () => {
@@ -1230,11 +1221,22 @@ const API = {
     }
 };
 
-// 系统配置
-API.config = {
-    get: (key) => API.get(`/config/${key}`),
-    getAll: () => API.get('/config')
-};
+// 系统配置（演示用，实际应由后端提供）
+// API.config = {
+//     get: (key) => {
+//         // 演示用默认值，实际应调用后端API
+//         const config = {
+//             'docsUrl': 'https://gitee.com/changenen/di-da-web'
+//         };
+//         return Promise.resolve({ key, value: config[key] || 'https://gitee.com/changenen/di-da-web' });
+//     },
+//     getAll: () => {
+//         // 演示用默认值，实际应调用后端API
+//         return Promise.resolve([
+//             { key: 'docsUrl', value: 'https://gitee.com/changenen/di-da-web' }
+//         ]);
+//     }
+// };
 
 // 版本信息
 API.versions = {
