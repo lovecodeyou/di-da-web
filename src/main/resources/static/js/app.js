@@ -267,23 +267,53 @@ function applyNavMenuPreferences(currentUser) {
         const $navMenu = $('.nav-menu');
         const $originalItems = $navMenu.find('li').clone();
         
-        // 清空并重新构建菜单
-        $navMenu.empty();
+        // 添加过渡动画样式
+        if (!$('#menu-transition-styles').length) {
+            $('head').append(`
+                <style id="menu-transition-styles">
+                    .nav-menu {
+                        transition: opacity 0.3s ease, transform 0.3s ease;
+                    }
+                    .nav-menu.fade-out {
+                        opacity: 0;
+                        transform: translateY(10px);
+                    }
+                    .nav-menu.fade-in {
+                        opacity: 1;
+                        transform: translateY(0);
+                    }
+                </style>
+            `);
+        }
         
-        // 按顺序重新排列菜单项
-        order.forEach(key => {
-            const selector = menuMap[key];
-            if (selector) {
-                const $a = $originalItems.find(selector);
-                if ($a.length) {
-                    const $li = $a.closest('li');
-                    // 检查是否需要显示
-                    if (m[key] !== false) {
-                        $navMenu.append($li);
+        // 开始淡出动画
+        $navMenu.removeClass('fade-in').addClass('fade-out');
+        
+        setTimeout(() => {
+            // 在动画完成后重建菜单
+            $navMenu.empty();
+            
+            // 按顺序重新排列菜单项
+            order.forEach(key => {
+                const selector = menuMap[key];
+                if (selector) {
+                    const $a = $originalItems.find(selector);
+                    if ($a.length) {
+                        const $li = $a.closest('li');
+                        // 检查是否需要显示
+                        if (m[key] !== false) {
+                            $navMenu.append($li);
+                        }
                     }
                 }
-            }
-        });
+            });
+            
+            // 强制重绘
+            $navMenu[0].offsetHeight;
+            
+            // 开始淡入动画
+            $navMenu.removeClass('fade-out').addClass('fade-in');
+        }, 300); // 等待淡出动画完成
     } catch (e) {
         console.error('Failed to apply nav menu preferences:', e);
     }
@@ -671,9 +701,18 @@ const SupportModal = {
                 $('#support-about-modal').removeClass('active');
             });
             
-            $(document).on('click', '#support-docs', () => {
+            $(document).on('click', '#support-docs', async () => {
                 $('#support-modal').removeClass('active');
-                Utils.showToast(typeof I18n !== 'undefined' && I18n.getLang() === 'en' ? 'Documentation coming soon' : '文档正在完善中，敬请期待', 'info');
+                try {
+                    const config = await API.config.get('docsUrl');
+                    const docsUrl = config?.value || 'https://gitee.com/changenen/di-da-web';
+                    window.open(docsUrl, '_blank');
+                } catch (e) {
+                    Utils.showToast(typeof I18n !== 'undefined' && I18n.getLang() === 'en' 
+                        ? 'Failed to get docs URL, using default' 
+                        : '获取文档链接失败，使用默认地址', 'warning');
+                    window.open('https://gitee.com/changenen/di-da-web', '_blank');
+                }
             });
             
             $(document).on('click', '#support-about', async () => {
@@ -1189,6 +1228,12 @@ const API = {
             });
         }
     }
+};
+
+// 系统配置
+API.config = {
+    get: (key) => API.get(`/config/${key}`),
+    getAll: () => API.get('/config')
 };
 
 // 版本信息
