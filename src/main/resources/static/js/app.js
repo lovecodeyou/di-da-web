@@ -241,26 +241,44 @@ function applyNavMenuPreferences(currentUser) {
             }
         }
         if (!prefs || !prefs.menu) return;
+        
         const m = prefs.menu;
-        const toggle = (selector, show) => {
-            const $a = $(selector);
-            if ($a.length) {
-                const $li = $a.closest('li');
-                if (show) {
-                    $li.show();
-                } else {
-                    $li.hide();
+        const order = prefs.order || ['focus', 'habits', 'statistics', 'tasks', 'reminders', 'updates', 'feedback'];
+        
+        // 菜单映射关系
+        const menuMap = {
+            'focus': 'a[href="pomodoro.html"]',
+            'habits': 'a[href="habits.html"]',
+            'statistics': 'a[href="statistics.html"]',
+            'tasks': 'a[href="index.html"]',
+            'reminders': 'a[href="reminders.html"]',
+            'updates': 'a[href="changelog.html"]',
+            'feedback': 'a[href="feedback.html"]'
+        };
+        
+        const $navMenu = $('.nav-menu');
+        const $originalItems = $navMenu.find('li').clone();
+        
+        // 清空并重新构建菜单
+        $navMenu.empty();
+        
+        // 按顺序重新排列菜单项
+        order.forEach(key => {
+            const selector = menuMap[key];
+            if (selector) {
+                const $a = $originalItems.find(selector);
+                if ($a.length) {
+                    const $li = $a.closest('li');
+                    // 检查是否需要显示
+                    if (m[key] !== false) {
+                        $navMenu.append($li);
+                    }
                 }
             }
-        };
-        toggle('a[href="index.html"]', m.tasks !== false);
-        toggle('a[href="pomodoro.html"]', m.focus !== false);
-        toggle('a[href="habits.html"]', m.habits !== false);
-        toggle('a[href="statistics.html"]', m.statistics !== false);
-        toggle('a[href="reminders.html"]', m.reminders !== false);
-        toggle('a[href="changelog.html"]', m.updates !== false);
-        toggle('a[href="feedback.html"]', m.feedback !== false);
-    } catch (e) {}
+        });
+    } catch (e) {
+        console.error('Failed to apply nav menu preferences:', e);
+    }
 }
 
 const NavMenuSettings = {
@@ -269,22 +287,51 @@ const NavMenuSettings = {
             const isEnglish = typeof I18n !== 'undefined' && I18n.getLang() === 'en';
             const html = `
                 <div class="modal" id="nav-settings-modal">
-                    <div class="modal-content">
+                    <div class="modal-content" style="max-width: 600px;">
                         <div class="modal-header">
                             <h3 class="modal-title">${isEnglish ? 'Navigation Settings' : '导航菜单设置'}</h3>
                             <button class="modal-close" id="close-nav-settings">&times;</button>
                         </div>
                         <div class="modal-body">
                             <div class="form-group">
-                                <label class="form-label">${isEnglish ? 'Show Menus' : '显示的菜单'}</label>
-                                <div class="flex items-center gap-10" id="nav-settings-checkboxes">
-                                    <label><input type="checkbox" data-key="focus"> ${isEnglish ? 'Focus' : '专注'}</label>
-                                    <label><input type="checkbox" data-key="habits"> ${isEnglish ? 'Habits' : '习惯'}</label>
-                                    <label><input type="checkbox" data-key="statistics"> ${isEnglish ? 'Statistics' : '统计'}</label>
-                                    <label><input type="checkbox" data-key="tasks"> ${isEnglish ? 'Tasks' : '任务'}</label>
-                                    <label><input type="checkbox" data-key="reminders"> ${isEnglish ? 'Reminders' : '提醒'}</label>
-                                    <label><input type="checkbox" data-key="updates"> ${isEnglish ? 'Updates' : '更新'}</label>
-                                    <label><input type="checkbox" data-key="feedback"> ${isEnglish ? 'Feedback' : '反馈'}</label>
+                                <label class="form-label">${isEnglish ? 'Menu Order & Visibility' : '菜单顺序与可见性'}</label>
+                                <p class="form-text" style="margin-bottom:16px;">${isEnglish ? 'Drag to reorder, check to show' : '拖拽调整顺序，勾选显示菜单'}</p>
+                                <div id="nav-settings-list" class="nav-settings-list">
+                                    <div class="nav-settings-item" data-key="focus" draggable="true">
+                                        <div class="drag-handle"><i class="fas fa-bars"></i></div>
+                                        <input type="checkbox" data-key="focus">
+                                        <span>${isEnglish ? 'Focus' : '专注'}</span>
+                                    </div>
+                                    <div class="nav-settings-item" data-key="habits" draggable="true">
+                                        <div class="drag-handle"><i class="fas fa-bars"></i></div>
+                                        <input type="checkbox" data-key="habits">
+                                        <span>${isEnglish ? 'Habits' : '习惯'}</span>
+                                    </div>
+                                    <div class="nav-settings-item" data-key="statistics" draggable="true">
+                                        <div class="drag-handle"><i class="fas fa-bars"></i></div>
+                                        <input type="checkbox" data-key="statistics">
+                                        <span>${isEnglish ? 'Statistics' : '统计'}</span>
+                                    </div>
+                                    <div class="nav-settings-item" data-key="tasks" draggable="true">
+                                        <div class="drag-handle"><i class="fas fa-bars"></i></div>
+                                        <input type="checkbox" data-key="tasks">
+                                        <span>${isEnglish ? 'Tasks' : '任务'}</span>
+                                    </div>
+                                    <div class="nav-settings-item" data-key="reminders" draggable="true">
+                                        <div class="drag-handle"><i class="fas fa-bars"></i></div>
+                                        <input type="checkbox" data-key="reminders">
+                                        <span>${isEnglish ? 'Reminders' : '提醒'}</span>
+                                    </div>
+                                    <div class="nav-settings-item" data-key="updates" draggable="true">
+                                        <div class="drag-handle"><i class="fas fa-bars"></i></div>
+                                        <input type="checkbox" data-key="updates">
+                                        <span>${isEnglish ? 'Updates' : '更新'}</span>
+                                    </div>
+                                    <div class="nav-settings-item" data-key="feedback" draggable="true">
+                                        <div class="drag-handle"><i class="fas fa-bars"></i></div>
+                                        <input type="checkbox" data-key="feedback">
+                                        <span>${isEnglish ? 'Feedback' : '反馈'}</span>
+                                    </div>
                                 </div>
                             </div>
                         </div>
@@ -295,18 +342,129 @@ const NavMenuSettings = {
                     </div>
                 </div>`;
             $('body').append(html);
+            
+            // 添加样式
+            if (!$('#nav-settings-styles').length) {
+                $('head').append(`
+                    <style id="nav-settings-styles">
+                        .nav-settings-list {
+                            border: 2px dashed var(--border-color);
+                            border-radius: var(--radius-sm);
+                            padding: 10px;
+                            min-height: 200px;
+                        }
+                        .nav-settings-item {
+                            display: flex;
+                            align-items: center;
+                            gap: 10px;
+                            padding: 10px;
+                            margin-bottom: 8px;
+                            background: var(--bg-primary);
+                            border-radius: var(--radius-sm);
+                            cursor: move;
+                            transition: all 0.2s ease;
+                        }
+                        .nav-settings-item:hover {
+                            background: var(--bg-secondary);
+                        }
+                        .nav-settings-item.dragging {
+                            opacity: 0.5;
+                            transform: scale(1.02);
+                        }
+                        .drag-handle {
+                            cursor: grab;
+                            color: var(--text-muted);
+                            padding: 0 8px;
+                        }
+                        .nav-settings-item input[type="checkbox"] {
+                            margin-right: 8px;
+                            cursor: pointer;
+                        }
+                        .form-text {
+                            font-size: 0.85rem;
+                            color: var(--text-muted);
+                            margin-top: -8px;
+                        }
+                    </style>
+                `);
+            }
+            
+            // 拖拽排序功能
+            let draggedItem = null;
+            
+            $('#nav-settings-list').on('dragstart', '.nav-settings-item', function(e) {
+                draggedItem = this;
+                setTimeout(() => {
+                    $(this).addClass('dragging');
+                }, 0);
+                e.dataTransfer.effectAllowed = 'move';
+                e.dataTransfer.setData('text/plain', this.dataset.key);
+            });
+            
+            $('#nav-settings-list').on('dragend', '.nav-settings-item', function() {
+                $(this).removeClass('dragging');
+                draggedItem = null;
+            });
+            
+            $('#nav-settings-list').on('dragover', function(e) {
+                e.preventDefault();
+                const afterElement = getDragAfterElement(this, e.clientY);
+                const draggable = document.querySelector('.dragging');
+                if (draggable) {
+                    if (afterElement == null) {
+                        this.appendChild(draggable);
+                    } else {
+                        this.insertBefore(draggable, afterElement);
+                    }
+                }
+            });
+            
+            $('#nav-settings-list').on('dragenter', function(e) {
+                e.preventDefault();
+            });
+            
+            $('#nav-settings-list').on('dragleave', function(e) {
+                e.preventDefault();
+            });
+            
+            $('#nav-settings-list').on('drop', function(e) {
+                e.preventDefault();
+            });
+            
+            function getDragAfterElement(container, y) {
+                const draggableElements = [...container.querySelectorAll('.nav-settings-item:not(.dragging)')];
+                
+                return draggableElements.reduce((closest, child) => {
+                    const box = child.getBoundingClientRect();
+                    const offset = y - box.top - box.height / 2;
+                    if (offset < 0 && offset > closest.offset) {
+                        return { offset: offset, element: child };
+                    } else {
+                        return closest;
+                    }
+                }, { offset: Number.NEGATIVE_INFINITY }).element;
+            }
+            
             $(document).on('click', '#close-nav-settings, #btn-nav-settings-cancel', () => {
                 $('#nav-settings-modal').removeClass('active');
             });
+            
             $(document).on('click', '#btn-nav-settings-save', async () => {
                 const user = Auth.getUser();
                 if (!user) return;
+                
                 const menu = {};
-                $('#nav-settings-checkboxes input[type="checkbox"]').each(function() {
-                    const k = $(this).data('key');
-                    menu[k] = $(this).is(':checked');
+                const order = [];
+                
+                // 收集菜单可见性和顺序
+                $('#nav-settings-list .nav-settings-item').each(function() {
+                    const key = $(this).data('key');
+                    order.push(key);
+                    menu[key] = $(this).find('input[type="checkbox"]').is(':checked');
                 });
-                const prefs = { menu };
+                
+                const prefs = { menu, order };
+                
                 try {
                     const res = await API.users.update(user.id, { navMenu: JSON.stringify(prefs) });
                     const updated = Object.assign({}, user, { navMenu: JSON.stringify(prefs) });
@@ -327,12 +485,30 @@ const NavMenuSettings = {
         try {
             if (user && user.navMenu) prefs = JSON.parse(user.navMenu);
         } catch {}
-        const defaults = { focus:true, habits:true, statistics:true, tasks:true, reminders:true, updates:true, feedback:true };
-        const menu = prefs && prefs.menu ? Object.assign(defaults, prefs.menu) : defaults;
-        $('#nav-settings-checkboxes input[type="checkbox"]').each(function() {
+        
+        const defaults = { 
+            menu: { focus:true, habits:true, statistics:true, tasks:true, reminders:true, updates:true, feedback:true },
+            order: ['focus', 'habits', 'statistics', 'tasks', 'reminders', 'updates', 'feedback']
+        };
+        
+        const menu = prefs && prefs.menu ? Object.assign(defaults.menu, prefs.menu) : defaults.menu;
+        const order = prefs && prefs.order ? prefs.order : defaults.order;
+        
+        // 设置复选框状态
+        $('#nav-settings-list .nav-settings-item input[type="checkbox"]').each(function() {
             const k = $(this).data('key');
             $(this).prop('checked', !!menu[k]);
         });
+        
+        // 按顺序排列菜单项
+        const list = $('#nav-settings-list');
+        order.forEach(key => {
+            const item = list.find(`.nav-settings-item[data-key="${key}"]`);
+            if (item.length) {
+                list.append(item);
+            }
+        });
+        
         $('#nav-settings-modal').addClass('active');
     }
 };
